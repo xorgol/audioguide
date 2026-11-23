@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "metadata": {
+    "title": "Il Giardino Ducale",
+    "artist": "Guido Carmignani",
+    "language": "it",
+    "description": "Guida multimediale interattiva: esplora il dipinto con zoom, effetti di sfocatura, annotazioni simultanee, modelli 3D, video e sintesi vocale multilingua."
+  },
+  "languages": {
+    "it": {
+      "label": "Italiano",
+      "title": "Il Giardino Ducale",
+      "artist": "Guido Carmignani",
+      "description": "Guida multimediale interattiva: esplora il dipinto con zoom, effetti di sfocatura, annotazioni simultanee, modelli 3D, video e sintesi vocale multilingua.",
+      "textCues": [
+        { "id": "txt-it-1", "text": "Benvenuti al Giardino Ducale — osservate l'urna centrale", "start": 0, "end": 5, "position": "bottom", "color": "#ffd700" },
+        { "id": "txt-it-2", "text": "Annotazioni simultanee: gradinata e figure in passeggiata", "start": 5.5, "end": 14, "position": "top", "color": "#ffffff" },
+        { "id": "txt-it-3", "text": "Modello 3D interattivo con orbita automatica della camera", "start": 25, "end": 35.5, "position": "top", "color": "#38bdf8" },
+        { "id": "txt-it-4", "text": "Inserto video sincronizzato sulla timeline", "start": 36, "end": 45, "position": "bottom", "color": "#4ade80" }
+      ],
+      "audioTracks": [
+        { "id": "track-1", "name": "Narrazione Principale", "src": "demo.mp3", "start": 0, "trimStart": 0, "duration": 0, "volume": 1 },
+        { "id": "tts-it-1", "type": "tts", "name": "TTS: Introduzione 3D", "ttsText": "Ecco un modello tridimensionale interattivo collegato alla timeline.", "lang": "it-IT", "rate": 1, "src": "", "start": 25, "trimStart": 0, "duration": 5, "volume": 1 },
+        { "id": "tts-it-2", "type": "tts", "name": "TTS: Inserto Video", "ttsText": "Ora osserviamo un breve contributo video sincronizzato.", "lang": "it-IT", "rate": 1, "src": "", "start": 36, "trimStart": 0, "duration": 4, "volume": 1 }
+      ]
+    },
+    "en": {
+      "label": "English",
+      "title": "The Ducal Garden",
+      "artist": "Guido Carmignani",
+      "description": "Interactive multimedia audioguide: explore the painting with pan & zoom, blur/grayscale focus, simultaneous annotations, 3D models, video, and multilingual voice synthesis.",
+      "textCues": [
+        { "id": "txt-en-1", "text": "Welcome to the Ducal Garden — notice the central marble urn", "start": 0, "end": 5, "position": "bottom", "color": "#ffd700" },
+        { "id": "txt-en-2", "text": "Simultaneous annotations: the grand staircase and strolling figures", "start": 5.5, "end": 14, "position": "top", "color": "#ffffff" },
+        { "id": "txt-en-3", "text": "Interactive 3D model with animated camera keyframes", "start": 25, "end": 35.5, "position": "top", "color": "#38bdf8" },
+        { "id": "txt-en-4", "text": "Synchronized video cue on the multitrack timeline", "start": 36, "end": 45, "position": "bottom", "color": "#4ade80" }
+      ],
+      "audioTracks": [
+        { "id": "track-1", "name": "Main Narration", "src": "demo.mp3", "start": 0, "trimStart": 0, "duration": 0, "volume": 1 },
+        { "id": "tts-en-1", "type": "tts", "name": "TTS: 3D Artifact", "ttsText": "Now viewing an interactive 3D model with animated camera angles.", "lang": "en-US", "rate": 1, "src": "", "start": 25, "trimStart": 0, "duration": 5, "volume": 1 },
+        { "id": "tts-en-2", "type": "tts", "name": "TTS: Video Cue", "ttsText": "Here is a synchronized video segment on the timeline.", "lang": "en-US", "rate": 1, "src": "", "start": 36, "trimStart": 0, "duration": 4, "volume": 1 }
+      ]
+    },
+    "fr": {
+      "label": "Français",
+      "title": "Le Jardin Ducal",
+      "artist": "Guido Carmignani",
+      "description": "Audioguide multimédia interactif : explorez le tableau avec zoom, flou focal, annotations simultanées, modèles 3D, vidéo et synthèse vocale multilingue.",
+      "textCues": [
+        { "id": "txt-fr-1", "text": "Bienvenue au Jardin Ducal — observez l'urne centrale", "start": 0, "end": 5, "position": "bottom", "color": "#ffd700" },
+        { "id": "txt-fr-2", "text": "Annotations simultanées : l'escalier et les promeneurs", "start": 5.5, "end": 14, "position": "top", "color": "#ffffff" },
+        { "id": "txt-fr-3", "text": "Modèle 3D interactif avec caméra animée", "start": 25, "end": 35.5, "position": "top", "color": "#38bdf8" },
+        { "id": "txt-fr-4", "text": "Séquence vidéo synchronisée sur la timeline", "start": 36, "end": 45, "position": "bottom", "color": "#4ade80" }
+      ],
+      "audioTracks": [
+        { "id": "track-1", "name": "Narration Principale", "src": "demo.mp3", "start": 0, "trimStart": 0, "duration": 0, "volume": 1 },
+        { "id": "tts-fr-1", "type": "tts", "name": "TTS: Modèle 3D", "ttsText": "Voici un modèle 3D interactif avec mouvements de caméra.", "lang": "fr-FR", "rate": 1, "src": "", "start": 25, "trimStart": 0, "duration": 5, "volume": 1 },
+        { "id": "tts-fr-2", "type": "tts", "name": "TTS: Vidéo", "ttsText": "Voici un extrait vidéo synchronisé sur la timeline.", "lang": "fr-FR", "rate": 1, "src": "", "start": 36, "trimStart": 0, "duration": 4, "volume": 1 }
+      ]
+    }
+  },
+  "audioTracks": [
+    { "id": "track-1", "name": "Narrazione Principale", "src": "demo.mp3", "start": 0, "trimStart": 0, "duration": 0, "volume": 1 },
+    { "id": "tts-it-1", "type": "tts", "name": "TTS: Introduzione 3D", "ttsText": "Ecco un modello tridimensionale interattivo collegato alla timeline.", "lang": "it-IT", "rate": 1, "src": "", "start": 25, "trimStart": 0, "duration": 5, "volume": 1 },
+    { "id": "tts-it-2", "type": "tts", "name": "TTS: Inserto Video", "ttsText": "Ora osserviamo un breve contributo video sincronizzato.", "lang": "it-IT", "rate": 1, "src": "", "start": 36, "trimStart": 0, "duration": 4, "volume": 1 }
+  ],
+  "mediaCues": [
+    { "id": "cue-img-1", "type": "image", "label": "Giardino Ducale (Intro)", "src": "carmignano.png", "start": 0, "end": 25, "muted": true, "autoRotate": true },
+    { "id": "cue-3d-1", "type": "model3d", "label": "Astronaut 3D Model", "src": "https://modelviewer.dev/shared-assets/models/Astronaut.glb", "start": 25, "end": 36, "muted": true, "autoRotate": true },
+    { "id": "cue-vid-1", "type": "video", "label": "Botanical Video Clip", "src": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "start": 36, "end": 45, "muted": true, "autoRotate": true },
+    { "id": "cue-img-2", "type": "image", "label": "Giardino Ducale (Finale)", "src": "carmignano.png", "start": 45, "end": 120, "muted": true, "autoRotate": true }
+  ],
+  "textCues": [
+    { "id": "txt-it-1", "text": "Benvenuti al Giardino Ducale — osservate l'urna centrale", "start": 0, "end": 5, "position": "bottom", "color": "#ffd700" },
+    { "id": "txt-it-2", "text": "Annotazioni simultanee: gradinata e figure in passeggiata", "start": 5.5, "end": 14, "position": "top", "color": "#ffffff" },
+    { "id": "txt-it-3", "text": "Modello 3D interattivo con orbita automatica della camera", "start": 25, "end": 35.5, "position": "top", "color": "#38bdf8" },
+    { "id": "txt-it-4", "text": "Inserto video sincronizzato sulla timeline", "start": 36, "end": 45, "position": "bottom", "color": "#4ade80" }
+  ],
+  "annotations": [
+    {
+      "name": "Main Focus & 3D Camera",
+      "keyframes": [
+        { "time": 0, "x": 49, "y": 42, "zoom": 1.3, "radius": 8, "type": "circle", "effect": "blur", "color": "#ffd700", "alpha": 1, "thickness": 2.5, "vSize": 1.5, "easing": "ease-out", "points": [] },
+        { "time": 4, "x": 50, "y": 50, "zoom": 1.45, "radius": 8, "type": "polygon", "effect": "blur", "color": "#ffd700", "alpha": 1, "thickness": 2, "vSize": 1.5, "easing": "linear", "points": [{ "x": 38, "y": 42 }, { "x": 62, "y": 42 }, { "x": 68, "y": 64 }, { "x": 32, "y": 64 }] },
+        { "time": 10, "x": 36, "y": 66, "zoom": 1.65, "radius": 10, "type": "circle", "effect": "grayscale", "color": "#38bdf8", "alpha": 1, "thickness": 2.5, "vSize": 1.5, "easing": "ease-in", "points": [] },
+        { "time": 18, "x": 50, "y": 50, "zoom": 1.0, "radius": 5, "type": "none", "effect": "none", "color": "#ffd700", "alpha": 1, "thickness": 2, "vSize": 1.5, "easing": "linear", "points": [] },
+        { "time": 25, "x": 50, "y": 50, "zoom": 1.0, "radius": 5, "type": "none", "effect": "none", "color": "#ffd700", "alpha": 1, "thickness": 2, "vSize": 1.5, "easing": "linear", "points": [], "cameraOrbit": "0deg 75deg 105%", "cameraTarget": "0m 1m 0m" },
+        { "time": 30, "x": 50, "y": 50, "zoom": 1.0, "radius": 5, "type": "none", "effect": "none", "color": "#ffd700", "alpha": 1, "thickness": 2, "vSize": 1.5, "easing": "linear", "points": [], "cameraOrbit": "120deg 65deg 85%", "cameraTarget": "0m 1.1m 0m" },
+        { "time": 35.5, "x": 50, "y": 50, "zoom": 1.0, "radius": 5, "type": "none", "effect": "none", "color": "#ffd700", "alpha": 1, "thickness": 2, "vSize": 1.5, "easing": "linear", "points": [], "cameraOrbit": "240deg 80deg 110%", "cameraTarget": "0m 0.9m 0m" }
+      ]
+    },
+    {
+      "name": "Simultaneous Companion",
+      "keyframes": [
+        { "time": 3.28, "x": 63, "y": 52, "zoom": 1.0, "radius": 6, "type": "circle", "effect": "none", "color": "#ff6b6b", "alpha": 1, "thickness": 2.5, "vSize": 1.5, "easing": "linear", "points": [] },
+        { "time": 7.92, "x": 67, "y": 66, "zoom": 1.0, "radius": 6, "type": "pointer", "effect": "none", "color": "#ffd700", "alpha": 1, "thickness": 3, "vSize": 1.5, "easing": "linear", "points": [] },
+        { "time": 14, "x": 55, "y": 30, "zoom": 1.0, "radius": 7, "type": "circle", "effect": "none", "color": "#4ade80", "alpha": 1, "thickness": 2, "vSize": 1.5, "easing": "linear", "points": [] }
+      ]
+    }
+  ]
+}

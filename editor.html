@@ -229,6 +229,10 @@
 
         <div id="tab-info" class="tab-panel">
             <div class="section">
+                <div id="editor-lang-wrap" class="hidden" style="margin-bottom:8px;">
+                    <label for="editor-lang-select">Active Language Variant</label>
+                    <select id="editor-lang-select"></select>
+                </div>
                 <label for="meta-title">Title</label>
                 <input type="text" id="meta-title" value="Il Giardino Ducale">
                 <label for="meta-artist">Artist / Author</label>
@@ -323,6 +327,7 @@
         ];
         let textCues = [];
         let projectTiming = null;
+        let projectLanguages = null;
         let activeCueKey = '';
         let activeMediaType = 'image';
         const AUTOSAVE_KEY = 'emuse_audioguide_autosave';
@@ -811,11 +816,12 @@
             }
         }
 
-        function speakTts(text, voiceURI, rate) {
+        function speakTts(text, voiceURI, rate, lang) {
             if (!('speechSynthesis' in window) || !text) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.rate = rate || 1;
+            u.lang = lang || document.getElementById('meta-lang').value || 'it-IT';
             if (voiceURI) {
                 const v = window.speechSynthesis.getVoices().find(x => x.voiceURI === voiceURI);
                 if (v) u.voice = v;
@@ -829,7 +835,7 @@
                     const dur = tr.duration > 0 ? tr.duration : Math.max(2, (tr.ttsText || '').length * 0.08);
                     const inRange = t >= tr.start && t <= tr.start + dur;
                     if (inRange && !isPaused) {
-                        if (!tr._spoken) { tr._spoken = true; speakTts(tr.ttsText, tr.voiceURI, tr.rate); }
+                        if (!tr._spoken) { tr._spoken = true; speakTts(tr.ttsText, tr.voiceURI, tr.rate, tr.lang); }
                     } else {
                         tr._spoken = false;
                     }
@@ -1099,6 +1105,35 @@
                     document.getElementById('meta-lang').value = data.metadata.language || 'it';
                     document.getElementById('meta-desc').value = data.metadata.description || '';
                 }
+                if (data.languages && typeof data.languages === 'object') {
+                    projectLanguages = data.languages;
+                    const wrap = document.getElementById('editor-lang-wrap');
+                    const sel = document.getElementById('editor-lang-select');
+                    const codes = Object.keys(projectLanguages);
+                    sel.innerHTML = '';
+                    codes.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c;
+                        opt.textContent = projectLanguages[c].label || c.toUpperCase();
+                        if (c === (data.metadata?.language || codes[0])) opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                    wrap.classList.toggle('hidden', codes.length === 0);
+                    sel.onchange = () => {
+                        const L = projectLanguages[sel.value];
+                        if (!L) return;
+                        document.getElementById('meta-title').value = L.title || '';
+                        document.getElementById('meta-artist').value = L.artist || '';
+                        document.getElementById('meta-lang').value = sel.value;
+                        document.getElementById('meta-desc').value = L.description || '';
+                        if (Array.isArray(L.textCues)) { textCues = L.textCues; renderTextCues(); }
+                        if (Array.isArray(L.audioTracks) && L.audioTracks.length > 0) {
+                            audioTracks = L.audioTracks.map(t => ({ ...t, el: null, _spoken: false }));
+                            renderAudioTracks();
+                        }
+                        syncPlayerMetadata();
+                    };
+                }
                 if (Array.isArray(data.mediaCues)) { mediaCues = data.mediaCues; activeCueKey = ''; renderMediaCues(); }
                 if (Array.isArray(data.textCues)) { textCues = data.textCues; renderTextCues(); }
                 if (data.timing && Array.isArray(data.timing.words)) {
@@ -1143,6 +1178,7 @@
                 mediaCues,
                 textCues,
                 timing: projectTiming,
+                languages: projectLanguages,
                 annotations: annotationTracks.filter(a => a.keyframes.length > 0).map(a => ({ name: a.name, keyframes: a.keyframes }))
             };
         }
