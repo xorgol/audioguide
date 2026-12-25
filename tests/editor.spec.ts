@@ -8,7 +8,7 @@ test.describe('Annotation Editor Functional Tests', () => {
   test('should load the artwork and player', async ({ page }) => {
     const artwork = page.locator('#artwork-image-bg');
     await expect(artwork).toBeVisible();
-    await page.waitForFunction(() => (window as any).player !== undefined);
+    await page.waitForFunction(() => (window as any).player?.audio);
   });
 
   test('adding a keyframe should update the list', async ({ page }) => {

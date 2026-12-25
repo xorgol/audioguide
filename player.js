@@ -52,6 +52,20 @@ export class Player {
     }
   }
 
+  // Change the narration, keeping position and play state.
+  setSource(src) {
+    if (!src || this.audio.src === new URL(src, document.baseURI).href) return;
+    const time = this.currentTime;
+    const wasPlaying = !this.paused;
+    this.audio.src = src;
+    if (time > 0) this.seek(time);
+    if (wasPlaying) this.play().catch(() => {});
+  }
+
+  setVolume(volume) {
+    this.audio.volume = Math.max(0, Math.min(1, volume ?? 1));
+  }
+
   on(event, fn) {
     this.audio.addEventListener(event, fn);
   }
@@ -146,6 +160,7 @@ export class Player {
     this._speedBtn.onclick = () => {
       this._speedIdx = (this._speedIdx + 1) % this._speeds.length;
       const rate = this._speeds[this._speedIdx];
+      this.audio.defaultPlaybackRate = rate; // keeps the speed when the source changes
       this.audio.playbackRate = rate;
       this._speedBtn.textContent = `${rate}x`;
     };
@@ -158,4 +173,106 @@ export class Player {
       this.seek(parseFloat(this._seekEl.value));
     };
   }
+}
+
+// Keeps the extra audio and text-to-speech tracks in step with the main player.
+export class TrackMixer {
+  constructor(player, defaultLang = () => document.documentElement.lang) {
+    this.player = player;
+    this._defaultLang = defaultLang; // for speech tracks without a language of their own
+    this._playing = new Set(); // audio elements started here
+    this._speech = new Map(); // tts track -> { active, pos, done, pausedAt }
+    this._current = null; // { track, utterance } being spoken
+  }
+
+  // Call regularly with the extra tracks (everything but the main narration).
+  sync(tracks, time, isPaused) {
+    const elements = new Set(tracks.map((tr) => tr.el));
+    this._playing.forEach((el) => {
+      if (!elements.has(el)) { el.pause(); this._playing.delete(el); }
+    });
+    this._speech.forEach((_, tr) => {
+      if (!tracks.includes(tr)) { this._stopSpeech(tr); this._speech.delete(tr); }
+    });
+    tracks.forEach((tr) => (tr.type === "tts" ? this._syncSpeech(tr, time, isPaused) : this._syncAudio(tr, time, isPaused)));
+  }
+
+  _syncAudio(tr, time, isPaused) {
+    const el = tr.el;
+    if (!el) return;
+    const start = tr.start || 0;
+    const dur = tr.duration > 0 ? tr.duration : el.duration || 0;
+    if (time >= start && (dur <= 0 || time <= start + dur) && !isPaused) {
+      const rate = this.player.audio.playbackRate;
+      if (el.playbackRate !== rate) el.playbackRate = rate;
+      const target = (tr.trimStart || 0) + (time - start);
+      if (Math.abs(el.currentTime - target) > 0.35) el.currentTime = target;
+      el.volume = tr.volume ?? 1;
+      if (el.paused) el.play().catch(() => {});
+      this._playing.add(el);
+    } else if (!el.paused) {
+      el.pause();
+    }
+  }
+
+  _syncSpeech(tr, time, isPaused) {
+    if (!("speechSynthesis" in window) || !tr.ttsText) return;
+    const start = tr.start || 0;
+    const dur = tr.duration > 0 ? tr.duration : Math.max(2, tr.ttsText.length * 0.08);
+    const state = this._speech.get(tr);
+    if (time < start || time > start + dur) {
+      if (state) { this._stopSpeech(tr); this._speech.delete(tr); }
+      return;
+    }
+    if (isPaused) {
+      if (state && state.active) {
+        this._stopSpeech(tr);
+        state.active = false;
+        state.pausedAt = time;
+      }
+      return;
+    }
+    if (state && state.active) return;
+    // Carry on where a pause stopped it, unless the listener has moved elsewhere meanwhile.
+    const resuming = state && Math.abs(time - state.pausedAt) < 0.5;
+    const next = { active: true, pos: resuming ? state.pos : 0, done: resuming && state.done, pausedAt: -1 };
+    this._speech.set(tr, next);
+    if (!next.done) this._speak(tr, next);
+  }
+
+  _speak(tr, state) {
+    const synth = window.speechSynthesis;
+    const from = state.pos;
+    const u = new SpeechSynthesisUtterance(tr.ttsText.slice(from));
+    u.rate = Math.min(10, (tr.rate || 1) * this.player.audio.playbackRate);
+    u.lang = tr.lang || this._defaultLang() || "it-IT";
+    const voice = tr.voiceURI && synth.getVoices().find((v) => v.voiceURI === tr.voiceURI);
+    if (voice) u.voice = voice;
+    const isCurrent = () => this._current && this._current.utterance === u;
+    u.onboundary = (e) => { if (isCurrent()) state.pos = from + e.charIndex; };
+    u.onend = () => { if (isCurrent()) { state.done = true; this._current = null; } };
+    synth.cancel();
+    this._current = { track: tr, utterance: u };
+    synth.speak(u);
+  }
+
+  _stopSpeech(tr) {
+    if (!this._current || this._current.track !== tr) return;
+    this._current = null;
+    window.speechSynthesis.cancel();
+  }
+}
+
+// Turn GitHub and Dropbox page links into direct file links.
+export function normalizeMediaUrl(url) {
+  if (!url) return url;
+  const ghBlob = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+  if (ghBlob) return `https://raw.githubusercontent.com/${ghBlob[1]}/${ghBlob[2]}/${ghBlob[3]}`;
+  if (/^https?:\/\/(www\.)?dropbox\.com\//.test(url)) {
+    const direct = new URL(url);
+    direct.searchParams.delete("dl");
+    direct.searchParams.set("raw", "1");
+    return direct.href;
+  }
+  return url;
 }

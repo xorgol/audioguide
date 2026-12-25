@@ -20,7 +20,7 @@ test.describe('Audioguide Functional Tests', () => {
 
   test('clicking a word should seek the audio player', async ({ page }) => {
     // Wait for player to be ready
-    await page.waitForFunction(() => (window as any).player !== undefined);
+    await page.waitForFunction(() => (window as any).player?.audio);
     
     // Switch to Transcript mode
     await page.click('#toggle-display');
@@ -46,7 +46,7 @@ test.describe('Audioguide Functional Tests', () => {
   });
 
   test('should trigger annotations and zooming', async ({ page }) => {
-    await page.waitForFunction(() => (window as any).player !== undefined);
+    await page.waitForFunction(() => (window as any).player?.audio);
     await page.waitForFunction(() => (window as any).annotations && (window as any).annotations.length > 0);
 
     await page.evaluate(() => {

@@ -12,12 +12,12 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - **Multi-Media Timeline:** Switches seamlessly between background images, synced videos, and interactive 3D models (`.glb` / `.gltf` via `<model-viewer>`, including camera-orbit keyframes).
 - **Subtitles & Interactive Transcript:** Displays word-level synced subtitles or a clickable transcript (`timing.json` / `.vtt`), plus timed text overlays (`textCues`).
 - **Accessible Audio Controls (`player.js`):** Lightweight, dependency-free player with play/pause, `-10s` / `+10s`, playback speed (`0.75x`–`2x`), seek slider, and `Space` play/pause shortcut.
-- **Flexible Loading:** Loads `audioguide.json` (or `?project=<url>`, `#project=<base64>`, or embedded `window.__EMBEDDED_PROJECT__`), and falls back to `annotations.json` + `timing.json` + `carmignano.png` + `demo.mp3`.
+- **Flexible Loading:** Loads `audioguide.json` (or `?project=<url>`, `#project=<base64>`, or embedded `window.__EMBEDDED_PROJECT__`), and falls back to `annotations.json` + `timing.json` + `carmignano.png` + `demo.mp3`. `timing.json` is only used with the `demo.mp3` narration; for other recordings, import captions in the editor.
 
 ### Audioguide Studio (`editor.html`)
 - **Multitrack Timeline:**
   - Individual rows for **Media** (`M1`, `M2`, …), **Audio** (`A1`, `A2`, …), **Text** (`T1`, `T2`, …), and **FX / Annotations** (`FX1`, `FX2`, …).
-  - Drag `⋮⋮` track handles up or down to change layering order (top track has highest priority).
+  - Drag `⋮⋮` track handles up or down to change layering order (top track has highest priority). The first audio track is the main narration: it always starts at 0 and must be an audio file.
   - Drag clips to move, drag right edges to resize, scrub the ruler to preview at any timestamp, and snap to the playhead or adjacent edges (hold `Shift` to bypass snapping).
 - **Annotate Tab:**
   - Create multiple simultaneous annotation layers (`+ Layer`).
@@ -29,7 +29,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (automatically normalizes GitHub `blob` and Dropbox share links).
 - **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), synthesize speech on the timeline (`Voice Synth` via Web Speech API), or mix tracks into a downloadable `.wav` (`Mix WAV`).
 - **Text Tab:** Add timed text overlays and import `.vtt` or `timing.json` captions.
-- **Autosave & Undo/Redo:** Automatically saves to `localStorage` with a 50-step undo/redo history.
+- **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
 
 ## Keyboard Shortcuts (`editor.html`)
 
@@ -46,10 +46,10 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 
 ## Exporting & Publishing
 
-- **Export Project (`audioguide.json`):** Saves metadata, media cues, audio tracks, text cues, timing data, and all annotation layers.
+- **Export Project (`audioguide.json`):** Saves metadata, media cues, audio tracks, text cues, timing data, languages, and all annotation layers. Uploaded files are included as Base64 data URLs.
 - **Export Annotations (`annotations.json`):** Exports only the annotation keyframes.
 - **Publish Link:** Encodes the project into `index.html#project=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
-- **Publish HTML Page:** Generates a self-contained `.html` file from `index.html`, inlining any locally uploaded `blob:` media/audio files as Base64 data URLs.
+- **Publish HTML Page:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.
 
 ## Project Structure
 

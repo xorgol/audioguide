@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,7 +56,7 @@
         .keyframe-item.selected { border-color: var(--primary); background: #fff0f0; }
         .kf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; }
         .kf-grid div { display: flex; flex-direction: column; }
-        .kf-grid label { font-size: 0.6rem; margin: 0; color: #888; text-transform: uppercase; }
+        .kf-grid label { font-size: 0.6rem; margin: 0; color: #666; text-transform: uppercase; }
         .kf-grid input, .kf-grid select { margin: 0; padding: 4px 6px; font-size: 0.75rem; width: 100%; }
 
         .hint { font-size: 0.75rem; color: #666; font-style: italic; margin-bottom: 8px; }
@@ -69,8 +69,8 @@
         .tl-zoom-wrap input { width: 80px; margin: 0; padding: 0; min-height: auto; }
         #timeline-body { display: flex; max-height: 185px; overflow-y: auto; overflow-x: hidden; }
         #tl-labels { flex: 0 0 74px; background: #202024; border-right: 1px solid #333; display: flex; flex-direction: column; z-index: 5; }
-        .tl-label { height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 0.6rem; font-weight: bold; letter-spacing: 0.03em; color: #d4d4d8; border-bottom: 1px solid #2e2e34; cursor: ns-resize; touch-action: none; white-space: nowrap; overflow: hidden; }
-        .tl-label.ruler-lbl { height: 20px; color: #71717a; cursor: default; justify-content: center; }
+        .tl-label { flex-shrink: 0; height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 0.6rem; font-weight: bold; letter-spacing: 0.03em; color: #d4d4d8; border-bottom: 1px solid #2e2e34; cursor: ns-resize; touch-action: none; white-space: nowrap; overflow: hidden; }
+        .tl-label.ruler-lbl { height: 20px; color: #a1a1aa; cursor: default; justify-content: center; }
         .tl-label .tl-grip { color: #71717a; font-size: 0.7rem; }
         .tl-label.drag-over { border-top: 2px solid #ffd700; background: #2c2c34; }
         .tl-label.dragging { opacity: 0.5; background: #3f3f46; }
@@ -115,8 +115,8 @@
     <div id="preview-pane">
         <div id="viewport-container">
             <div id="artwork-stage">
-                <img id="artwork-image-bg" class="artwork-layer" src="carmignano.png">
-                <img id="artwork-image-fg" class="artwork-layer" src="carmignano.png">
+                <img id="artwork-image-bg" class="artwork-layer" src="carmignano.png" alt="">
+                <img id="artwork-image-fg" class="artwork-layer" src="carmignano.png" alt="">
                 <video id="artwork-video-bg" class="artwork-layer hidden" muted loop playsinline></video>
                 <video id="artwork-video-fg" class="artwork-layer hidden" muted loop playsinline></video>
                 <model-viewer id="artwork-model-3d" class="artwork-layer hidden" camera-controls auto-rotate shadow-intensity="1"></model-viewer>
@@ -130,15 +130,15 @@
                 <span id="tl-time">00:00.0 / 02:00.0</span>
                 <div class="tl-zoom-wrap">
                     <span>Zoom</span>
-                    <input type="range" id="tl-zoom" min="6" max="40" value="14">
+                    <input type="range" id="tl-zoom" aria-label="Timeline zoom" min="6" max="40" value="14">
                 </div>
             </div>
-            <div id="timeline-body">
+            <div id="timeline-body" tabindex="0" role="region" aria-label="Timeline tracks">
                 <div id="tl-labels">
                     <div class="tl-label ruler-lbl">TIME</div>
                     <div id="tl-labels-rows"></div>
                 </div>
-                <div id="timeline-scroll">
+                <div id="timeline-scroll" tabindex="0" role="region" aria-label="Timeline">
                     <div id="timeline-canvas">
                         <div id="tl-ruler"></div>
                         <div id="tl-lanes"></div>
@@ -156,25 +156,27 @@
             <div style="display:flex; gap:4px;">
                 <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Undo</button>
                 <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Redo</button>
-                <button id="new-project" type="button" title="Clear autosave & start fresh" style="background:#888; padding:4px 8px; min-height:30px; font-size:0.72rem;">New</button>
+                <button id="new-project" type="button" title="Clear autosave & start fresh" style="background:#666; padding:4px 8px; min-height:30px; font-size:0.72rem;">New</button>
             </div>
         </div>
 
-        <div class="tabs" role="tablist">
-            <button class="tab-btn active" data-tab="annotate">Annotate</button>
-            <button class="tab-btn" data-tab="info">Info</button>
-            <button class="tab-btn" data-tab="media">Media</button>
-            <button class="tab-btn" data-tab="audio">Audio</button>
-            <button class="tab-btn" data-tab="text">Text</button>
+        <p id="save-status" class="hint hidden" role="status" style="color:#b91c1c; font-style:normal; font-weight:bold;"></p>
+
+        <div class="tabs" role="tablist" aria-label="Editor sections">
+            <button class="tab-btn active" type="button" role="tab" id="tabbtn-annotate" aria-controls="tab-annotate" aria-selected="true" tabindex="0" data-tab="annotate">Annotate</button>
+            <button class="tab-btn" type="button" role="tab" id="tabbtn-info" aria-controls="tab-info" aria-selected="false" tabindex="-1" data-tab="info">Info</button>
+            <button class="tab-btn" type="button" role="tab" id="tabbtn-media" aria-controls="tab-media" aria-selected="false" tabindex="-1" data-tab="media">Media</button>
+            <button class="tab-btn" type="button" role="tab" id="tabbtn-audio" aria-controls="tab-audio" aria-selected="false" tabindex="-1" data-tab="audio">Audio</button>
+            <button class="tab-btn" type="button" role="tab" id="tabbtn-text" aria-controls="tab-text" aria-selected="false" tabindex="-1" data-tab="text">Text</button>
         </div>
 
-        <div id="tab-annotate" class="tab-panel active">
+        <div id="tab-annotate" class="tab-panel active" role="tabpanel" aria-labelledby="tabbtn-annotate">
             <div class="section">
                 <label for="anno-layer-select">Annotation Layer (Simultaneous)</label>
                 <div class="btn-row" style="margin-bottom:8px; align-items:center;">
                     <select id="anno-layer-select" style="flex:2; margin-bottom:0;"></select>
                     <button id="add-anno-layer" type="button" style="flex:1; background:var(--primary); font-size:0.75rem;">+ Layer</button>
-                    <button id="del-anno-layer" type="button" style="flex:0 0 38px; background:#ff4747; padding:0;">×</button>
+                    <button id="del-anno-layer" type="button" aria-label="Delete layer" style="flex:0 0 38px; background:#c62828; padding:0;">×</button>
                 </div>
                 <p class="hint">Shortcut: <b>Ctrl+Z</b> Undo vertex. <b>Tap/Click</b> Art to set focus/add point.</p>
                 <label>Marker Type</label>
@@ -195,7 +197,7 @@
                 <div class="control-row">
                     <label>Color & Alpha</label>
                     <input type="color" id="prop-color" value="#ffd700">
-                    <input type="range" id="prop-alpha" min="0" max="1" step="0.1" value="1">
+                    <input type="range" id="prop-alpha" aria-label="Alpha" min="0" max="1" step="0.1" value="1">
                 </div>
 
                 <div class="control-row">
@@ -209,8 +211,8 @@
                 </div>
                 
                 <div class="btn-row">
-                    <button id="undo-point" style="background:#777; font-size:0.75rem;">Undo Last Point</button>
-                    <button id="clear-points" style="background:#888; font-size:0.75rem;">Clear Points</button>
+                    <button id="undo-point" style="background:#666; font-size:0.75rem;">Undo Last Point</button>
+                    <button id="clear-points" style="background:#666; font-size:0.75rem;">Clear Points</button>
                 </div>
                 <button id="capture-3d-cam" type="button" style="background:#5a4b88; width:100%; margin-top:6px; font-size:0.75rem;">Capture 3D Camera Orbit</button>
             </div>
@@ -227,7 +229,7 @@
             </div>
         </div>
 
-        <div id="tab-info" class="tab-panel">
+        <div id="tab-info" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-info">
             <div class="section">
                 <div id="editor-lang-wrap" class="hidden" style="margin-bottom:8px;">
                     <label for="editor-lang-select">Active Language Variant</label>
@@ -244,7 +246,7 @@
             </div>
         </div>
 
-        <div id="tab-media" class="tab-panel">
+        <div id="tab-media" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-media">
             <div class="section">
                 <p class="hint">Add background images, videos, or 3D models (.glb/.gltf) along the timeline.</p>
                 <div id="media-cue-list"></div>
@@ -257,7 +259,7 @@
             </div>
         </div>
 
-        <div id="tab-audio" class="tab-panel">
+        <div id="tab-audio" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-audio">
             <div class="section">
                 <p class="hint">Layer or sequence multiple audio sources on the timeline, then mix or export.</p>
                 <div id="audio-track-list"></div>
@@ -282,7 +284,7 @@
             </div>
         </div>
 
-        <div id="tab-text" class="tab-panel">
+        <div id="tab-text" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-text">
             <div class="section">
                 <p class="hint">Add timed text overlays or captions to the timeline.</p>
                 <div id="text-cue-list"></div>
@@ -290,7 +292,7 @@
             </div>
             <div class="section">
                 <label>Subtitles / Transcript (.vtt or timing.json)</label>
-                <p id="captions-status" class="hint">No captions loaded (player falls back to timing.json).</p>
+                <p id="captions-status" class="hint">No captions loaded (the sample transcript is only used with demo.mp3).</p>
                 <button id="import-captions" type="button" style="background:#4b6b88; width:100%;">Import .vtt / timing.json</button>
                 <input type="file" id="captions-file-picker" accept=".vtt,.json,text/vtt,application/json" style="display:none">
             </div>
@@ -310,7 +312,10 @@
     </div>
 
     <script type="module">
-        import { Player } from "./player.js";
+        import { Player, TrackMixer, normalizeMediaUrl } from "./player.js";
+
+        // Project text can come from imported files, so escape it before using it in innerHTML.
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
         let annotationTracks = [{ id: 'anno-1', name: 'Annotation 1', keyframes: [] }];
         let activeAnnoIdx = 0;
@@ -319,6 +324,9 @@
         let isDragging = false;
         let isSizingCircle = false;
         let draggingPointIdx = -1;
+        let dragView = '';      // view transform held while dragging on the artwork
+        let dragOrigin = null;  // pointer position at the start, until it has really moved
+        let lastHandlePress = null; // { kf, idx, at } of the last polygon handle pressed without dragging
         let mediaCues = [
             { id: 'cue-1', type: 'image', label: 'Default Artwork', src: 'carmignano.png', start: 0, end: 120, muted: true, autoRotate: true }
         ];
@@ -328,6 +336,7 @@
         let textCues = [];
         let projectTiming = null;
         let projectLanguages = null;
+        let activeLang = null; // language variant being edited; null when the project has none
         let activeCueKey = '';
         let activeMediaType = 'image';
         const AUTOSAVE_KEY = 'emuse_audioguide_autosave';
@@ -364,14 +373,39 @@
         fitStage();
 
         // Tab Switching
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.onclick = () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-                btn.classList.add('active');
-                document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        function switchTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const on = b.dataset.tab === name;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-selected', on);
+                b.tabIndex = on ? 0 : -1;
+            });
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+        }
+        const tabButtons = [...document.querySelectorAll('.tab-btn')];
+        tabButtons.forEach((btn, i) => {
+            btn.onclick = () => switchTab(btn.dataset.tab);
+            btn.onkeydown = (e) => {
+                const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabButtons.length - 1 }[e.key];
+                if (next === undefined) return;
+                e.preventDefault();
+                const target = tabButtons[(next + tabButtons.length) % tabButtons.length];
+                switchTab(target.dataset.tab);
+                target.focus();
             };
         });
+
+        // Tie each visible label to the field next to it, so screen readers announce it.
+        let labelCount = 0;
+        function linkLabels(root) {
+            root.querySelectorAll('label:not([for])').forEach(label => {
+                const field = label.nextElementSibling;
+                if (!field || !field.matches('input, select, textarea')) return;
+                if (!field.id) field.id = `field-${++labelCount}`;
+                label.htmlFor = field.id;
+            });
+        }
+        linkLabels(document);
         const propUI = { type: document.getElementById('prop-type'), effect: document.getElementById('prop-effect'), color: document.getElementById('prop-color'), alpha: document.getElementById('prop-alpha'), thickness: document.getElementById('prop-thickness'), vSize: document.getElementById('prop-vsize') };
 
         const player = new Player({
@@ -383,6 +417,7 @@
             }
         });
         window.player = player;
+        const mixer = new TrackMixer(player, () => document.getElementById('meta-lang').value);
 
         function syncPlayerMetadata() {
             const title = document.getElementById('meta-title').value || 'Untitled';
@@ -419,6 +454,8 @@
         }
 
         viewport.onpointerdown = (e) => {
+            dragView = svg.style.transform || 'none';
+            dragOrigin = { x: e.clientX, y: e.clientY };
             const loc = getLocalCoords(e);
             const curT = parseFloat((player.currentTime || 0).toFixed(2));
             const atDifferentTime = selectedIdx !== -1 && Math.abs(curT - activeKeyframes[selectedIdx].time) > 0.25;
@@ -449,6 +486,15 @@
                 if (!kf.points) kf.points = [];
                 if (e.target && e.target.dataset && e.target.dataset.ptIdx !== undefined) {
                     draggingPointIdx = parseInt(e.target.dataset.ptIdx, 10);
+                    // Double-click deletes a handle. Handles are redrawn on every press, so the browser never sends dblclick.
+                    const prev = lastHandlePress;
+                    lastHandlePress = { kf, idx: draggingPointIdx, at: e.timeStamp };
+                    if (prev && prev.kf === kf && prev.idx === draggingPointIdx && e.timeStamp - prev.at < 400) {
+                        lastHandlePress = null;
+                        kf.points.splice(draggingPointIdx, 1);
+                        stopDragging();
+                        return;
+                    }
                 } else {
                     draggingPointIdx = kf.points.findIndex(p => Math.hypot(p.x - loc.x, p.y - loc.y) < hitRadius);
                 }
@@ -467,24 +513,25 @@
         };
         window.onpointermove = (e) => {
             if (!isDragging || selectedIdx === -1) return;
+            // A slight wobble while clicking is not a drag.
+            if (dragOrigin) {
+                if (Math.hypot(e.clientX - dragOrigin.x, e.clientY - dragOrigin.y) < (e.pointerType === 'touch' ? 10 : 4)) return;
+                dragOrigin = null;
+                lastHandlePress = null;
+            }
             const loc = getLocalCoords(e), kf = activeKeyframes[selectedIdx];
             if (kf.type === 'polygon' && draggingPointIdx >= 0) kf.points[draggingPointIdx] = loc;
             else if (kf.type === 'circle' && isSizingCircle) kf.radius = Math.max(1, circleDist(kf.x, kf.y, loc.x, loc.y));
             else { kf.x = loc.x; kf.y = loc.y; }
             render();
         };
-        const stopDragging = () => { isDragging = false; isSizingCircle = false; draggingPointIdx = -1; };
+        const stopDragging = () => {
+            if (!isDragging) return;
+            isDragging = false; isSizingCircle = false; draggingPointIdx = -1; dragOrigin = null;
+            render(); // now centre the view on the result
+        };
         window.onpointerup = stopDragging;
         window.onpointercancel = stopDragging;
-        viewport.ondblclick = (e) => {
-            if (selectedIdx === -1) return;
-            const kf = activeKeyframes[selectedIdx];
-            if (kf.type === 'polygon' && e.target && e.target.dataset && e.target.dataset.ptIdx !== undefined) {
-                const idx = parseInt(e.target.dataset.ptIdx, 10);
-                if (idx >= 0 && idx < kf.points.length) { kf.points.splice(idx, 1); render(); }
-            }
-        };
-
         document.getElementById('add-keyframe').onclick = () => {
             const kf = { time: parseFloat((player.currentTime || 0).toFixed(2)), x: 50, y: 50, zoom: 1.0, radius: 5, type: propUI.type.value, effect: propUI.effect.value, color: propUI.color.value, alpha: parseFloat(propUI.alpha.value), thickness: parseFloat(propUI.thickness.value), vSize: parseFloat(propUI.vSize.value), easing: 'linear', points: [] };
             activeKeyframes.push(kf); activeKeyframes.sort((a,b)=>a.time-b.time); selectedIdx = activeKeyframes.indexOf(kf); render();
@@ -624,8 +671,8 @@
             svg.innerHTML = '';
             const states = Array.isArray(statesInput) ? statesInput.filter(Boolean) : (statesInput ? [statesInput] : []);
             if (states.length === 0) {
-                bg.style.filter = 'none'; fg.style.clipPath = 'none';
-                bg.style.transform = fg.style.transform = svg.style.transform = 'scale(1) translate(0,0)';
+                bg.style.filter = bgVid.style.filter = fg.style.clipPath = fgVid.style.clipPath = 'none';
+                [bg, fg, bgVid, fgVid, svg].forEach(layer => { layer.style.transform = 'scale(1) translate(0,0)'; });
                 return;
             }
             const primary = states[0];
@@ -633,10 +680,13 @@
                 if (primary.cameraOrbit) model3d.setAttribute('camera-orbit', primary.cameraOrbit);
                 if (primary.cameraTarget) model3d.setAttribute('camera-target', primary.cameraTarget);
             }
-            const mx = (50 - primary.x) * primary.zoom, my = (50 - primary.y) * primary.zoom;
-            bg.style.transform = fg.style.transform = svg.style.transform = `scale(${primary.zoom}) translate(${mx}%, ${my}%)`;
+            // translate() runs before scale(), so the offset is already multiplied by the zoom.
+            const mx = 50 - primary.x, my = 50 - primary.y;
+            // Moving a marker re-centres the view on it. Hold the view during a drag, or the artwork slides away under the pointer.
+            const view = isDragging ? dragView : `scale(${primary.zoom}) translate(${mx}%, ${my}%)`;
+            [bg, fg, bgVid, fgVid, svg].forEach(layer => { layer.style.transform = view; });
             const effState = states.find(st => st.effect && st.effect !== 'none') || primary;
-            bg.style.filter = effState.effect === 'blur' ? 'blur(8px) brightness(0.8)' : effState.effect === 'grayscale' ? 'grayscale(1) opacity(0.7)' : 'none';
+            bg.style.filter = bgVid.style.filter = effState.effect === 'blur' ? 'blur(8px) brightness(0.8)' : effState.effect === 'grayscale' ? 'grayscale(1) opacity(0.7)' : 'none';
 
             // Combined SVG clipPath so multiple circles/polygons reveal simultaneously
             const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
@@ -715,9 +765,9 @@
             if (hasClip) {
                 defs.appendChild(clip);
                 svg.insertBefore(defs, svg.firstChild);
-                fg.style.clipPath = 'url(#fg-clip)';
+                fg.style.clipPath = fgVid.style.clipPath = 'url(#fg-clip)';
             } else {
-                fg.style.clipPath = 'none';
+                fg.style.clipPath = fgVid.style.clipPath = 'none';
             }
         }
 
@@ -731,12 +781,12 @@
                 
                 const grid = document.createElement('div'); grid.className = 'kf-grid';
                 grid.innerHTML = `
-                    <div><label>Time</label><input type="number" step="0.1" value="${kf.time}"></div>
-                    <div><label>Zoom</label><input type="number" step="0.1" value="${kf.zoom}"></div>
+                    <div><label>Time</label><input type="number" step="0.1" value="${esc(kf.time)}"></div>
+                    <div><label>Zoom</label><input type="number" step="0.1" value="${esc(kf.zoom)}"></div>
                     <div><label>Ease</label><select><option value="linear" ${kf.easing==='linear'?'selected':''}>Lin</option><option value="ease-in" ${kf.easing==='ease-in'?'selected':''}>In</option><option value="ease-out" ${kf.easing==='ease-out'?'selected':''}>Out</option></select></div>
-                    <div><label>X%</label><input type="number" step="1" value="${kf.x}"></div>
-                    <div><label>Y%</label><input type="number" step="1" value="${kf.y}"></div>
-                    <div><label>Type</label><span style="font-size:0.55rem; color:var(--primary); font-weight:bold">${kf.type}</span></div>
+                    <div><label>X%</label><input type="number" step="1" value="${esc(kf.x)}"></div>
+                    <div><label>Y%</label><input type="number" step="1" value="${esc(kf.y)}"></div>
+                    <div><label>Type</label><span style="font-size:0.55rem; color:var(--primary); font-weight:bold">${esc(kf.type)}</span></div>
                 `;
                 const inps = grid.querySelectorAll('input, select');
                 inps[0].onchange=(e)=>{ kf.time=parseFloat(e.target.value); activeKeyframes.sort((a,b)=>a.time-b.time); selectedIdx=activeKeyframes.indexOf(kf); render(); };
@@ -745,8 +795,10 @@
                 inps[3].onchange=(e)=>{ kf.x=parseFloat(e.target.value); render(); };
                 inps[4].onchange=(e)=>{ kf.y=parseFloat(e.target.value); render(); };
 
-                const del = document.createElement('button'); del.textContent = '×'; del.style.cssText = 'background:#ff4747; color:white; min-width:34px; min-height:34px; padding:0; flex:none';
+                const del = document.createElement('button'); del.textContent = '×'; del.style.cssText = 'background:#c62828; color:white; min-width:34px; min-height:34px; padding:0; flex:none';
                 del.onclick = (e) => { e.stopPropagation(); activeKeyframes.splice(i,1); selectedIdx=-1; render(); };
+                del.setAttribute('aria-label', `Delete keyframe at ${kf.time}s`);
+                linkLabels(grid);
                 item.appendChild(grid); item.appendChild(del); list.appendChild(item);
             });
 
@@ -759,16 +811,6 @@
 
         const lerp = (a, b, t) => a + (b - a) * t;
         const ease = (t, type) => (type === 'ease-in') ? t*t : (type === 'ease-out') ? t*(2-t) : t;
-
-        function normalizeMediaUrl(url) {
-            if (!url) return url;
-            const ghBlob = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
-            if (ghBlob) return `https://raw.githubusercontent.com/${ghBlob[1]}/${ghBlob[2]}/${ghBlob[3]}`;
-            if (/^https?:\/\/(www\.)?dropbox\.com\//.test(url)) {
-                return url.replace(/[?&]dl=0\b/, '').replace(/\?$/, '') + (url.includes('?') ? '&raw=1' : '?raw=1');
-            }
-            return url;
-        }
 
         const mediaErrBanner = document.getElementById('media-error-banner');
         model3d.addEventListener('load', () => { mediaErrBanner.classList.add('hidden'); });
@@ -810,6 +852,7 @@
                 fitStage();
             }
             if (activeMediaType === 'video') {
+                bgVid.playbackRate = fgVid.playbackRate = player.audio.playbackRate;
                 const vidTime = cue ? Math.max(0, t - (cue.start ?? 0)) : t;
                 if (Math.abs(bgVid.currentTime - vidTime) > 0.3) bgVid.currentTime = fgVid.currentTime = vidTime;
                 if (isPaused) { bgVid.pause(); fgVid.pause(); } else { bgVid.play().catch(()=>{}); fgVid.play().catch(()=>{}); }
@@ -830,29 +873,7 @@
         }
 
         function syncExtraAudio(t, isPaused) {
-            audioTracks.slice(1).forEach(tr => {
-                if (tr.type === 'tts') {
-                    const dur = tr.duration > 0 ? tr.duration : Math.max(2, (tr.ttsText || '').length * 0.08);
-                    const inRange = t >= tr.start && t <= tr.start + dur;
-                    if (inRange && !isPaused) {
-                        if (!tr._spoken) { tr._spoken = true; speakTts(tr.ttsText, tr.voiceURI, tr.rate, tr.lang); }
-                    } else {
-                        tr._spoken = false;
-                    }
-                    return;
-                }
-                if (!tr.el || !tr.src) return;
-                const dur = tr.duration > 0 ? tr.duration : (tr.el.duration || 0);
-                const inRange = t >= tr.start && (dur <= 0 || t <= tr.start + dur);
-                if (inRange && !isPaused) {
-                    const targetT = (tr.trimStart || 0) + (t - tr.start);
-                    if (Math.abs(tr.el.currentTime - targetT) > 0.35) tr.el.currentTime = targetT;
-                    tr.el.volume = tr.volume ?? 1;
-                    if (tr.el.paused) tr.el.play().catch(()=>{});
-                } else if (!tr.el.paused) {
-                    tr.el.pause();
-                }
-            });
+            mixer.sync(audioTracks.slice(1), t, isPaused);
         }
 
         function syncTextAtTime(t) {
@@ -916,20 +937,20 @@
                 card.className = 'cue-card';
                 card.innerHTML = `
                     <div class="cue-card-head">
-                        <span>${cue.type.toUpperCase()}: ${cue.label || 'Untitled'}</span>
+                        <span>${esc(cue.type).toUpperCase()}: ${esc(cue.label || 'Untitled')}</span>
                         <div style="display:flex;gap:4px;">
                             <button type="button" class="cue-jump" style="background:#555;padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
                             <button type="button" class="cue-file" style="background:#4b6b88;padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
-                            <button type="button" class="cue-del" style="background:#ff4747;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="cue-del" aria-label="Delete cue" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
                     <div class="cue-grid">
-                        <div><label>Label</label><input type="text" class="c-label" value="${cue.label || ''}"></div>
+                        <div><label>Label</label><input type="text" class="c-label" value="${esc(cue.label)}"></div>
                         <div><label>Type</label><select class="c-type"><option value="image" ${cue.type==='image'?'selected':''}>Image</option><option value="video" ${cue.type==='video'?'selected':''}>Video</option><option value="model3d" ${cue.type==='model3d'?'selected':''}>3D Model</option></select></div>
-                        <div><label>Start (s)</label><input type="number" step="0.1" class="c-start" value="${cue.start ?? 0}"></div>
-                        <div><label>End (s)</label><input type="number" step="0.1" class="c-end" value="${cue.end ?? 60}"></div>
+                        <div><label>Start (s)</label><input type="number" step="0.1" class="c-start" value="${esc(cue.start ?? 0)}"></div>
+                        <div><label>End (s)</label><input type="number" step="0.1" class="c-end" value="${esc(cue.end ?? 60)}"></div>
                     </div>
-                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Source URL / Filename</label><input type="text" class="c-src" value="${cue.src || ''}" placeholder="image.jpg, clip.mp4, model.glb"></div>
+                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Source URL / Filename</label><input type="text" class="c-src" value="${esc(cue.src)}" placeholder="image.jpg, clip.mp4, model.glb"></div>
                     ${cue.type === 'video' ? `<label class="inline-check"><input type="checkbox" class="c-muted" ${cue.muted !== false ? 'checked' : ''}> Mute video</label>` : ''}
                     ${cue.type === 'model3d' ? `<label class="inline-check"><input type="checkbox" class="c-rot" ${cue.autoRotate !== false ? 'checked' : ''}> Auto-rotate 3D model</label>` : ''}
                 `;
@@ -949,6 +970,7 @@
                     mediaPicker.click();
                 };
                 card.querySelector('.cue-del').onclick = () => { mediaCues.splice(i, 1); activeCueKey = ''; renderMediaCues(); };
+                linkLabels(card);
                 mediaList.appendChild(card);
             });
             if (typeof renderTimeline === 'function') renderTimeline();
@@ -957,7 +979,7 @@
         mediaPicker.onchange = e => {
             const file = e.target.files[0];
             if (!file || pendingMediaIdx < 0) return;
-            mediaCues[pendingMediaIdx].src = URL.createObjectURL(file);
+            mediaCues[pendingMediaIdx].src = registerFile(file);
             if (!mediaCues[pendingMediaIdx].label) mediaCues[pendingMediaIdx].label = file.name;
             activeCueKey = '';
             renderMediaCues();
@@ -978,7 +1000,17 @@
         const audioPicker = document.getElementById('audio-file-picker');
         let pendingAudioIdx = -1;
 
+        // Track 1 is played by the main player and drives the timeline: it always starts at 0, untrimmed.
+        function syncMainTrack() {
+            const main = audioTracks[0];
+            if (!main) return;
+            if (main.el) { main.el.pause(); main.el = null; }
+            player.setSource(main.src);
+            player.setVolume(main.volume);
+        }
+
         function renderAudioTracks() {
+            syncMainTrack();
             audioList.innerHTML = '';
             audioTracks.forEach((tr, i) => {
                 if (i > 0 && !tr.el && tr.src) { tr.el = new Audio(tr.src); tr.el.preload = 'auto'; }
@@ -986,24 +1018,24 @@
                 card.className = 'cue-card';
                 card.innerHTML = `
                     <div class="cue-card-head">
-                        <span>Track ${i + 1}: ${tr.name || 'Audio'}</span>
+                        <span>Track ${i + 1}: ${esc(tr.name || 'Audio')}</span>
                         <div style="display:flex;gap:4px;">
                             <button type="button" class="tr-file" style="background:#4b6b88;padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
-                            ${i > 0 ? '<button type="button" class="tr-del" style="background:#ff4747;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>' : ''}
+                            ${i > 0 ? '<button type="button" class="tr-del" aria-label="Delete track" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>' : ''}
                         </div>
                     </div>
                     <div class="cue-grid">
-                        <div><label>Name</label><input type="text" class="t-name" value="${tr.name || ''}"></div>
-                        <div><label>Volume (0-1)</label><input type="number" step="0.1" min="0" max="1" class="t-vol" value="${tr.volume ?? 1}"></div>
-                        <div><label>Start (s)</label><input type="number" step="0.1" min="0" class="t-start" value="${tr.start ?? 0}"></div>
-                        <div><label>Trim Start (s)</label><input type="number" step="0.1" min="0" class="t-trim" value="${tr.trimStart ?? 0}"></div>
+                        <div><label>Name</label><input type="text" class="t-name" value="${esc(tr.name)}"></div>
+                        <div><label>Volume (0-1)</label><input type="number" step="0.1" min="0" max="1" class="t-vol" value="${esc(tr.volume ?? 1)}"></div>
+                        ${i > 0 ? `<div><label>Start (s)</label><input type="number" step="0.1" min="0" class="t-start" value="${esc(tr.start ?? 0)}"></div>
+                        <div><label>Trim Start (s)</label><input type="number" step="0.1" min="0" class="t-trim" value="${esc(tr.trimStart ?? 0)}"></div>` : ''}
                     </div>
-                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Audio Source URL / File</label><input type="text" class="t-src" value="${tr.src || ''}" placeholder="narration.mp3"></div>
+                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Audio Source URL / File</label><input type="text" class="t-src" value="${esc(tr.src)}" placeholder="narration.mp3"></div>
                 `;
                 card.querySelector('.t-name').onchange = e => { tr.name = e.target.value; renderAudioTracks(); };
-                card.querySelector('.t-vol').oninput = e => { tr.volume = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0)); };
-                card.querySelector('.t-start').oninput = e => { tr.start = Math.max(0, parseFloat(e.target.value) || 0); if (typeof renderTimeline === 'function') renderTimeline(); };
-                card.querySelector('.t-trim').oninput = e => { tr.trimStart = Math.max(0, parseFloat(e.target.value) || 0); };
+                card.querySelector('.t-vol').oninput = e => { tr.volume = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0)); if (i === 0) player.setVolume(tr.volume); };
+                if (i > 0) card.querySelector('.t-start').oninput = e => { tr.start = Math.max(0, parseFloat(e.target.value) || 0); if (typeof renderTimeline === 'function') renderTimeline(); };
+                if (i > 0) card.querySelector('.t-trim').oninput = e => { tr.trimStart = Math.max(0, parseFloat(e.target.value) || 0); };
                 card.querySelector('.t-src').onchange = e => {
                     tr.src = e.target.value;
                     if (i === 0 && player.audio) { player.audio.src = tr.src; }
@@ -1012,6 +1044,7 @@
                 card.querySelector('.tr-file').onclick = () => { pendingAudioIdx = i; audioPicker.click(); };
                 const delBtn = card.querySelector('.tr-del');
                 if (delBtn) delBtn.onclick = () => { if (tr.el) tr.el.pause(); audioTracks.splice(i, 1); renderAudioTracks(); };
+                linkLabels(card);
                 audioList.appendChild(card);
             });
             if (typeof renderTimeline === 'function') renderTimeline();
@@ -1020,7 +1053,7 @@
         audioPicker.onchange = e => {
             const file = e.target.files[0];
             if (!file || pendingAudioIdx < 0) return;
-            const url = URL.createObjectURL(file);
+            const url = registerFile(file);
             const tr = audioTracks[pendingAudioIdx];
             tr.src = url;
             tr.name = file.name;
@@ -1056,7 +1089,7 @@
         }
 
         document.getElementById('mix-export-wav').onclick = async () => {
-            const valid = audioTracks.filter(t => t.src);
+            const valid = audioTracks.map((t, i) => i === 0 ? { ...t, start: 0, trimStart: 0 } : t).filter(t => t.src);
             if (valid.length === 0) return alert('Add at least one audio source!');
             try {
                 const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1087,6 +1120,99 @@
             }
         };
 
+        // Uploaded files and recordings: blob: URLs die with the page, so the files are kept in
+        // IndexedDB and autosave/history refer to them as "stored-file:<id>".
+        const STORED_PREFIX = 'stored-file:';
+        const fileIdByUrl = new Map();
+        const fileUrlById = new Map();
+        const saveStatusEl = document.getElementById('save-status');
+        const saveProblems = {};
+        function setSaveProblem(kind, message) {
+            if (message) saveProblems[kind] = message; else delete saveProblems[kind];
+            const text = Object.values(saveProblems).join(' ');
+            if (saveStatusEl.textContent !== text) saveStatusEl.textContent = text;
+            saveStatusEl.classList.toggle('hidden', !text);
+        }
+
+        let fileDbPromise = null;
+        function openFileDb() {
+            if (!fileDbPromise) fileDbPromise = new Promise((resolve, reject) => {
+                const req = indexedDB.open('emuse_audioguide_files', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('files');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return fileDbPromise;
+        }
+        async function fileDbRun(mode, action) {
+            const db = await openFileDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', mode);
+                const req = action(tx.objectStore('files'));
+                tx.oncomplete = () => resolve(req && req.result);
+                tx.onerror = tx.onabort = () => reject(tx.error);
+            });
+        }
+
+        function registerFile(blob) {
+            const id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+            const url = URL.createObjectURL(blob);
+            fileIdByUrl.set(url, id);
+            fileUrlById.set(id, url);
+            fileDbRun('readwrite', store => store.put({ blob, savedAt: Date.now() }, id)).catch(() => {
+                setSaveProblem('file', 'An uploaded file could not be stored in this browser. Use Export Project before closing the page.');
+            });
+            return url;
+        }
+
+        // Copy of a project with every media/audio src passed through fn.
+        function mapSources(project, fn) {
+            const mapList = (items) => Array.isArray(items) ? items.map(x => x && x.src ? { ...x, src: fn(x.src, x) } : x) : items;
+            const out = { ...project, mediaCues: mapList(project.mediaCues), audioTracks: mapList(project.audioTracks) };
+            if (project.languages && typeof project.languages === 'object') {
+                out.languages = Object.fromEntries(Object.entries(project.languages).map(([code, L]) =>
+                    [code, L && Array.isArray(L.audioTracks) ? { ...L, audioTracks: mapList(L.audioTracks) } : L]));
+            }
+            return out;
+        }
+
+        function serializeProject() {
+            return JSON.stringify(mapSources(buildProject(), src => fileIdByUrl.has(src) ? STORED_PREFIX + fileIdByUrl.get(src) : src));
+        }
+        function parseSnapshot(snap) {
+            return mapSources(JSON.parse(snap), src =>
+                src.startsWith(STORED_PREFIX) ? (fileUrlById.get(src.slice(STORED_PREFIX.length)) || src) : src);
+        }
+
+        // Bring back the files a saved project refers to, and drop old ones nothing refers to.
+        async function restoreStoredFiles(snap) {
+            const ids = new Set();
+            let missing = 0;
+            mapSources(JSON.parse(snap), src => {
+                if (src.startsWith(STORED_PREFIX)) ids.add(src.slice(STORED_PREFIX.length));
+                else if (src.startsWith('blob:')) missing++;
+                return src;
+            });
+            for (const id of ids) {
+                const rec = await fileDbRun('readonly', store => store.get(id)).catch(() => null);
+                if (!rec) { missing++; continue; }
+                const url = URL.createObjectURL(rec.blob);
+                fileIdByUrl.set(url, id);
+                fileUrlById.set(id, url);
+            }
+            if (missing) setSaveProblem('file', `${missing} uploaded file(s) could not be restored. Please add them again.`);
+            const cutoff = Date.now() - 24 * 3600 * 1000;
+            fileDbRun('readwrite', store => {
+                const req = store.openCursor();
+                req.onsuccess = () => {
+                    const cur = req.result;
+                    if (!cur) return;
+                    if (!ids.has(cur.key) && cur.value.savedAt < cutoff) cur.delete();
+                    cur.continue();
+                };
+            }).catch(() => {});
+        }
+
         function normalizeKfItem(k) {
             return {
                 time: k.time ?? 0, x: k.x ?? 50, y: k.y ?? 50, zoom: k.zoom ?? 1, radius: k.radius ?? 5,
@@ -1097,6 +1223,81 @@
             };
         }
 
+        function renderCaptionsStatus() {
+            document.getElementById('captions-status').textContent = projectTiming
+                ? `Loaded ${projectTiming.words.length} synced words.`
+                : 'No captions loaded (the sample transcript is only used with demo.mp3).';
+        }
+
+        const cloneJson = (v) => JSON.parse(JSON.stringify(v));
+        const stripTrack = ({ el, _spoken, ...rest }) => rest;
+
+        // The active variant with the edits currently in the form and on the timeline.
+        function currentVariant() {
+            return {
+                ...projectLanguages[activeLang],
+                title: document.getElementById('meta-title').value,
+                artist: document.getElementById('meta-artist').value,
+                description: document.getElementById('meta-desc').value,
+                textCues: cloneJson(textCues),
+                audioTracks: cloneJson(audioTracks.map(stripTrack)),
+                timing: projectTiming || undefined
+            };
+        }
+
+        function renderLanguageSelect() {
+            const sel = document.getElementById('editor-lang-select');
+            const codes = Object.keys(projectLanguages || {});
+            sel.innerHTML = '';
+            codes.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = projectLanguages[c].label || c.toUpperCase();
+                sel.appendChild(opt);
+            });
+            sel.selectedIndex = codes.indexOf(activeLang);
+            document.getElementById('editor-lang-wrap').classList.toggle('hidden', codes.length === 0);
+        }
+
+        document.getElementById('editor-lang-select').onchange = (e) => {
+            const L = projectLanguages && projectLanguages[e.target.value];
+            if (!L) return;
+            if (activeLang) projectLanguages[activeLang] = currentVariant();
+            const oldNarration = audioTracks[0]?.src;
+            activeLang = e.target.value;
+            document.getElementById('meta-title').value = L.title || '';
+            document.getElementById('meta-artist').value = L.artist || '';
+            document.getElementById('meta-lang').value = activeLang;
+            document.getElementById('meta-desc').value = L.description || '';
+            if (Array.isArray(L.textCues)) { textCues = cloneJson(L.textCues); renderTextCues(); }
+            if (Array.isArray(L.audioTracks) && L.audioTracks.length > 0) {
+                audioTracks = L.audioTracks.map(t => ({ ...t, el: null, _spoken: false }));
+                renderAudioTracks();
+                player.setSource(audioTracks[0].src);
+            }
+            // Captions belong to a narration: keep them only if it is the same recording.
+            if (L.timing && Array.isArray(L.timing.words)) projectTiming = L.timing;
+            else if (audioTracks[0]?.src !== oldNarration) projectTiming = null;
+            renderCaptionsStatus();
+            syncPlayerMetadata();
+        };
+
+        // Editing the ISO code of a variant renames that variant.
+        document.getElementById('meta-lang').onchange = (e) => {
+            if (!activeLang) return;
+            const code = e.target.value.trim();
+            if (code === activeLang) return;
+            if (!code || Object.hasOwn(projectLanguages, code)) { e.target.value = activeLang; return; }
+            projectLanguages = Object.fromEntries(Object.entries(projectLanguages).map(([c, L]) => [c === activeLang ? code : c, L]));
+            activeLang = code;
+            renderLanguageSelect();
+        };
+
+        // Reassigning the same src would restart playback from 0.
+        function setMainAudio(src) {
+            if (src && player.audio && player.audio.src !== new URL(src, document.baseURI).href) player.audio.src = src;
+        }
+
         function loadAnnotationsData(data) {
             if (data && !Array.isArray(data) && typeof data === 'object') {
                 if (data.metadata) {
@@ -1105,44 +1306,16 @@
                     document.getElementById('meta-lang').value = data.metadata.language || 'it';
                     document.getElementById('meta-desc').value = data.metadata.description || '';
                 }
-                if (data.languages && typeof data.languages === 'object') {
-                    projectLanguages = data.languages;
-                    const wrap = document.getElementById('editor-lang-wrap');
-                    const sel = document.getElementById('editor-lang-select');
-                    const codes = Object.keys(projectLanguages);
-                    sel.innerHTML = '';
-                    codes.forEach(c => {
-                        const opt = document.createElement('option');
-                        opt.value = c;
-                        opt.textContent = projectLanguages[c].label || c.toUpperCase();
-                        if (c === (data.metadata?.language || codes[0])) opt.selected = true;
-                        sel.appendChild(opt);
-                    });
-                    wrap.classList.toggle('hidden', codes.length === 0);
-                    sel.onchange = () => {
-                        const L = projectLanguages[sel.value];
-                        if (!L) return;
-                        document.getElementById('meta-title').value = L.title || '';
-                        document.getElementById('meta-artist').value = L.artist || '';
-                        document.getElementById('meta-lang').value = sel.value;
-                        document.getElementById('meta-desc').value = L.description || '';
-                        if (Array.isArray(L.textCues)) { textCues = L.textCues; renderTextCues(); }
-                        if (Array.isArray(L.audioTracks) && L.audioTracks.length > 0) {
-                            audioTracks = L.audioTracks.map(t => ({ ...t, el: null, _spoken: false }));
-                            renderAudioTracks();
-                        }
-                        syncPlayerMetadata();
-                    };
-                }
+                projectLanguages = (data.languages && typeof data.languages === 'object') ? data.languages : null;
+                activeLang = projectLanguages && Object.hasOwn(projectLanguages, data.metadata?.language ?? '') ? data.metadata.language : null;
+                renderLanguageSelect();
                 if (Array.isArray(data.mediaCues)) { mediaCues = data.mediaCues; activeCueKey = ''; renderMediaCues(); }
                 if (Array.isArray(data.textCues)) { textCues = data.textCues; renderTextCues(); }
-                if (data.timing && Array.isArray(data.timing.words)) {
-                    projectTiming = data.timing;
-                    document.getElementById('captions-status').textContent = `Loaded ${projectTiming.words.length} synced words.`;
-                }
+                projectTiming = (data.timing && Array.isArray(data.timing.words)) ? data.timing : null;
+                renderCaptionsStatus();
                 if (Array.isArray(data.audioTracks) && data.audioTracks.length > 0) {
                     audioTracks = data.audioTracks.map(t => ({ ...t, el: null, _spoken: false }));
-                    if (audioTracks[0].src && player.audio) player.audio.src = audioTracks[0].src;
+                    setMainAudio(audioTracks[0].src);
                     renderAudioTracks();
                 }
                 data = data.annotations || [];
@@ -1171,39 +1344,71 @@
                 metadata: {
                     title: document.getElementById('meta-title').value,
                     artist: document.getElementById('meta-artist').value,
-                    language: document.getElementById('meta-lang').value,
+                    language: activeLang || document.getElementById('meta-lang').value,
                     description: document.getElementById('meta-desc').value
                 },
-                audioTracks: audioTracks.map(({ el, _spoken, ...rest }) => rest),
+                audioTracks: audioTracks.map(stripTrack),
                 mediaCues,
                 textCues,
                 timing: projectTiming,
-                languages: projectLanguages,
+                languages: activeLang ? { ...projectLanguages, [activeLang]: currentVariant() } : projectLanguages,
                 annotations: annotationTracks.filter(a => a.keyframes.length > 0).map(a => ({ name: a.name, keyframes: a.keyframes }))
             };
         }
 
+        let autosaveReady = false; // stays false until the previous session has been restored
+        let saveTimer = null;
+
+        function writeAutosave(snap) {
+            try {
+                localStorage.setItem(AUTOSAVE_KEY, snap);
+                setSaveProblem('autosave', '');
+            } catch (_) {
+                setSaveProblem('autosave', 'Autosave failed: browser storage is full or blocked. Use Export Project to keep your work.');
+            }
+        }
+
         function saveSnapshot() {
-            if (isRestoringHistory) return;
-            const snap = JSON.stringify(buildProject());
-            try { localStorage.setItem(AUTOSAVE_KEY, snap); } catch (_) {}
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            if (!autosaveReady || isRestoringHistory) return;
+            const snap = serializeProject();
             if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
+            writeAutosave(snap);
             historyStack = historyStack.slice(0, historyIdx + 1);
             historyStack.push(snap);
             if (historyStack.length > 50) historyStack.shift();
             historyIdx = historyStack.length - 1;
         }
 
+        // Every edit goes through the control pane or a pointer drag, so save shortly after either.
+        // Unchanged projects are ignored by saveSnapshot.
+        function scheduleSave() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveSnapshot, 300);
+        }
+        ['input', 'change', 'click'].forEach(ev => document.getElementById('control-pane').addEventListener(ev, scheduleSave));
+        window.addEventListener('pointerup', scheduleSave);
+        window.addEventListener('pointercancel', scheduleSave);
+        window.addEventListener('pagehide', saveSnapshot);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnapshot(); });
+
         function applySnapshot(snap) {
             isRestoringHistory = true;
-            try { loadAnnotationsData(JSON.parse(snap)); }
+            try { loadAnnotationsData(parseSnapshot(snap)); }
             finally { isRestoringHistory = false; }
+            // Loading fills in defaults; store that form so it does not count as a new edit.
+            const loaded = serializeProject();
+            if (historyIdx >= 0) historyStack[historyIdx] = loaded;
+            if (autosaveReady) writeAutosave(loaded);
         }
 
         function undoAction() {
+            saveSnapshot();
             if (historyIdx > 0) { historyIdx--; applySnapshot(historyStack[historyIdx]); }
         }
         function redoAction() {
+            saveSnapshot();
             if (historyIdx < historyStack.length - 1) { historyIdx++; applySnapshot(historyStack[historyIdx]); }
         }
         document.getElementById('undo-action').onclick = undoAction;
@@ -1212,7 +1417,12 @@
             if (!confirm('Clear current project and autosave?')) return;
             localStorage.removeItem(AUTOSAVE_KEY);
             projectTiming = null;
-            document.getElementById('captions-status').textContent = 'No captions loaded (player falls back to timing.json).';
+            renderCaptionsStatus();
+            projectLanguages = null; activeLang = null;
+            renderLanguageSelect();
+            ['meta-title', 'meta-artist', 'meta-lang', 'meta-desc'].forEach(id => { const f = document.getElementById(id); f.value = f.defaultValue; });
+            syncPlayerMetadata();
+            setMainAudio('demo.mp3');
             mediaCues = [{ id: 'cue-1', type: 'image', label: 'Default Artwork', src: 'carmignano.png', start: 0, end: 120, muted: true, autoRotate: true }];
             audioTracks = [{ id: 'track-1', name: 'Main Narration', src: 'demo.mp3', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }];
             textCues = [];
@@ -1223,6 +1433,7 @@
 
         async function blobToDataUrl(url) {
             const res = await fetch(url);
+            if (!res.ok) throw new Error(`could not read ${url}`);
             const blob = await res.blob();
             return new Promise((resolve, reject) => {
                 const r = new FileReader();
@@ -1232,14 +1443,54 @@
             });
         }
 
-        async function inlineBlobUrls(project) {
-            for (const c of project.mediaCues || []) {
-                if (c.src && c.src.startsWith('blob:')) c.src = await blobToDataUrl(c.src);
+        function downloadBlob(blob, filename) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        }
+
+        // Read files as data URLs. Returns { src: dataUrl } and the ones that could not be read.
+        async function readSources(sources) {
+            const data = {}, failed = [];
+            for (const src of new Set(sources)) {
+                try { data[src] = await blobToDataUrl(src); }
+                catch (_) { failed.push(src); }
             }
-            for (const t of project.audioTracks || []) {
-                if (t.src && t.src.startsWith('blob:')) t.src = await blobToDataUrl(t.src);
-            }
-            return project;
+            return { data, failed };
+        }
+        function collectSources(project, wanted) {
+            const found = [], names = {};
+            mapSources(project, (src, item) => {
+                if (wanted(src)) { found.push(src); names[src] = item.label || item.name || src; }
+                return src;
+            });
+            return { found, names };
+        }
+        const warnMissing = (failed, names) => {
+            if (failed.length) alert('These files could not be included, please add them again: ' + failed.map(f => names[f] || f).join(', '));
+        };
+        const isLocalUpload = (src) => src.startsWith('blob:') || src.startsWith(STORED_PREFIX);
+
+        document.getElementById('export-project').onclick = async () => {
+            try {
+                const project = buildProject();
+                const { found, names } = collectSources(project, isLocalUpload);
+                const { data, failed } = await readSources(found);
+                const portable = mapSources(project, src => data[src] || src);
+                downloadBlob(new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' }), 'audioguide.json');
+                warnMissing(failed, names);
+            } catch (err) { alert('Error exporting project: ' + err.message); }
+        };
+
+        // Exported projects carry uploads as data URLs, too big for localStorage: turn them back into stored files.
+        async function adoptDataUrls(project) {
+            if (!project || Array.isArray(project) || typeof project !== 'object') return project;
+            const { found } = collectSources(project, src => src.startsWith('data:'));
+            const urls = {};
+            for (const src of new Set(found)) urls[src] = registerFile(await (await fetch(src)).blob());
+            return mapSources(project, src => urls[src] || src);
         }
 
         document.getElementById('load-default-json').onclick = async () => {
@@ -1256,7 +1507,7 @@
         importInput.onchange = async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            try { loadAnnotationsData(JSON.parse(await file.text())); }
+            try { loadAnnotationsData(await adoptDataUrls(JSON.parse(await file.text()))); }
             catch (err) { alert('Invalid JSON file'); }
             importInput.value = '';
         };
@@ -1279,16 +1530,40 @@
 
         document.getElementById('publish-html').onclick = async () => {
             try {
-                const res = await fetch('index.html');
-                if (!res.ok) return alert('Could not fetch index.html template');
-                let html = await res.text();
-                const baseHref = new URL('./', window.location.href).toString();
-                const project = await inlineBlobUrls(buildProject());
-                const inject = `<base href="${baseHref}">\n<script>window.__EMBEDDED_PROJECT__ = ${JSON.stringify(project).replace(/</g, '\\u003c')};<\/script>`;
-                html = html.replace('<head>', `<head>\n${inject}`);
+                const fetchText = async (path) => {
+                    const res = await fetch(path);
+                    if (!res.ok) throw new Error(`could not fetch ${path}`);
+                    return res.text();
+                };
+                let html = await fetchText('index.html');
+                const playerSource = (await fetchText('player.js')).replace(/^export /gm, '');
+                const project = buildProject();
+
+                // Embed uploads and files served next to the editor; other sites' URLs stay links.
+                const isBundled = (src) => {
+                    if (isLocalUpload(src)) return true;
+                    try { return new URL(src, document.baseURI).origin === window.location.origin; } catch (_) { return false; }
+                };
+                const { found, names } = collectSources(project, isBundled);
+                found.push('carmignano.png'); // shown by the player when no media cue is active
+                const mainSrc = project.audioTracks[0]?.src;
+                if (!mainSrc) found.push('demo.mp3');
+                const { data, failed } = await readSources(found);
+                // Without imported captions the player uses timing.json, which transcribes demo.mp3.
+                if (!project.timing && (!mainSrc || mainSrc === 'demo.mp3')) {
+                    project.timing = await fetchText('timing.json').then(JSON.parse).catch(() => null);
+                }
+
+                const toJs = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
+                const inject = `<script>window.__EMBEDDED_PROJECT__ = ${toJs(project)};\nwindow.__EMBEDDED_ASSETS__ = ${toJs(data)};<\/script>`;
+                const importLine = /import \{[^}]*\} from "\.\/player\.js";/;
+                if (!importLine.test(html)) throw new Error('index.html has an unexpected player import');
+                html = html.replace('<head>', () => `<head>\n${inject}`)
+                    .replace(importLine, () => playerSource)
+                    .replaceAll(' src="carmignano.png"', '');
                 const slug = (project.metadata.title || 'audioguide').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audioguide';
-                const blob = new Blob([html], { type: 'text/html' });
-                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${slug}.html`; a.click();
+                downloadBlob(new Blob([html], { type: 'text/html' }), `${slug}.html`);
+                warnMissing(failed, names);
             } catch (err) {
                 alert('Error generating HTML page: ' + err.message);
             }
@@ -1313,15 +1588,15 @@
                         <span>Text #${i + 1}</span>
                         <div style="display:flex;gap:4px;">
                             <button type="button" class="tc-jump" style="background:#555;padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
-                            <button type="button" class="tc-del" style="background:#ff4747;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="tc-del" aria-label="Delete text" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
-                    <textarea rows="2" class="tc-text" placeholder="Text to show on timeline...">${tc.text || ''}</textarea>
+                    <textarea rows="2" class="tc-text" aria-label="Text" placeholder="Text to show on timeline...">${esc(tc.text)}</textarea>
                     <div class="cue-grid">
-                        <div><label>Start (s)</label><input type="number" step="0.1" class="tc-start" value="${tc.start ?? 0}"></div>
-                        <div><label>End (s)</label><input type="number" step="0.1" class="tc-end" value="${tc.end ?? 5}"></div>
+                        <div><label>Start (s)</label><input type="number" step="0.1" class="tc-start" value="${esc(tc.start ?? 0)}"></div>
+                        <div><label>End (s)</label><input type="number" step="0.1" class="tc-end" value="${esc(tc.end ?? 5)}"></div>
                         <div><label>Position</label><select class="tc-pos"><option value="bottom" ${tc.position==='bottom'?'selected':''}>Bottom</option><option value="center" ${tc.position==='center'?'selected':''}>Center</option><option value="top" ${tc.position==='top'?'selected':''}>Top</option></select></div>
-                        <div><label>Color</label><input type="color" class="tc-color" value="${tc.color || '#ffffff'}"></div>
+                        <div><label>Color</label><input type="color" class="tc-color" value="${esc(tc.color || '#ffffff')}"></div>
                     </div>
                 `;
                 card.querySelector('.tc-text').oninput = e => { tc.text = e.target.value; syncTextAtTime(player.currentTime || 0); if (typeof renderTimeline === 'function') renderTimeline(); };
@@ -1331,6 +1606,7 @@
                 card.querySelector('.tc-color').oninput = e => { tc.color = e.target.value; syncTextAtTime(player.currentTime || 0); };
                 card.querySelector('.tc-jump').onclick = () => { player.seek(tc.start || 0); syncTextAtTime(tc.start || 0); };
                 card.querySelector('.tc-del').onclick = () => { textCues.splice(i, 1); syncTextAtTime(player.currentTime || 0); renderTextCues(); };
+                linkLabels(card);
                 textCueList.appendChild(card);
             });
             if (typeof renderTimeline === 'function') renderTimeline();
@@ -1362,7 +1638,7 @@
                 micRecorder.onstop = () => {
                     stream.getTracks().forEach(t => t.stop());
                     const blob = new Blob(micChunks, { type: micRecorder.mimeType || 'audio/webm' });
-                    const url = URL.createObjectURL(blob);
+                    const url = registerFile(blob);
                     audioTracks.push({ id: `rec-${Date.now()}`, name: `Mic Rec @ ${startT}s`, src: url, start: startT, trimStart: 0, duration: 0, volume: 1, el: new Audio(url) });
                     renderAudioTracks();
                     saveSnapshot();
@@ -1458,8 +1734,12 @@
 
         try {
             const saved = localStorage.getItem(AUTOSAVE_KEY);
-            if (saved) applySnapshot(saved);
-        } catch (_) {}
+            if (saved) {
+                await restoreStoredFiles(saved);
+                applySnapshot(saved);
+            }
+        } catch (err) { console.error('Could not restore autosave:', err); }
+        autosaveReady = true;
         saveSnapshot();
 
         // Multi-Track Timeline Logic
@@ -1484,22 +1764,22 @@
             tlTimeLbl.textContent = `${fmtTime(t)} / ${fmtTime(dur)}`;
         }
 
-        function switchTab(name) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
-        }
-
-        function snapTime(val, skipSnap) {
+        // `own` is the item being dragged: its own edges are not snap targets.
+        function snapTime(val, skipSnap, own) {
             if (skipSnap) return val;
             const targets = [player.currentTime || 0];
-            mediaCues.forEach(c => { targets.push(c.start ?? 0, c.end ?? 0); });
-            textCues.forEach(c => { targets.push(c.start ?? 0, c.end ?? 0); });
-            audioTracks.forEach(tr => { targets.push(tr.start ?? 0); });
-            annotationTracks.forEach(tr => tr.keyframes.forEach(k => targets.push(k.time ?? 0)));
+            [...mediaCues, ...textCues].forEach(c => { if (c !== own) targets.push(c.start ?? 0, c.end ?? 0); });
+            audioTracks.forEach((tr, i) => {
+                if (tr === own) return;
+                const start = i === 0 ? 0 : (tr.start ?? 0);
+                targets.push(start);
+                if (tr.duration > 0) targets.push(start + tr.duration);
+            });
+            annotationTracks.forEach(tr => tr.keyframes.forEach(k => { if (k !== own) targets.push(k.time ?? 0); }));
             let best = val, minD = 0.35;
             for (const tgt of targets) {
                 const d = Math.abs(val - tgt);
-                if (d > 0.001 && d < minD) { minD = d; best = tgt; }
+                if (d < minD) { minD = d; best = tgt; }
             }
             return parseFloat(best.toFixed(2));
         }
@@ -1545,6 +1825,8 @@
                     lblEl.classList.remove('dragging');
                     siblings.forEach(s => s.classList.remove('drag-over'));
                     if (targetIdx !== index && targetIdx >= 0 && targetIdx < listArr.length) {
+                        const newFirst = targetIdx === 0 ? listArr[index] : (index === 0 ? listArr[1] : listArr[0]);
+                        if (kind === 'audio' && !newFirst.src) return alert('Track 1 is the main narration, so it must be an audio file.');
                         const [movedItem] = listArr.splice(index, 1);
                         listArr.splice(targetIdx, 0, movedItem);
                         if (kind === 'fx') {
@@ -1613,7 +1895,7 @@
                 rz.onpointerdown = (e) => {
                     const origEnd = en;
                     startTlDrag(e, (dx, ev) => {
-                        cue.end = snapTime(parseFloat(Math.max(st + 0.5, origEnd + dx / pxPerSec).toFixed(1)), ev.shiftKey);
+                        cue.end = Math.max(st + 0.5, snapTime(parseFloat((origEnd + dx / pxPerSec).toFixed(1)), ev.shiftKey, cue));
                         el.style.width = `${Math.max(16, (cue.end - st) * pxPerSec)}px`;
                     }, () => { activeCueKey = ''; renderMediaCues(); renderTimeline(); });
                 };
@@ -1624,7 +1906,8 @@
                     let moved = false;
                     startTlDrag(e, (dx, ev) => {
                         if (Math.abs(dx) > 3) moved = true;
-                        cue.start = snapTime(parseFloat(Math.max(0, origStart + dx / pxPerSec).toFixed(1)), ev.shiftKey);
+                        if (!moved) return;
+                        cue.start = snapTime(parseFloat(Math.max(0, origStart + dx / pxPerSec).toFixed(1)), ev.shiftKey, cue);
                         cue.end = parseFloat((cue.start + origLen).toFixed(1));
                         el.style.left = `${cue.start * pxPerSec}px`;
                     }, () => {
@@ -1639,7 +1922,7 @@
             // Audio Tracks
             audioTracks.forEach((tr, i) => {
                 const lane = createTrackRow('audio', i, `A${i + 1}`, '#4ade80', audioTracks);
-                const st = tr.start ?? 0;
+                const st = i === 0 ? 0 : (tr.start ?? 0);
                 const trDur = tr.duration > 0 ? tr.duration : (i === 0 && player.audio && isFinite(player.audio.duration) ? player.audio.duration : (tr.el && isFinite(tr.el.duration) ? tr.el.duration : 20));
                 const el = document.createElement('div');
                 el.className = 'tl-clip type-audio';
@@ -1649,13 +1932,14 @@
                 el.onpointerdown = (e) => {
                     const origStart = st;
                     let moved = false;
-                    startTlDrag(e, (dx) => {
+                    startTlDrag(e, (dx, ev) => {
                         if (i === 0) return;
                         if (Math.abs(dx) > 3) moved = true;
-                        tr.start = parseFloat(Math.max(0, origStart + dx / pxPerSec).toFixed(1));
+                        if (!moved) return;
+                        tr.start = snapTime(parseFloat(Math.max(0, origStart + dx / pxPerSec).toFixed(1)), ev.shiftKey, tr);
                         el.style.left = `${tr.start * pxPerSec}px`;
                     }, () => {
-                        if (!moved) { player.seek(tr.start); switchTab('audio'); }
+                        if (!moved) { player.seek(st); switchTab('audio'); }
                         renderAudioTracks(); renderTimeline();
                     });
                 };
@@ -1675,8 +1959,8 @@
                 rz.className = 'tl-clip-resize';
                 rz.onpointerdown = (e) => {
                     const origEnd = en;
-                    startTlDrag(e, (dx) => {
-                        tc.end = parseFloat(Math.max(st + 0.5, origEnd + dx / pxPerSec).toFixed(1));
+                    startTlDrag(e, (dx, ev) => {
+                        tc.end = Math.max(st + 0.5, snapTime(parseFloat((origEnd + dx / pxPerSec).toFixed(1)), ev.shiftKey, tc));
                         el.style.width = `${Math.max(16, (tc.end - st) * pxPerSec)}px`;
                     }, () => { renderTextCues(); renderTimeline(); });
                 };
@@ -1685,9 +1969,10 @@
                     if (e.target === rz) return;
                     const origStart = st, origLen = en - st;
                     let moved = false;
-                    startTlDrag(e, (dx) => {
+                    startTlDrag(e, (dx, ev) => {
                         if (Math.abs(dx) > 3) moved = true;
-                        tc.start = parseFloat(Math.max(0, origStart + dx / pxPerSec).toFixed(1));
+                        if (!moved) return;
+                        tc.start = snapTime(parseFloat(Math.max(0, origStart + dx / pxPerSec).toFixed(1)), ev.shiftKey, tc);
                         tc.end = parseFloat((tc.start + origLen).toFixed(1));
                         el.style.left = `${tc.start * pxPerSec}px`;
                     }, () => {
@@ -1734,7 +2019,8 @@
                                     lane.appendChild(ghost);
                                 }
                             }
-                            targetKf.time = snapTime(parseFloat(Math.max(0, origTime + dx / pxPerSec).toFixed(2)), ev.shiftKey);
+                            if (!moved) return;
+                            targetKf.time = snapTime(parseFloat(Math.max(0, origTime + dx / pxPerSec).toFixed(2)), ev.shiftKey, targetKf);
                             marker.style.left = `${targetKf.time * pxPerSec}px`;
                         }, () => {
                             activeAnnoIdx = tIdx;

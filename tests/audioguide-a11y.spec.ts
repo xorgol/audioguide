@@ -47,15 +47,12 @@ test.describe('Axe Accessibility Tests', () => {
   test('should verify link names are descriptive', async ({ page }) => {
     await page.goto('/');
 
-    const linksCount = await page.locator('a').count();
-    if (linksCount > 0) {
-      const results = await new AxeBuilder({ page })
-        .include('a')
-        .analyze();
+    // Includes links inside web components such as <model-viewer>.
+    const results = await new AxeBuilder({ page })
+      .withRules(['link-name'])
+      .analyze();
 
-      const violations = results.violations.filter(v => v.id === 'link-name');
-      expect(violations).toEqual([]);
-    }
+    expect(results.violations).toEqual([]);
   });
 
   test('should verify headings are properly structured', async ({ page }) => {
