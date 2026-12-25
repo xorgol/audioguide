@@ -1,8 +1,40 @@
+// "silence:SECONDS" stands for a silent recording: the clock for guides without a main narration file.
+const silences = new Map();
+export const isSilence = (src) => /^silence:\d/.test(src || "");
+export function resolveSource(src) {
+  if (!isSilence(src)) return src;
+  if (!silences.has(src)) {
+    const rate = 8000, size = Math.ceil(Math.min(7200, Math.max(1, parseFloat(src.slice(8)))) * rate);
+    const head = new DataView(new ArrayBuffer(44));
+    const text = (at, s) => [...s].forEach((c, i) => head.setUint8(at + i, c.charCodeAt(0)));
+    text(0, "RIFF"); head.setUint32(4, 36 + size, true); text(8, "WAVEfmt "); head.setUint32(16, 16, true);
+    head.setUint16(20, 1, true); head.setUint16(22, 1, true); head.setUint32(24, rate, true); head.setUint32(28, rate, true);
+    head.setUint16(32, 1, true); head.setUint16(34, 8, true); text(36, "data"); head.setUint32(40, size, true);
+    silences.set(src, URL.createObjectURL(new Blob([head.buffer, new Uint8Array(size).fill(128)], { type: "audio/wav" })));
+    if (silences.size > 8) {
+      const [oldest, url] = silences.entries().next().value;
+      silences.delete(oldest);
+      URL.revokeObjectURL(url);
+    }
+  }
+  return silences.get(src);
+}
+
+// Give each track its audio element. Narration clips cut from one recording share a single element.
+export function attachAudio(tracks, toUrl = (src) => src) {
+  tracks.forEach((tr) => {
+    if (tr.el || tr.type === "tts" || !tr.src) return;
+    const same = tr.clip && tracks.find((o) => o.clip && o.el && o.src === tr.src);
+    tr.el = same ? same.el : new Audio(resolveSource(toUrl(tr.src)));
+    tr.el.preload = "auto";
+  });
+}
+
 export class Player {
   constructor(opts = {}) {
     const { container, audio = {}, themeColor = "#954747" } = opts;
     this.containerEl = typeof container === "function" ? container() : document.querySelector(container);
-    this.audio = new Audio(audio.src || "");
+    this.audio = new Audio(resolveSource(audio.src) || "");
     this.audio.preload = "metadata";
     this._title = audio.title || "Untitled";
     this._artist = audio.artist || "";
@@ -54,6 +86,7 @@ export class Player {
 
   // Change the narration, keeping position and play state.
   setSource(src) {
+    src = resolveSource(src);
     if (!src || this.audio.src === new URL(src, document.baseURI).href) return;
     const time = this.currentTime;
     const wasPlaying = !this.paused;
@@ -194,15 +227,28 @@ export class TrackMixer {
     this._speech.forEach((_, tr) => {
       if (!tracks.includes(tr)) { this._stopSpeech(tr); this._speech.delete(tr); }
     });
-    tracks.forEach((tr) => (tr.type === "tts" ? this._syncSpeech(tr, time, isPaused) : this._syncAudio(tr, time, isPaused)));
+    // Clips can share an element: the one that started last has it.
+    const heard = new Map();
+    tracks.forEach((tr) => {
+      if (tr.type === "tts") this._syncSpeech(tr, time, isPaused);
+      else if (tr.el) {
+        const before = heard.get(tr.el);
+        const now = this._isDue(tr, time) && !(before && (before.start || 0) > (tr.start || 0));
+        if (now || !before) heard.set(tr.el, now ? tr : null);
+      }
+    });
+    heard.forEach((tr, el) => this._syncAudio(tr, el, time, isPaused));
   }
 
-  _syncAudio(tr, time, isPaused) {
-    const el = tr.el;
-    if (!el) return;
+  _isDue(tr, time) {
     const start = tr.start || 0;
-    const dur = tr.duration > 0 ? tr.duration : el.duration || 0;
-    if (time >= start && (dur <= 0 || time <= start + dur) && !isPaused) {
+    const dur = tr.duration > 0 ? tr.duration : tr.el.duration || 0;
+    return time >= start && (dur <= 0 || time <= start + dur);
+  }
+
+  _syncAudio(tr, el, time, isPaused) {
+    if (tr && !isPaused) {
+      const start = tr.start || 0;
       const rate = this.player.audio.playbackRate;
       if (el.playbackRate !== rate) el.playbackRate = rate;
       const target = (tr.trimStart || 0) + (time - start);
@@ -220,7 +266,9 @@ export class TrackMixer {
     const start = tr.start || 0;
     const dur = tr.duration > 0 ? tr.duration : Math.max(2, tr.ttsText.length * 0.08);
     const state = this._speech.get(tr);
-    if (time < start || time > start + dur) {
+    // The length of a written clip is an estimate: let the voice finish its sentence.
+    const spare = tr.clip && state && state.active && !state.done && this._current && this._current.track === tr ? 3 : 0;
+    if (time < start || time > start + dur + spare) {
       if (state) { this._stopSpeech(tr); this._speech.delete(tr); }
       return;
     }
@@ -246,6 +294,7 @@ export class TrackMixer {
     const u = new SpeechSynthesisUtterance(tr.ttsText.slice(from));
     u.rate = Math.min(10, (tr.rate || 1) * this.player.audio.playbackRate);
     u.lang = tr.lang || this._defaultLang() || "it-IT";
+    u.volume = tr.volume ?? 1;
     const voice = tr.voiceURI && synth.getVoices().find((v) => v.voiceURI === tr.voiceURI);
     if (voice) u.voice = voice;
     const isCurrent = () => this._current && this._current.utterance === u;

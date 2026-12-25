@@ -85,8 +85,13 @@
         .tl-clip.type-model3d { background: #6d28d9; }
         .tl-clip.type-audio { background: #2d6a4f; }
         .tl-clip.type-text { background: #b45309; }
+        .tl-clip.type-voice { background: #9d174d; border-right: 1px solid #18181b; }
+        .tl-clip.type-voice.selected { outline: 2px solid #fff; outline-offset: -2px; }
+        .cue-card.selected { border-color: var(--primary); background: #fff0f0; }
         #text-cue-overlay { position: absolute; left: 50%; transform: translateX(-50%); max-width: 85%; padding: 8px 16px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; text-align: center; pointer-events: none; z-index: 40; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
-        #text-cue-overlay.pos-bottom { bottom: 14px; top: auto; }
+        #text-cue-overlay.pos-bottom { bottom: 84px; top: auto; }
+        #subtitle-preview { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: 85%; padding: 6px 14px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; line-height: 1.35; text-align: center; pointer-events: none; z-index: 41; }
+        #subtitle-preview .active { color: #ffd700; }
         #text-cue-overlay.pos-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
         #text-cue-overlay.pos-top { top: 14px; bottom: auto; }
         .tl-clip-resize { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: rgba(255,255,255,0.22); }
@@ -124,6 +129,7 @@
                 <svg id="annotation-layer" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             </div>
             <div id="text-cue-overlay" class="pos-bottom hidden"></div>
+            <div id="subtitle-preview" class="hidden"></div>
             <div id="media-error-banner" class="hidden" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(185,28,28,0.92);color:#fff;padding:8px 14px;border-radius:6px;font-size:0.78rem;max-width:90%;z-index:50;text-align:center;"></div>
         </div>
         <div id="timeline-pane">
@@ -166,6 +172,7 @@
         <div class="tabs" role="tablist" aria-label="Editor sections">
             <button class="tab-btn active" type="button" role="tab" id="tabbtn-annotate" aria-controls="tab-annotate" aria-selected="true" tabindex="0" data-tab="annotate">Annotate</button>
             <button class="tab-btn" type="button" role="tab" id="tabbtn-info" aria-controls="tab-info" aria-selected="false" tabindex="-1" data-tab="info">Info</button>
+            <button class="tab-btn" type="button" role="tab" id="tabbtn-script" aria-controls="tab-script" aria-selected="false" tabindex="-1" data-tab="script">Script</button>
             <button class="tab-btn" type="button" role="tab" id="tabbtn-media" aria-controls="tab-media" aria-selected="false" tabindex="-1" data-tab="media">Media</button>
             <button class="tab-btn" type="button" role="tab" id="tabbtn-audio" aria-controls="tab-audio" aria-selected="false" tabindex="-1" data-tab="audio">Audio</button>
             <button class="tab-btn" type="button" role="tab" id="tabbtn-text" aria-controls="tab-text" aria-selected="false" tabindex="-1" data-tab="text">Text</button>
@@ -247,6 +254,30 @@
             </div>
         </div>
 
+        <div id="tab-script" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-script">
+            <div class="section">
+                <label for="script-text">Write narration</label>
+                <textarea id="script-text" rows="5" placeholder="Write or paste the narration. Each paragraph becomes a clip on the timeline, with its own subtitles."></textarea>
+                <label for="script-voice">Spoken by</label>
+                <select id="script-voice"></select>
+                <div class="btn-row">
+                    <button id="script-add-end" type="button" style="background:var(--primary)">+ Add at End</button>
+                    <button id="script-insert" type="button" style="background:#4b6b88">Insert at Playhead</button>
+                </div>
+            </div>
+            <div class="section">
+                <label>Narration clips</label>
+                <p id="captions-status" class="hint" role="status"></p>
+                <button id="script-split" type="button" style="background:#555; width:100%; margin-bottom:8px;">Split Clip at Playhead</button>
+                <div id="script-list"></div>
+            </div>
+            <div class="section">
+                <label>Import subtitles for a recording</label>
+                <button id="import-captions" type="button" style="background:#4b6b88; width:100%;">Import .vtt / timing.json</button>
+                <input type="file" id="captions-file-picker" accept=".vtt,.json,text/vtt,application/json" style="display:none">
+            </div>
+        </div>
+
         <div id="tab-media" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-media">
             <div class="section">
                 <p class="hint">Add background images, videos, or 3D models (.glb/.gltf) along the timeline.</p>
@@ -287,15 +318,9 @@
 
         <div id="tab-text" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-text">
             <div class="section">
-                <p class="hint">Add timed text overlays or captions to the timeline.</p>
+                <p class="hint">Add titles and other timed text over the artwork. Subtitles come from the Script tab.</p>
                 <div id="text-cue-list"></div>
                 <button id="add-text-cue" class="primary">+ Add Text Cue</button>
-            </div>
-            <div class="section">
-                <label>Subtitles / Transcript (.vtt or timing.json)</label>
-                <p id="captions-status" class="hint">No captions loaded (the sample transcript is only used with demo.mp3).</p>
-                <button id="import-captions" type="button" style="background:#4b6b88; width:100%;">Import .vtt / timing.json</button>
-                <input type="file" id="captions-file-picker" accept=".vtt,.json,text/vtt,application/json" style="display:none">
             </div>
         </div>
 
@@ -313,7 +338,8 @@
     </div>
 
     <script type="module">
-        import { Player, TrackMixer, normalizeMediaUrl } from "./player.js";
+        import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, resolveSource } from "./player.js";
+        import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, pushes, splitClip } from "./narration.js";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -335,7 +361,8 @@
             { id: 'track-1', name: 'Main Narration', src: 'demo.mp3', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }
         ];
         let textCues = [];
-        let projectTiming = null;
+        let clips = []; // narration clips: the subtitles, and what is said during each
+        let selectedClip = null;
         let projectLanguages = null;
         let activeLang = null; // language variant being edited; null when the project has none
         let activeCueKey = '';
@@ -878,7 +905,25 @@
             mixer.sync(audioTracks.slice(1), t, isPaused);
         }
 
+        const subtitleEl = document.getElementById('subtitle-preview');
+        // Same few words around the current one that the player shows.
+        function syncSubtitles(t) {
+            const words = clips.flatMap(c => c.words);
+            let i = words.findIndex(w => t >= w.start && t <= w.end);
+            const speaking = i !== -1;
+            if (!speaking) i = words.findLastIndex(w => t > w.end && t - w.end < 1.5);
+            subtitleEl.classList.toggle('hidden', i === -1);
+            if (i === -1) return;
+            subtitleEl.replaceChildren(...words.slice(Math.max(0, i - 3), i + 4).map(w => {
+                const span = document.createElement('span');
+                span.textContent = w.word + (/['’]$/.test(w.word) ? '' : ' ');
+                if (speaking && w === words[i]) span.className = 'active';
+                return span;
+            }));
+        }
+
         function syncTextAtTime(t) {
+            syncSubtitles(t);
             const active = textCues.filter(c => t >= (c.start ?? 0) && t <= (c.end ?? 0));
             const cue = active.length > 0 ? active[0] : null;
             if (!cue || !cue.text) {
@@ -1006,46 +1051,55 @@
         function syncMainTrack() {
             const main = audioTracks[0];
             if (!main) return;
-            if (main.el) { main.el.pause(); main.el = null; }
+            if (main.el) { if (!audioTracks.some((t, i) => i > 0 && t.el === main.el)) main.el.pause(); main.el = null; }
             player.setSource(main.src);
             player.setVolume(main.volume);
         }
 
         function renderAudioTracks() {
             syncMainTrack();
+            attachAudio(audioTracks.slice(1));
             audioList.innerHTML = '';
+            let shown = 0;
             audioTracks.forEach((tr, i) => {
-                if (i > 0 && !tr.el && tr.src) { tr.el = new Audio(tr.src); tr.el.preload = 'auto'; }
+                if (tr.clip) return; // edited in the Script tab
+                const n = ++shown, silent = i === 0 && isSilence(tr.src);
                 const card = document.createElement('div');
                 card.className = 'cue-card';
                 card.innerHTML = `
                     <div class="cue-card-head">
-                        <span>Track ${i + 1}: ${esc(tr.name || 'Audio')}</span>
+                        <span>Track ${n}: ${esc(silent ? 'No main recording' : tr.name || 'Audio')}</span>
                         <div style="display:flex;gap:4px;">
                             <button type="button" class="tr-file" style="background:#4b6b88;padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
-                            ${i > 0 ? '<button type="button" class="tr-del" aria-label="Delete track" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>' : ''}
+                            ${!silent ? '<button type="button" class="tr-del" aria-label="Delete track" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>' : ''}
                         </div>
                     </div>
                     <div class="cue-grid">
                         <div><label>Name</label><input type="text" class="t-name" value="${esc(tr.name)}"></div>
-                        <div><label>Volume (0-1)</label><input type="number" step="0.1" min="0" max="1" class="t-vol" value="${esc(tr.volume ?? 1)}"></div>
+                        <div><label>${silent ? 'Narration volume' : 'Volume'} (0-1)</label><input type="number" step="0.1" min="0" max="1" class="t-vol" value="${esc(tr.volume ?? 1)}"></div>
                         ${i > 0 ? `<div><label>Start (s)</label><input type="number" step="0.1" min="0" class="t-start" value="${esc(tr.start ?? 0)}"></div>
                         <div><label>Trim Start (s)</label><input type="number" step="0.1" min="0" class="t-trim" value="${esc(tr.trimStart ?? 0)}"></div>` : ''}
                     </div>
-                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Audio Source URL / File</label><input type="text" class="t-src" value="${esc(tr.src)}" placeholder="narration.mp3"></div>
+                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Audio Source URL / File</label><input type="text" class="t-src" value="${esc(silent ? '' : tr.src)}" placeholder="narration.mp3"></div>
                 `;
                 card.querySelector('.t-name').onchange = e => { tr.name = e.target.value; renderAudioTracks(); };
-                card.querySelector('.t-vol').oninput = e => { tr.volume = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0)); if (i === 0) player.setVolume(tr.volume); };
+                card.querySelector('.t-vol').oninput = e => { tr.volume = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0)); if (i === 0) player.setVolume(tr.volume); if (silent) audioTracks.forEach(t => { if (t.clip) t.volume = tr.volume; }); };
                 if (i > 0) card.querySelector('.t-start').oninput = e => { tr.start = Math.max(0, parseFloat(e.target.value) || 0); if (typeof renderTimeline === 'function') renderTimeline(); };
                 if (i > 0) card.querySelector('.t-trim').oninput = e => { tr.trimStart = Math.max(0, parseFloat(e.target.value) || 0); };
                 card.querySelector('.t-src').onchange = e => {
-                    tr.src = e.target.value;
-                    if (i === 0 && player.audio) { player.audio.src = tr.src; }
-                    else if (tr.src) { tr.el = new Audio(tr.src); tr.el.preload = 'auto'; }
+                    tr.src = e.target.value.trim();
+                    if (i === 0) { if (!tr.src) tr.src = 'silence:30'; }
+                    else if (tr.el) { tr.el.pause(); tr.el = null; }
+                    renderAudioTracks(); renderClips();
                 };
                 card.querySelector('.tr-file').onclick = () => { pendingAudioIdx = i; audioPicker.click(); };
                 const delBtn = card.querySelector('.tr-del');
-                if (delBtn) delBtn.onclick = () => { if (tr.el) tr.el.pause(); audioTracks.splice(i, 1); renderAudioTracks(); };
+                if (delBtn) delBtn.onclick = () => {
+                    if (tr.el) tr.el.pause();
+                    // The first track is the clock: without a recording it runs in silence.
+                    if (i === 0) Object.assign(tr, { src: 'silence:30', name: 'Main Narration', el: null }); else audioTracks.splice(i, 1);
+                    renderAudioTracks(); renderClips();
+                };
                 linkLabels(card);
                 audioList.appendChild(card);
             });
@@ -1059,9 +1113,9 @@
             const tr = audioTracks[pendingAudioIdx];
             tr.src = url;
             tr.name = file.name;
-            if (pendingAudioIdx === 0 && player.audio) player.audio.src = url;
-            else { tr.el = new Audio(url); tr.el.preload = 'auto'; }
-            renderAudioTracks();
+            if (tr.el) tr.el.pause();
+            tr.el = null;
+            renderAudioTracks(); renderClips();
             audioPicker.value = '';
         };
 
@@ -1095,21 +1149,25 @@
             if (valid.length === 0) return alert('Add at least one audio source!');
             try {
                 const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const decoded = await Promise.all(valid.map(async tr => {
-                    const res = await fetch(tr.src);
-                    const buf = await tempCtx.decodeAudioData(await res.arrayBuffer());
-                    return { tr, buf };
-                }));
-                const sr = decoded[0].buf.sampleRate;
-                const totalSec = Math.max(...decoded.map(d => (d.tr.start || 0) + Math.max(0, d.buf.duration - (d.tr.trimStart || 0))));
+                const buffers = new Map(); // clips of one recording share it
+                for (const src of new Set(valid.map(t => t.src))) {
+                    buffers.set(src, await tempCtx.decodeAudioData(await (await fetch(resolveSource(src))).arrayBuffer()));
+                }
+                const decoded = valid.map(tr => {
+                    const buf = buffers.get(tr.src), early = Math.max(0, -(tr.start || 0)), offset = (tr.trimStart || 0) + early;
+                    const left = Math.max(0, buf.duration - offset);
+                    return { tr, buf, offset, at: Math.max(0, tr.start || 0), length: tr.duration > 0 ? Math.min(left, tr.duration - early) : left };
+                });
+                const sr = (decoded.find(d => !isSilence(d.tr.src)) || decoded[0]).buf.sampleRate;
+                const totalSec = Math.max(...decoded.map(d => d.at + d.length));
                 const offCtx = new OfflineAudioContext(2, Math.ceil(totalSec * sr), sr);
-                decoded.forEach(({ tr, buf }) => {
+                decoded.forEach(({ tr, buf, at, offset, length }) => {
                     const src = offCtx.createBufferSource();
                     src.buffer = buf;
                     const gain = offCtx.createGain();
                     gain.gain.value = tr.volume ?? 1;
                     src.connect(gain).connect(offCtx.destination);
-                    src.start(tr.start || 0, tr.trimStart || 0);
+                    src.start(at, offset, length);
                 });
                 const rendered = await offCtx.startRendering();
                 const a = document.createElement('a');
@@ -1117,6 +1175,7 @@
                 a.download = 'audioguide-mix.wav';
                 a.click();
                 tempCtx.close();
+                if (audioTracks.some(t => t.type === 'tts')) alert('Text read by the device voice is not in the WAV file: browsers cannot record it.');
             } catch (err) {
                 alert('Could not mix audio (check CORS or audio format): ' + err.message);
             }
@@ -1225,12 +1284,6 @@
             };
         }
 
-        function renderCaptionsStatus() {
-            document.getElementById('captions-status').textContent = projectTiming
-                ? `Loaded ${projectTiming.words.length} synced words.`
-                : 'No captions loaded (the sample transcript is only used with demo.mp3).';
-        }
-
         const cloneJson = (v) => JSON.parse(JSON.stringify(v));
         const stripTrack = ({ el, _spoken, ...rest }) => rest;
 
@@ -1243,7 +1296,7 @@
                 description: document.getElementById('meta-desc').value,
                 textCues: cloneJson(textCues),
                 audioTracks: cloneJson(audioTracks.map(stripTrack)),
-                timing: projectTiming || undefined
+                timing: timingFromClips(clips) || undefined
             };
         }
 
@@ -1278,9 +1331,9 @@
                 player.setSource(audioTracks[0].src);
             }
             // Captions belong to a narration: keep them only if it is the same recording.
-            if (L.timing && Array.isArray(L.timing.words)) projectTiming = L.timing;
-            else if (audioTracks[0]?.src !== oldNarration) projectTiming = null;
-            renderCaptionsStatus();
+            if (L.timing && Array.isArray(L.timing.words)) clips = clipsFromTiming(L.timing);
+            else if (audioTracks[0]?.src !== oldNarration || isSilence(oldNarration)) clips = [];
+            renderClips();
             syncPlayerMetadata();
         };
 
@@ -1297,7 +1350,8 @@
 
         // Reassigning the same src would restart playback from 0.
         function setMainAudio(src) {
-            if (src && player.audio && player.audio.src !== new URL(src, document.baseURI).href) player.audio.src = src;
+            const url = src && new URL(resolveSource(src), document.baseURI).href;
+            if (url && player.audio && player.audio.src !== url) player.audio.src = url;
         }
 
         function loadAnnotationsData(data) {
@@ -1313,13 +1367,13 @@
                 renderLanguageSelect();
                 if (Array.isArray(data.mediaCues)) { mediaCues = data.mediaCues; activeCueKey = ''; renderMediaCues(); }
                 if (Array.isArray(data.textCues)) { textCues = data.textCues; renderTextCues(); }
-                projectTiming = (data.timing && Array.isArray(data.timing.words)) ? data.timing : null;
-                renderCaptionsStatus();
+                clips = clipsFromTiming(data.timing);
                 if (Array.isArray(data.audioTracks) && data.audioTracks.length > 0) {
                     audioTracks = data.audioTracks.map(t => ({ ...t, el: null, _spoken: false }));
                     setMainAudio(audioTracks[0].src);
                     renderAudioTracks();
                 }
+                renderClips();
                 data = data.annotations || [];
             }
             if (Array.isArray(data) && data.length > 0 && data[0].keyframes) {
@@ -1352,7 +1406,7 @@
                 audioTracks: audioTracks.map(stripTrack),
                 mediaCues,
                 textCues,
-                timing: projectTiming,
+                timing: timingFromClips(clips),
                 languages: activeLang ? { ...projectLanguages, [activeLang]: currentVariant() } : projectLanguages,
                 annotations: annotationTracks.filter(a => a.keyframes.length > 0).map(a => ({ name: a.name, keyframes: a.keyframes }))
             };
@@ -1374,6 +1428,7 @@
             clearTimeout(saveTimer);
             saveTimer = null;
             if (!autosaveReady || isRestoringHistory) return;
+            fitSilence();
             const snap = serializeProject();
             if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
             writeAutosave(snap);
@@ -1419,19 +1474,18 @@
             if (!confirm('Clear current project and autosave?')) return;
             localStorage.removeItem(AUTOSAVE_KEY);
             localStorage.setItem(BLANK_KEY, '1');
-            projectTiming = null;
-            renderCaptionsStatus();
+            clips = [];
             projectLanguages = null; activeLang = null;
             renderLanguageSelect();
             ['meta-title', 'meta-artist', 'meta-lang', 'meta-desc'].forEach(id => { const f = document.getElementById(id); f.value = f.defaultValue; });
             syncPlayerMetadata();
-            setMainAudio('demo.mp3');
+            setMainAudio('silence:30');
             mediaCues = [{ id: 'cue-1', type: 'image', label: 'Default Artwork', src: 'carmignano.png', start: 0, end: 120, muted: true, autoRotate: true }];
-            audioTracks = [{ id: 'track-1', name: 'Main Narration', src: 'demo.mp3', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }];
+            audioTracks = [{ id: 'track-1', name: 'Main Narration', src: 'silence:30', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }];
             textCues = [];
             annotationTracks = [{ id: 'anno-1', name: 'Annotation 1', keyframes: [] }];
             activeAnnoIdx = 0; activeKeyframes = annotationTracks[0].keyframes; selectedIdx = -1;
-            renderMediaCues(); renderAudioTracks(); renderTextCues(); render();
+            renderMediaCues(); renderAudioTracks(); renderTextCues(); renderClips(); render();
         };
 
         async function blobToDataUrl(url) {
@@ -1638,33 +1692,39 @@
         let micRecorder = null;
         let micChunks = [];
         const recordBtn = document.getElementById('record-mic');
-        recordBtn.onclick = async () => {
-            if (micRecorder && micRecorder.state === 'recording') {
-                micRecorder.stop();
-                recordBtn.textContent = 'Record Mic';
-                recordBtn.style.background = '#b91c1c';
-                return;
-            }
+        const isRecording = () => !!micRecorder && micRecorder.state === 'recording';
+        // Starts a recording, or stops the one in progress. onDone gets the file's URL and its length.
+        async function toggleMic(onState, onDone) {
+            if (isRecording()) { micRecorder.stop(); return; }
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 micChunks = [];
                 micRecorder = new MediaRecorder(stream);
-                const startT = parseFloat((player.currentTime || 0).toFixed(1));
+                let startedAt = 0;
                 micRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) micChunks.push(ev.data); };
                 micRecorder.onstop = () => {
                     stream.getTracks().forEach(t => t.stop());
                     const blob = new Blob(micChunks, { type: micRecorder.mimeType || 'audio/webm' });
-                    const url = registerFile(blob);
-                    audioTracks.push({ id: `rec-${Date.now()}`, name: `Mic Rec @ ${startT}s`, src: url, start: startT, trimStart: 0, duration: 0, volume: 1, el: new Audio(url) });
-                    renderAudioTracks();
+                    onState(false);
+                    onDone(registerFile(blob), (performance.now() - startedAt) / 1000);
                     saveSnapshot();
                 };
                 micRecorder.start();
-                recordBtn.textContent = 'Stop Rec';
-                recordBtn.style.background = '#111827';
+                startedAt = performance.now();
+                onState(true);
             } catch (err) {
                 alert('Microphone access denied or unavailable: ' + err.message);
             }
+        }
+        recordBtn.onclick = () => {
+            const startT = parseFloat((player.currentTime || 0).toFixed(1));
+            toggleMic(on => {
+                recordBtn.textContent = on ? 'Stop Rec' : 'Record Mic';
+                recordBtn.style.background = on ? '#111827' : '#b91c1c';
+            }, url => {
+                audioTracks.push({ id: `rec-${Date.now()}`, name: `Mic Rec @ ${startT}s`, src: url, start: startT, trimStart: 0, duration: 0, volume: 1, el: null });
+                renderAudioTracks();
+            });
         };
 
         const ttsVoiceSel = document.getElementById('tts-voice');
@@ -1678,9 +1738,218 @@
                 opt.textContent = `${v.name} (${v.lang})`;
                 ttsVoiceSel.appendChild(opt);
             });
+            renderClips();
         }
-        populateVoices();
         if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
+
+        // Narration clips (Script tab). The words are the subtitles; the voice is an audio track tied to the clip.
+        const scriptList = document.getElementById('script-list');
+        const scriptVoice = document.getElementById('script-voice');
+        const mainSrc = () => audioTracks[0]?.src || '';
+        const trackOf = (clip) => audioTracks.find(t => t.clip === clip.id);
+        function voiceOf(clip) {
+            const tr = trackOf(clip);
+            if (tr) return tr.type === 'tts' ? `device:${tr.voiceURI || ''}` : 'recording';
+            return isSilence(mainSrc()) ? 'none' : 'main';
+        }
+        function dropVoice(clip) {
+            const i = audioTracks.findIndex(t => t.clip === clip.id);
+            if (i === -1) return;
+            if (audioTracks[i].el) audioTracks[i].el.pause();
+            audioTracks.splice(i, 1);
+        }
+
+        // One long recording cannot be rearranged: give each clip its own piece of it.
+        function cutRecording() {
+            const main = audioTracks[0], volume = main.volume ?? 1, inMain = clips.filter(c => voiceOf(c) === 'main').sort((a, b) => a.start - b.start);
+            if (isSilence(main.src)) return true;
+            if (inMain.length === 0) audioTracks.push({ ...stripTrack(main), id: `track-${Date.now()}`, start: 0, trimStart: 0, el: null });
+            else if (!confirm(`This cuts the recording into ${inMain.length} clips, so that each can be moved or replaced on its own. Sound between the clips is left out. Continue?`)) return false;
+            inMain.forEach((c, i) => {
+                const lead = Math.min(0.25, (c.start - (inMain[i - 1]?.end ?? 0)) / 2), tail = Math.min(0.35, ((inMain[i + 1]?.start ?? Infinity) - c.end) / 2);
+                const from = parseFloat((c.start - Math.max(0, lead)).toFixed(2));
+                audioTracks.push({ id: `voice-${c.id}`, clip: c.id, name: 'Narration', src: main.src, start: from, trimStart: from, duration: parseFloat((c.end + Math.max(0, tail) - from).toFixed(2)), volume, el: null });
+            });
+            Object.assign(main, { src: `silence:${Math.ceil(player.duration || 30)}`, name: 'Main Narration' });
+            return true;
+        }
+
+        function shiftWithVoice(clip, by) {
+            shiftClip(clip, by);
+            const tr = trackOf(clip);
+            if (tr) tr.start = parseFloat((tr.start + by).toFixed(2));
+        }
+        // Make room around a clip that moved, grew or was added. False if that needs the recording cut and the user refused.
+        function makeRoom(clip) {
+            const moves = pushes(clips, clip);
+            const beyond = !isSilence(mainSrc()) && player.duration > 0 && clip.end > player.duration; // the main recording is the clock
+            if ((beyond || moves.some(m => voiceOf(m.clip) === 'main')) && !cutRecording()) return false;
+            moves.forEach(m => shiftWithVoice(m.clip, m.by));
+            return true;
+        }
+        function moveClip(clip, start) {
+            const by = Math.max(0, start) - clip.start;
+            if (Math.abs(by) < 0.005 || (voiceOf(clip) === 'main' && !cutRecording())) return;
+            shiftWithVoice(clip, by);
+            if (!makeRoom(clip)) shiftWithVoice(clip, -by);
+            renderAudioTracks();
+        }
+        function resizeClip(clip, end) {
+            const before = clip.end;
+            setClipEnd(clip, end);
+            if (!makeRoom(clip)) setClipEnd(clip, before);
+            const tr = trackOf(clip);
+            if (tr && tr.type === 'tts') tr.duration = parseFloat((clip.end - clip.start).toFixed(2));
+            renderAudioTracks();
+        }
+        function speakClip(clip, voiceURI) {
+            dropVoice(clip);
+            const voice = 'speechSynthesis' in window && window.speechSynthesis.getVoices().find(v => v.voiceURI === voiceURI);
+            audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, type: 'tts', name: 'Narration', ttsText: clipText(clip), voiceURI, lang: voice ? voice.lang : undefined, rate: 1, src: '', start: clip.start, trimStart: 0, duration: parseFloat((clip.end - clip.start).toFixed(2)), volume: audioTracks[0].volume ?? 1, el: null });
+        }
+        function setClipVoice(clip, value) {
+            if (voiceOf(clip) === 'main' && !cutRecording()) return;
+            if (value.startsWith('device:')) {
+                speakClip(clip, value.slice(7));
+                resizeClip(clip, clip.start + speechSeconds(clipText(clip)));
+            } else if (value === 'none') dropVoice(clip);
+            renderAudioTracks();
+        }
+        function addScript(atEnd) {
+            const box = document.getElementById('script-text');
+            const parts = box.value.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean);
+            if (parts.length === 0) return alert('Write some narration first.');
+            let at = player.currentTime || 0;
+            if (atEnd) at = clips.length ? Math.max(...clips.map(c => c.end)) + 0.5 : 0;
+            else { const under = clips.find(c => at >= c.start && at < c.end); if (under) at = under.end + 0.3; }
+            const added = [];
+            for (const text of parts) {
+                const clip = makeClip(text, at);
+                clips.push(clip); added.push(clip);
+                if (scriptVoice.value !== 'none') speakClip(clip, scriptVoice.value.slice(7));
+                if (!makeRoom(clip)) {
+                    added.forEach(dropVoice);
+                    clips = clips.filter(c => !added.includes(c));
+                    break;
+                }
+                at = clip.end + 0.5;
+            }
+            if (clips.includes(added[0])) { selectedClip = added[0]; box.value = ''; }
+            renderAudioTracks(); renderClips();
+            saveSnapshot();
+        }
+        document.getElementById('script-add-end').onclick = () => addScript(true);
+        document.getElementById('script-insert').onclick = () => addScript(false);
+        document.getElementById('script-split').onclick = () => {
+            const t = player.currentTime || 0, clip = clips.find(c => t > c.start && t < c.end), tr = clip && trackOf(clip);
+            const cut = clip && splitClip(clip, t);
+            if (!cut) return alert('Move the playhead between two words of a clip first.');
+            clips.push(cut.second);
+            if (tr && tr.type === 'tts') {
+                speakClip(clip, tr.voiceURI);
+                speakClip(cut.second, tr.voiceURI);
+            } else if (tr) {
+                const into = cut.cut - tr.start;
+                audioTracks.push({ ...tr, id: `voice-${cut.second.id}`, clip: cut.second.id, start: cut.cut, trimStart: parseFloat((tr.trimStart + into).toFixed(2)), duration: parseFloat((tr.duration - into).toFixed(2)) });
+                tr.duration = parseFloat(into.toFixed(2));
+            }
+            selectedClip = cut.second;
+            renderAudioTracks(); renderClips();
+        };
+
+        // Without a main recording, the silent clock lasts as long as what is on the timeline.
+        function fitSilence() {
+            if (!isSilence(mainSrc())) return;
+            const ends = [
+                ...clips.map(c => c.end), ...textCues.map(c => c.end || 0),
+                ...mediaCues.filter(c => c.start > 0).map(c => c.end || 0), // the opening image may run on
+                ...audioTracks.slice(1).map(t => (t.start || 0) + (t.duration > 0 ? t.duration : (t.el && isFinite(t.el.duration) ? t.el.duration : 0))),
+                ...annotationTracks.flatMap(a => a.keyframes.map(k => k.time))
+            ];
+            const src = `silence:${Math.max(10, Math.ceil(Math.max(0, ...ends) + 1))}`;
+            if (src === audioTracks[0].src) return;
+            audioTracks[0].src = src;
+            player.setSource(src);
+        }
+
+        const deviceVoices = () => [...ttsVoiceSel.options].map(o => [`device:${o.value}`, o.value ? o.textContent : 'Device voice']);
+        const optionList = (list, value) => list.map(([v, label]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(label)}</option>`).join('');
+        function renderClips() {
+            clips.sort((a, b) => a.start - b.start);
+            if (!clips.includes(selectedClip)) selectedClip = null;
+            scriptVoice.innerHTML = optionList([...(ttsVoiceSel.options.length ? deviceVoices() : [['device:', 'Device voice']]), ['none', 'Nobody yet (subtitles only)']], scriptVoice.value);
+            const words = clips.reduce((n, c) => n + c.words.length, 0);
+            document.getElementById('captions-status').textContent = clips.length === 0
+                ? 'No narration text yet. Write some above, or import the subtitles of a recording.'
+                : `${clips.length} clip${clips.length === 1 ? "" : "s"}, ${words} words. ${isSilence(mainSrc()) ? 'Drag them along the timeline to rearrange the narration.' : 'They follow the main recording; moving one cuts the recording into clips.'}${clips.some(c => ['main', 'recording'].includes(voiceOf(c))) ? ' Editing the text of a recorded clip changes its subtitles, not the voice.' : ''}`;
+            scriptList.innerHTML = '';
+            clips.forEach((clip, i) => {
+                const voice = voiceOf(clip);
+                const voices = [['none', 'Nobody yet (subtitles only)'], ...deviceVoices()];
+                if (voice === 'main') voices.unshift(['main', 'Main recording']);
+                if (voice === 'recording') voices.unshift(['recording', 'Its own recording']);
+                if (!voices.some(v => v[0] === voice)) voices.push([voice, 'Device voice (not on this device)']);
+                const card = document.createElement('div');
+                card.className = `cue-card ${clip === selectedClip ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div class="cue-card-head">
+                        <span>Clip ${i + 1}</span>
+                        <div style="display:flex;gap:4px;">
+                            <button type="button" class="sc-jump" aria-label="Go to clip ${i + 1}" style="background:#555;padding:4px 8px;min-height:28px;font-size:0.7rem;">Go to</button>
+                            <button type="button" class="sc-rec" aria-label="Record clip ${i + 1}" style="background:#b91c1c;padding:4px 8px;min-height:28px;font-size:0.7rem;">Record</button>
+                            <button type="button" class="sc-del" aria-label="Delete clip ${i + 1}" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                        </div>
+                    </div>
+                    <textarea rows="2" class="sc-text" aria-label="Text of clip ${i + 1}">${esc(clipText(clip))}</textarea>
+                    <div class="cue-grid">
+                        <div><label>Start (s)</label><input type="number" step="0.1" min="0" class="sc-start" value="${clip.start}"></div>
+                        <div><label>Spoken by</label><select class="sc-voice">${optionList(voices, voice)}</select></div>
+                    </div>
+                `;
+                card.querySelector('.sc-text').oninput = e => {
+                    setClipText(clip, e.target.value);
+                    const tr = trackOf(clip);
+                    if (tr && tr.type === 'tts') tr.ttsText = clipText(clip);
+                    syncSubtitles(player.currentTime || 0);
+                    renderTimeline();
+                };
+                card.querySelector('.sc-text').onchange = () => { // finished: give a device voice the time it needs
+                    if (!voiceOf(clip).startsWith('device:')) return;
+                    resizeClip(clip, clip.start + speechSeconds(clipText(clip)));
+                    renderClips();
+                };
+                card.querySelector('.sc-start').onchange = e => { selectedClip = clip; moveClip(clip, parseFloat(e.target.value) || 0); renderClips(); };
+                card.querySelector('.sc-voice').onchange = e => { selectedClip = clip; setClipVoice(clip, e.target.value); renderClips(); };
+                card.querySelector('.sc-jump').onclick = () => { selectedClip = clip; player.seek(clip.start); renderClips(); };
+                card.querySelector('.sc-del').onclick = () => {
+                    if (voiceOf(clip) === 'main' && !cutRecording()) return;
+                    dropVoice(clip);
+                    clips = clips.filter(c => c !== clip);
+                    renderAudioTracks(); renderClips();
+                };
+                const recBtn = card.querySelector('.sc-rec');
+                recBtn.onclick = () => {
+                    if (!isRecording() && voiceOf(clip) === 'main' && !cutRecording()) return;
+                    player.pause();
+                    toggleMic(on => {
+                        recBtn.textContent = on ? 'Stop' : 'Record';
+                        recBtn.style.background = on ? '#111827' : '#b91c1c';
+                    }, (url, seconds) => {
+                        if (!clips.includes(clip)) return;
+                        dropVoice(clip);
+                        const length = Math.max(0.5, parseFloat(seconds.toFixed(2)));
+                        audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, name: 'Narration', src: url, start: clip.start, trimStart: 0, duration: length, volume: audioTracks[0].volume ?? 1, el: null });
+                        resizeClip(clip, clip.start + length);
+                        selectedClip = clip;
+                        renderClips();
+                    });
+                };
+                linkLabels(card);
+                scriptList.appendChild(card);
+            });
+            syncSubtitles(player.currentTime || 0);
+            renderTimeline();
+        }
 
         document.getElementById('tts-preview').onclick = () => {
             const txt = document.getElementById('tts-text').value.trim();
@@ -1733,10 +2002,15 @@
             if (!file) return;
             const txt = await file.text();
             try {
-                if (file.name.endsWith('.vtt')) projectTiming = parseVttToTiming(txt);
-                else projectTiming = JSON.parse(txt);
-                document.getElementById('captions-status').textContent = `Loaded ${projectTiming.words?.length || 0} synced words from ${file.name}.`;
-                saveSnapshot();
+                const timing = file.name.endsWith('.vtt') ? parseVttToTiming(txt) : JSON.parse(txt);
+                if (!Array.isArray(timing.words)) throw new Error('it has no timed words');
+                const voiced = clips.filter(trackOf).length;
+                if (!voiced || confirm(`Replace the narration clips? ${voiced} of them have their own voice, which will be removed.`)) {
+                    clips.forEach(dropVoice);
+                    clips = clipsFromTiming(timing);
+                    renderAudioTracks(); renderClips();
+                    saveSnapshot();
+                }
             } catch (err) {
                 alert('Could not parse captions file: ' + err.message);
             }
@@ -1746,6 +2020,8 @@
         renderMediaCues();
         renderAudioTracks();
         renderTextCues();
+        populateVoices();
+        renderClips();
         syncAnnoLayerUI();
 
         try {
@@ -1766,7 +2042,8 @@
             const maxText = textCues.reduce((m, c) => Math.max(m, c.end || 0), 0);
             const maxAudio = audioTracks.reduce((m, tr) => Math.max(m, (tr.start || 0) + (tr.duration > 0 ? tr.duration : 20)), 0);
             const maxKf = activeKeyframes.reduce((m, k) => Math.max(m, k.time || 0), 0);
-            return Math.max(30, Math.ceil(Math.max(audioDur, maxMedia, maxText, maxAudio, maxKf + 5)));
+            const maxClip = clips.reduce((m, c) => Math.max(m, c.end), 0);
+            return Math.max(30, Math.ceil(Math.max(audioDur, maxMedia, maxText, maxAudio, maxKf + 5, maxClip)));
         }
 
         function fmtTime(sec) {
@@ -1784,9 +2061,9 @@
         function snapTime(val, skipSnap, own) {
             if (skipSnap) return val;
             const targets = [player.currentTime || 0];
-            [...mediaCues, ...textCues].forEach(c => { if (c !== own) targets.push(c.start ?? 0, c.end ?? 0); });
+            [...mediaCues, ...textCues, ...clips].forEach(c => { if (c !== own) targets.push(c.start ?? 0, c.end ?? 0); });
             audioTracks.forEach((tr, i) => {
-                if (tr === own) return;
+                if (tr === own || tr.clip) return;
                 const start = i === 0 ? 0 : (tr.start ?? 0);
                 targets.push(start);
                 if (tr.duration > 0) targets.push(start + tr.duration);
@@ -1867,9 +2144,14 @@
         function createTrackRow(kind, index, text, color, listArr) {
             const lbl = document.createElement('div');
             lbl.className = 'tl-label';
-            lbl.title = 'Drag up/down to reorder layer';
             lbl.innerHTML = `<span class="tl-grip">⋮⋮</span><span style="color:${color};overflow:hidden;text-overflow:ellipsis;">${text}</span>`;
-            attachTrackReorder(lbl, kind, index, listArr);
+            if (listArr) {
+                lbl.title = 'Drag up/down to reorder layer';
+                attachTrackReorder(lbl, kind, index, listArr);
+            } else {
+                lbl.style.cursor = 'default';
+                lbl.querySelector('.tl-grip').remove();
+            }
             tlLabelsRows.appendChild(lbl);
 
             const lane = document.createElement('div');
@@ -1895,6 +2177,50 @@
 
             tlLabelsRows.innerHTML = '';
             tlLanes.innerHTML = '';
+
+            // Narration (all clips on one row, as they never overlap)
+            if (clips.length > 0) {
+                const lane = createTrackRow('voice', 0, 'Script', '#f9a8d4', null);
+                clips.forEach(clip => {
+                    const el = document.createElement('div');
+                    el.className = `tl-clip type-voice ${clip === selectedClip ? 'selected' : ''}`;
+                    el.style.left = `${clip.start * pxPerSec}px`;
+                    el.style.width = `${Math.max(8, (clip.end - clip.start) * pxPerSec)}px`;
+                    el.textContent = el.title = clipText(clip) || '(empty)';
+                    const voice = voiceOf(clip);
+                    let rz = null;
+                    if (voice === 'none' || voice.startsWith('device')) { // recordings keep their own pace
+                        rz = document.createElement('div');
+                        rz.className = 'tl-clip-resize';
+                        rz.onpointerdown = (e) => {
+                            let end = clip.end;
+                            startTlDrag(e, (dx, ev) => {
+                                end = Math.max(clip.start + 0.5, snapTime(clip.end + dx / pxPerSec, ev.shiftKey, clip));
+                                el.style.width = `${(end - clip.start) * pxPerSec}px`;
+                            }, () => { if (end !== clip.end) resizeClip(clip, end); renderClips(); });
+                        };
+                        el.appendChild(rz);
+                    }
+                    el.onpointerdown = (e) => {
+                        if (e.target === rz) return;
+                        let start = clip.start, moved = false;
+                        startTlDrag(e, (dx, ev) => {
+                            if (Math.abs(dx) > 3) moved = true;
+                            if (!moved) return;
+                            start = Math.max(0, snapTime(clip.start + dx / pxPerSec, ev.shiftKey, clip));
+                            el.style.left = `${start * pxPerSec}px`;
+                            el.style.zIndex = 3;
+                        }, () => {
+                            selectedClip = clip;
+                            if (moved) moveClip(clip, start);
+                            else { player.seek(clip.start); switchTab('script'); }
+                            renderClips();
+                            if (!moved) scriptList.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
+                        });
+                    };
+                    lane.appendChild(el);
+                });
+            }
 
             // FX / Annotation Layers (1 row per annotation layer, on top so they stay in view)
             annotationTracks.forEach((tr, tIdx) => {
@@ -1995,15 +2321,17 @@
             });
 
             // Audio Tracks
+            let audioRows = 0;
             audioTracks.forEach((tr, i) => {
-                const lane = createTrackRow('audio', i, `A${i + 1}`, '#4ade80', audioTracks);
+                if (tr.clip) return; // on the narration row
+                const lane = createTrackRow('audio', i, `A${++audioRows}`, '#4ade80', audioTracks);
                 const st = i === 0 ? 0 : (tr.start ?? 0);
                 const trDur = tr.duration > 0 ? tr.duration : (i === 0 && player.audio && isFinite(player.audio.duration) ? player.audio.duration : (tr.el && isFinite(tr.el.duration) ? tr.el.duration : 20));
                 const el = document.createElement('div');
                 el.className = 'tl-clip type-audio';
                 el.style.left = `${st * pxPerSec}px`;
                 el.style.width = `${Math.max(16, trDur * pxPerSec)}px`;
-                el.textContent = tr.name || `Track ${i + 1}`;
+                el.textContent = i === 0 && isSilence(tr.src) ? 'No main recording' : tr.name || `Track ${i + 1}`;
                 el.onpointerdown = (e) => {
                     const origStart = st;
                     let moved = false;

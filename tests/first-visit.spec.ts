@@ -8,8 +8,8 @@ test('the editor opens the demo with its effects in view', async ({ page }) => {
   await page.goto('/editor.html');
   await expect.poll(() => keyframes(page)).toBeGreaterThan(20);
   const rows = page.locator('#tl-labels-rows .tl-label');
-  for (let i = 0; i < 3; i++) {
-    await expect(rows.nth(i)).toContainText(`FX${i + 1}`);
+  for (let i = 0; i < 4; i++) {
+    await expect(rows.nth(i)).toContainText(['Script', 'FX1', 'FX2', 'FX3'][i]);
     await expect(rows.nth(i)).toBeInViewport({ ratio: 1 });
   }
 });
@@ -26,7 +26,13 @@ test('an untouched empty project gives way to the demo, saved work does not', as
   expect(await keyframes(page)).toBe(0);
 
   // What an earlier version left behind just by being opened.
-  await page.evaluate(() => localStorage.removeItem('emuse_audioguide_blank'));
+  await page.evaluate(() => {
+    localStorage.removeItem('emuse_audioguide_blank');
+    const blank = JSON.parse(localStorage.getItem('emuse_audioguide_autosave')!);
+    blank.audioTracks[0].src = 'demo.mp3';
+    // Set after the page's own save on the way out.
+    window.addEventListener('pagehide', () => localStorage.setItem('emuse_audioguide_autosave', JSON.stringify(blank)));
+  });
   await page.reload();
   await expect.poll(() => keyframes(page)).toBeGreaterThan(20);
 

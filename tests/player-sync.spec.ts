@@ -170,10 +170,10 @@ test('the editor keeps captions with their language', async ({ page }) => {
   }))) });
   await page.click('.tab-btn[data-tab="info"]');
   await page.selectOption('#editor-lang-select', 'en');
-  await expect(page.locator('#captions-status')).toContainText('No captions');
+  await expect(page.locator('#captions-status')).toContainText('No narration text');
   expect(await page.evaluate(() => (window as any).player.audio.src)).toContain('demo.mp3?en');
   await page.selectOption('#editor-lang-select', 'it');
-  await expect(page.locator('#captions-status')).toContainText('Loaded 2');
+  await expect(page.locator('#captions-status')).toContainText('1 clip, 2 words');
   expect(await page.evaluate(() => (window as any).player.audio.src)).toMatch(/demo\.mp3$/);
 });
 

@@ -17,7 +17,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 ### Audioguide Studio (`editor.html`)
 - **Multitrack Timeline:**
   - Individual rows for **Media** (`M1`, `M2`, …), **Audio** (`A1`, `A2`, …), **Text** (`T1`, `T2`, …), and **FX / Annotations** (`FX1`, `FX2`, …).
-  - FX rows come first, so the effects stay in view above the other tracks.
+  - The narration (`Script`) and FX rows come first, so they stay in view above the other tracks.
   - Drag `⋮⋮` track handles up or down to change layering order (top track has highest priority). The first audio track is the main narration: it always starts at 0 and must be an audio file.
   - Drag clips to move, drag right edges to resize, scrub the ruler to preview at any timestamp, and snap to the playhead or adjacent edges (hold `Shift` to bypass snapping).
 - **Annotate Tab:**
@@ -26,10 +26,15 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
   - **Polygon:** Click to add vertices, drag handles directly to reposition, double-click a handle to delete it.
   - **Pointer & Zoom Only:** Place minimal pointers or pan/zoom/blur/grayscale transitions.
   - **3D Camera Keyframes:** Capture `<model-viewer>` camera orbit and target (`Capture 3D Camera Orbit`).
+- **Script Tab (written narration):**
+  - Write or paste narration: each paragraph becomes a clip on the timeline with its own subtitles, shown in the preview.
+  - Each clip is spoken by the device voice, by a microphone recording made for it, or by nobody yet (subtitles only). No main recording is needed.
+  - The transcript of a recording (imported `.vtt` / `timing.json`) appears as clips too. Moving, deleting or re-voicing one cuts the recording into clips, after asking.
+  - Drag clips to rearrange them; those in the way are pushed along. Split a clip at the playhead.
 - **Info Tab:** Edit `title`, `artist`, `language`, and `description` (synced live to the player).
 - **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (automatically normalizes GitHub `blob` and Dropbox share links).
 - **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), synthesize speech on the timeline (`Voice Synth` via Web Speech API), or mix tracks into a downloadable `.wav` (`Mix WAV`).
-- **Text Tab:** Add timed text overlays and import `.vtt` or `timing.json` captions.
+- **Text Tab:** Add timed text overlays such as titles.
 - **Demo Project:** Opens on the first visit; `Load Demo` brings it back at any time, and `New` starts empty.
 - **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
 
@@ -58,6 +63,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - `index.html` — Audioguide player
 - `editor.html` — Multitrack Audioguide Studio editor
 - `player.js` — Accessible, zero-dependency audio player module
+- `narration.js` — Narration clip logic used by the editor
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing
 - `audioguide.json` — Demo project: a guided tour of the features in Italian, English and French
 - `demo.mp3` / `demo-en.mp3` / `demo-fr.mp3` — Demo narrations (AI-generated voice); `reference_script.txt` and `demo.vtt` hold the Italian text and captions
