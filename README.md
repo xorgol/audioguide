@@ -17,6 +17,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 ### Audioguide Studio (`editor.html`)
 - **Multitrack Timeline:**
   - Individual rows for **Media** (`M1`, `M2`, …), **Audio** (`A1`, `A2`, …), **Text** (`T1`, `T2`, …), and **FX / Annotations** (`FX1`, `FX2`, …).
+  - FX rows come first, so the effects stay in view above the other tracks.
   - Drag `⋮⋮` track handles up or down to change layering order (top track has highest priority). The first audio track is the main narration: it always starts at 0 and must be an audio file.
   - Drag clips to move, drag right edges to resize, scrub the ruler to preview at any timestamp, and snap to the playhead or adjacent edges (hold `Shift` to bypass snapping).
 - **Annotate Tab:**
@@ -29,6 +30,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (automatically normalizes GitHub `blob` and Dropbox share links).
 - **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), synthesize speech on the timeline (`Voice Synth` via Web Speech API), or mix tracks into a downloadable `.wav` (`Mix WAV`).
 - **Text Tab:** Add timed text overlays and import `.vtt` or `timing.json` captions.
+- **Demo Project:** Opens on the first visit; `Load Demo` brings it back at any time, and `New` starts empty.
 - **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
 
 ## Keyboard Shortcuts (`editor.html`)
@@ -59,6 +61,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing
 - `audioguide.json` — Demo project: a guided tour of the features in Italian, English and French
 - `demo.mp3` / `demo-en.mp3` / `demo-fr.mp3` — Demo narrations (AI-generated voice); `reference_script.txt` and `demo.vtt` hold the Italian text and captions
+- `service-worker.js` — Removes the service worker an earlier version installed, which kept serving old files
 - `park-ambience.mp3` — Synthesised wind and birdsong for the demo's extra audio track
 - `generate_captions.py` — Helper script for generating captions/timing
 - `tests/` — Playwright functional and accessibility (`@axe-core/playwright`) tests
