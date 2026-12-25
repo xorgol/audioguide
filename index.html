@@ -325,7 +325,10 @@
             const activeIdx = timingData.words.findIndex(w => currentTime >= w.start && currentTime <= w.end);
             
             if (displayMode === 'subtitles') {
-              if (activeIdx !== -1 && activeIdx !== lastSubIdx) {
+              if (activeIdx === -1 && !timingData.words.some(w => currentTime > w.end && currentTime - w.end < 1.5)) {
+                // A longer silence, not just a breath between words.
+                if (lastSubIdx !== -2) { lastSubIdx = -2; subContainer.textContent = ''; }
+              } else if (activeIdx !== -1 && activeIdx !== lastSubIdx) {
                 lastSubIdx = activeIdx;
                 const start = Math.max(0, activeIdx - 3);
                 const end = Math.min(timingData.words.length, activeIdx + 4);

@@ -57,6 +57,9 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - `editor.html` — Multitrack Audioguide Studio editor
 - `player.js` — Accessible, zero-dependency audio player module
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing
+- `audioguide.json` — Demo project: a guided tour of the features in Italian, English and French
+- `demo.mp3` / `demo-en.mp3` / `demo-fr.mp3` — Demo narrations (AI-generated voice); `reference_script.txt` and `demo.vtt` hold the Italian text and captions
+- `park-ambience.mp3` — Synthesised wind and birdsong for the demo's extra audio track
 - `generate_captions.py` — Helper script for generating captions/timing
 - `tests/` — Playwright functional and accessibility (`@axe-core/playwright`) tests
 

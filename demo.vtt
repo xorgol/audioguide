@@ -1,107 +1,110 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.859
-Ciao, questo è un prototipo di audioguida. Inquadrando il codice
+00:00:00.400 --> 00:00:00.720
+Ciao!
 
-00:00:02.859 --> 00:00:05.160
-QR al di sotto del quadro, senza bisogno di alcuna
+00:00:01.460 --> 00:00:05.560
+Questa è un'audioguida che si apre direttamente nel browser, senza
 
-00:00:05.160 --> 00:00:08.779
-installazione, si aprirà automaticamente questa guida. Nella parte superiore dello
+00:00:05.560 --> 00:00:06.540
+installare nulla.
 
-00:00:08.779 --> 00:00:12.339
-schermo comparirà una piccola riproduzione del quadro in considerazione, in
+00:00:06.800 --> 00:00:10.760
+Il quadro che vedi è “Il Giardino Ducale”, di Guido
 
-00:00:12.339 --> 00:00:15.140
-questo caso il Giardino Ducale alla metà del secolo XVIII
+00:00:10.760 --> 00:00:11.460
+Carmignani.
 
-00:00:15.140 --> 00:00:18.879
-di Guido Carmignani, come indicato anche su schermo. L'immagine è
+00:00:11.820 --> 00:00:14.220
+Lo useremo per mostrarti che cosa può fare.
 
-00:00:18.879 --> 00:00:21.800
-piccola e discreta per non distogliere l'attenzione dello spettatore dal
+00:00:15.330 --> 00:00:18.170
+Mentre ascolti, l'immagine segue il racconto.
 
-00:00:21.800 --> 00:00:24.800
-quadro reale. Il suo scopo è principalmente quello di confermare
+00:00:18.450 --> 00:00:21.890
+Si avvicina al grande vaso al centro, e sfoca tutto
 
-00:00:24.800 --> 00:00:27.320
-che sì, è effettivamente quello il quadro di cui stiamo
+00:00:21.890 --> 00:00:23.650
+il resto per guidare il tuo sguardo.
 
-00:00:27.320 --> 00:00:31.559
-parlando, ed evidenziare alcuni degli specifici dettagli su cui la
+00:00:24.650 --> 00:00:29.210
+Può anche evidenziare più dettagli insieme: un'area disegnata a mano,
 
-00:00:31.559 --> 00:00:35.439
-guida richiama l'attenzione. Il pulsante alla destra dello schermo attiva
+00:00:29.370 --> 00:00:32.470
+un cerchio, una linea che indica un personaggio.
 
-00:00:35.439 --> 00:00:38.539
-e disattiva i sottotitoli. Le frecce al lato del tasto
+00:00:32.810 --> 00:00:35.470
+E togliere il colore a tutto ciò che sta intorno.
 
-00:00:38.539 --> 00:00:42.280
-play permettono di mandare il playback avanti o indietro di
+00:00:36.450 --> 00:00:39.150
+Alla voce si possono aggiungere altre tracce audio.
 
-00:00:42.280 --> 00:00:46.079
-15 secondi. L'audioguida può anche essere divisa in capitoli che
+00:00:39.630 --> 00:00:43.110
+Ascolta: il vento tra gli alberi, e il canto degli
 
-00:00:46.079 --> 00:00:49.880
-possono essere selezionati tramite questa interfaccia. La suddivisione in capitoli
+00:00:43.110 --> 00:00:43.630
+uccelli.
 
-00:00:49.880 --> 00:00:53.600
-permette di organizzare il contenuto tematicamente, approfondendo il periodo storico,
+00:00:47.960 --> 00:00:51.460
+Al posto del quadro può comparire un modello tridimensionale.
 
-00:00:53.640 --> 00:00:56.820
-la corrente artistica di riferimento o la vita dell'autore, oltre
+00:00:52.060 --> 00:00:55.560
+Qui è un astronauta, ma potrebbe essere una scultura.
 
-00:00:56.820 --> 00:00:57.140
-a tutti gli altri. La scena di un'audioguida è la
+00:00:55.960 --> 00:00:58.760
+La camera si muove da sola, e puoi girarlo anche
 
-00:00:57.140 --> 00:01:01.320
-descrizione dell'opera. Questa può essere accompagnata da una sonorizzazione aumentando
+00:00:58.760 --> 00:00:59.720
+tu, con un dito.
 
-00:01:01.320 --> 00:01:04.819
-notevolmente l'immersività nell'esperienza. Una scena di genere ambientata in un
+00:01:00.660 --> 00:01:03.600
+Oppure un video, sincronizzato con il racconto.
 
-00:01:04.819 --> 00:01:07.620
-parco cittadino, per esempio, si può arricchiare con lo stormire
+00:01:07.560 --> 00:01:08.460
+Preferisci leggere?
 
-00:01:07.620 --> 00:01:11.019
-della vegetazione e i cinghietti di uccelli. Le figure maschili
+00:01:08.700 --> 00:01:12.580
+Segui i sottotitoli, oppure apri la trascrizione e tocca una
 
-00:01:11.019 --> 00:01:14.480
-e femminili in abiti settecenteschi che passeggiano, conversano o si
+00:01:12.580 --> 00:01:14.200
+parola per saltare a quel punto.
 
-00:01:14.480 --> 00:01:17.640
-riposano all'ombra degli alberi prendono vita grazie al chiacchiericcio e
+00:01:14.580 --> 00:01:17.860
+Puoi cambiare la velocità, e anche la lingua: la guida
 
-00:01:17.640 --> 00:01:21.000
-al fruscio delle stoffe. L'utilizzo di un'audioguida digitale di questo
+00:01:17.860 --> 00:01:20.240
+parla italiano, inglese e francese.
 
-00:01:21.000 --> 00:01:24.599
-tipo permette lo sviluppo di molte funzionalità aggiuntive. Si può,
+00:01:21.180 --> 00:01:24.520
+E se manca una registrazione, può leggere il testo la
 
-00:01:24.640 --> 00:01:28.700
-per esempio, prevedere la funzione multilingua o pianificare diversi livelli
+00:01:24.520 --> 00:01:25.920
+voce del tuo dispositivo.
 
-00:01:28.700 --> 00:01:31.500
-di esperienza adattando il modo in cui viene trasmesso il
+00:01:33.370 --> 00:01:36.470
+Tutto questo si crea nello Studio, sempre nel browser.
 
-00:01:31.500 --> 00:01:35.299
-contenuto a livello di conoscenza del singolo utente. Questo consentirebbe
+00:01:37.290 --> 00:01:40.930
+Disponi immagini, video, testi e suoni lungo una linea del
 
-00:01:35.299 --> 00:01:38.280
-l'aggiunta di contenuti specifici per un determinato tipo di pubblico.
+00:01:40.930 --> 00:01:44.650
+tempo, registri la tua voce con il microfono, e importi
 
-00:01:38.299 --> 00:01:41.260
-Per un pubblico infantile, per esempio, oltre a prevedere una
+00:01:44.650 --> 00:01:45.330
+i sottotitoli.
 
-00:01:41.260 --> 00:01:45.219
-spiegazione adatta all'età, permetterebbe l'inserimento di attività specifiche e piccoli
+00:01:45.690 --> 00:01:48.670
+Il lavoro si salva da solo, e puoi sempre tornare
 
-00:01:45.219 --> 00:01:48.420
-giochi per mantenere alta l'attenzione della fascia di pubblico più
+00:01:48.670 --> 00:01:49.150
+indietro.
 
-00:01:48.420 --> 00:01:52.299
-facilmente distraibile. Per passare al prossimo quadro è sufficiente scansionare
+00:01:50.280 --> 00:01:53.600
+Alla fine, basta un clic per pubblicare un link, o
 
-00:01:52.299 --> 00:01:59.379
-il codice QR seguente. Grazie.
+00:01:53.600 --> 00:01:55.320
+una pagina pronta da condividere.
+
+00:01:55.620 --> 00:01:58.400
+Ora tocca a te: quale storia vuoi raccontare?
 

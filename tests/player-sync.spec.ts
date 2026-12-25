@@ -176,3 +176,11 @@ test('the editor keeps captions with their language', async ({ page }) => {
   await expect(page.locator('#captions-status')).toContainText('Loaded 2');
   expect(await page.evaluate(() => (window as any).player.audio.src)).toMatch(/demo\.mp3$/);
 });
+
+test('subtitles clear during a long silence', async ({ page }) => {
+  await openPlayer(page, project({ timing: words('ciao', 'mondo') }));
+  await run(page, 'seek', 1.5);
+  await expect(page.locator('#subtitle-container')).toContainText('mondo');
+  await run(page, 'seek', 20);
+  await expect(page.locator('#subtitle-container')).toBeHidden();
+});

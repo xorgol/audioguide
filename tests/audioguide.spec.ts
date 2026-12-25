@@ -45,19 +45,29 @@ test.describe('Audioguide Functional Tests', () => {
     expect(currentTime).toBeCloseTo(startTime, 0);
   });
 
+  test('each demo language has its own narration and transcript', async ({ page }) => {
+    const first = page.locator('.word').first();
+    for (const [lang, word, file] of [['en', 'Hello!', 'demo-en.mp3'], ['fr', 'Bonjour\u00a0!', 'demo-fr.mp3'], ['it', 'Ciao!', 'demo.mp3']]) {
+      await page.selectOption('#lang-select', lang);
+      await expect(first).toHaveText(word);
+      expect(await page.evaluate(() => (window as any).player.audio.src.split('/').pop())).toBe(file);
+      await expect.poll(() => page.evaluate(() => (window as any).player.duration)).toBeGreaterThan(100);
+    }
+  });
+
   test('should trigger annotations and zooming', async ({ page }) => {
     await page.waitForFunction(() => (window as any).player?.audio);
     await page.waitForFunction(() => (window as any).annotations && (window as any).annotations.length > 0);
 
     await page.evaluate(() => {
-      (window as any).player.seek(7);
+      (window as any).player.seek(20);
       (window as any).player.play();
     });
 
-    // Check SVG layer content - at 7s there should be a circle or pointer based on annotations.json
+    // Check SVG layer content - at 20s the demo zooms in on the vase inside a circle
     await page.waitForFunction(() => document.getElementById('annotation-layer').innerHTML !== '', { timeout: 15000 });
     
-    const annotation = page.locator('#annotation-layer > *').first();
+    const annotation = page.locator('#annotation-layer > ellipse').first();
     await expect(annotation).toBeVisible({ timeout: 15000 });
 
     const transform = await page.locator('#artwork-image-bg').evaluate((el) => window.getComputedStyle(el).transform);
