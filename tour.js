@@ -1,5 +1,5 @@
 // A tour: several finished guides as one website, each at a short address of its own.
-import { normalizeMediaUrl } from "./player.js?v=ddc8d5a6";
+import { normalizeMediaUrl } from "./player.js?v=b1c8da75";
 
 export const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toJs = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
@@ -262,7 +262,7 @@ body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Ro
 main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
 h1 { margin: 0 0 8px; font-size: 1.7rem; color: #7d3535; }
 #about { line-height: 1.5; white-space: pre-line; margin: 0 0 16px; }
-select { font-size: 16px; padding: 8px 10px; border: 1px solid #999; border-radius: 6px; background: #fff; margin-bottom: 16px; }
+select { font-size: 16px; min-height: 44px; padding: 8px 10px; border: 1px solid #858585; border-radius: 6px; background: #fff; margin-bottom: 16px; }
 #offline { margin-bottom: 16px; }
 #save { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: #954747; color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
 #saved { margin: 0; font-size: 0.95rem; }

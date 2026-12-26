@@ -117,6 +117,7 @@ for (const tab of ['annotate', 'info', 'media', 'audio', 'text']) {
   test(`the ${tab} tab has no accessibility violations`, async ({ page }) => {
     await openEditor(page);
     await page.click(`.tab-btn[data-tab="${tab}"]`);
+    await page.locator('#control-pane').evaluate((pane) => { pane.scrollTop = pane.scrollHeight; }); // the bar at the bottom covers what can be scrolled clear of it
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(' '))])).toEqual([]);
   });

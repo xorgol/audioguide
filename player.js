@@ -180,17 +180,18 @@ export class Player {
       <div class="em-player" style="--em-theme:${this._theme}">
         <style>
           .em-player{font-family:system-ui,-apple-system,sans-serif;color:#222;display:flex;flex-direction:column;gap:6px;width:100%}
-          .em-seek{width:100%;accent-color:var(--em-theme);cursor:pointer;margin:0;height:6px}
+          .em-seek{width:100%;accent-color:var(--em-theme);cursor:pointer;margin:0;height:24px}
           .em-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
           .em-meta{min-width:0;flex:1 1 120px}
           .em-artist{font-size:.75rem;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           .em-title{font-size:.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           .em-controls{display:flex;align-items:center;gap:6px}
-          .em-btn{background:transparent;border:1px solid #d4d4d8;color:#333;border-radius:999px;min-width:34px;height:34px;padding:0 8px;cursor:pointer;font-size:.78rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+          .em-btn{background:transparent;border:1px solid #858585;color:#333;border-radius:999px;min-width:44px;height:44px;padding:0 8px;cursor:pointer;font-size:.78rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
           .em-btn:hover{background:#f4f4f5}
-          .em-play{background:var(--em-theme);border-color:var(--em-theme);color:#fff;width:38px;height:38px;font-size:.95rem}
+          .em-play{background:var(--em-theme);border-color:var(--em-theme);color:#fff;width:48px;height:48px;font-size:.95rem}
           .em-play:hover{opacity:.9;background:var(--em-theme)}
           .em-time{font-size:.78rem;font-family:ui-monospace,monospace;color:#555;white-space:nowrap}
+          @media (pointer:coarse){.em-seek{height:44px}.em-player{gap:0}}
         </style>
         <input class="em-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek audio position">
         <div class="em-row">
@@ -221,6 +222,11 @@ export class Player {
 
   _bind() {
     if (!this.containerEl) return;
+    const showTime = (at) => {
+      const text = `${this._fmt(at)} / ${this._fmt(this.duration)}`;
+      if (this._timeEl.textContent !== text) this._timeEl.textContent = text;
+      if (this._seekEl.getAttribute("aria-valuetext") !== text) this._seekEl.setAttribute("aria-valuetext", text); // not a number of seconds
+    };
     const syncTime = () => {
       const dur = this.duration;
       const cur = this.currentTime;
@@ -228,7 +234,7 @@ export class Player {
         this._seekEl.max = dur;
         this._seekEl.value = cur;
       }
-      this._timeEl.textContent = `${this._fmt(cur)} / ${this._fmt(dur)}`;
+      showTime(cur);
     };
     const syncPlay = () => {
       this._playBtn.textContent = this.paused ? "▶" : "❚❚";
@@ -252,7 +258,7 @@ export class Player {
     };
     this._seekEl.oninput = () => {
       this._seeking = true;
-      this._timeEl.textContent = `${this._fmt(parseFloat(this._seekEl.value))} / ${this._fmt(this.duration)}`;
+      showTime(parseFloat(this._seekEl.value));
     };
     this._seekEl.onchange = () => {
       this._seeking = false;

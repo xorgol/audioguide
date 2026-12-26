@@ -11,10 +11,11 @@
         --bg-color: #ffffff;
         --text-color: #333333;
         --highlight-color: #ffd700;
-        --dim-color: #888888;
+        --dim-color: #666666;
       }
 
       * { box-sizing: border-box; }
+      :focus-visible { outline: 3px solid #1d6fd6; outline-offset: 2px; }
 
       body {
         margin: 0; padding: 0;
@@ -98,7 +99,7 @@
       .subtitle-text {
         font-size: 1.5rem;
         font-weight: bold;
-        background: rgba(0,0,0,0.6);
+        background: rgba(0,0,0,0.8);
         color: white;
         padding: 8px 20px;
         border-radius: 8px;
@@ -129,6 +130,9 @@
         color: var(--dim-color);
       }
 
+      .sentence { cursor: pointer; border-radius: 3px; }
+      .sentence:hover .word { color: var(--text-color); }
+
       .word.active {
         background-color: var(--highlight-color) !important;
         color: #000 !important;
@@ -150,6 +154,7 @@
       }
       .mode-toggle {
         padding: 6px 12px;
+        min-height: 44px;
         background: var(--primary-color);
         color: white;
         border: none;
@@ -160,6 +165,8 @@
       }
 
       .hidden { display: none !important; }
+
+      @media (prefers-reduced-motion: reduce) { .artwork-layer, .word { transition: none; } }
 
       @media (min-width: 768px) {
         main.transcript-active { flex-direction: row; }
@@ -180,12 +187,12 @@
         <p id="artwork-artist" style="margin: 0; font-size: 0.8rem; color: #666;">Guido Carmignani</p>
       </div>
       <div class="header-tools">
-        <select id="lang-select" aria-label="Language" class="hidden" style="padding:5px 8px; border-radius:4px; border:1px solid #ccc; font-size:0.8rem; background:#fff; color:#333;"></select>
-        <button id="toggle-info" class="mode-toggle hidden" style="background:#555;">Info</button>
+        <select id="lang-select" aria-label="Language" class="hidden" style="padding:5px 8px; min-height:44px; border-radius:4px; border:1px solid #858585; font-size:0.8rem; background:#fff; color:#333;"></select>
+        <button id="toggle-info" class="mode-toggle hidden" aria-expanded="false" aria-controls="info-drawer" style="background:#555;">Info</button>
         <button id="toggle-display" class="mode-toggle">Switch to Transcript</button>
       </div>
     </header>
-    <div id="info-drawer" class="hidden" style="background:#fafafa; border-bottom:1px solid #eee; padding:10px 16px; font-size:0.9rem; color:#444;"></div>
+    <div id="info-drawer" role="region" aria-labelledby="toggle-info" class="hidden" style="background:#fafafa; border-bottom:1px solid #eee; padding:10px 16px; font-size:0.9rem; color:#444;"></div>
 
     <main id="main-content">
       <div class="image-container" id="image-container">
@@ -211,17 +218,17 @@
         </div>
       </div>
 
-      <div id="transcript" aria-label="Audio Transcript">
+      <div id="transcript" role="region" aria-label="Audio Transcript">
         <div id="transcript-content">…</div>
       </div>
     </main>
 
-    <div id="player-container">
+    <div id="player-container" role="region" aria-labelledby="artwork-title">
       <div id="player"></div>
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=ddc8d5a6";
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=b1c8da75";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -241,6 +248,7 @@
         const textOverlay = document.getElementById('text-cue-overlay');
         const annotationLayer = document.getElementById('annotation-layer');
 
+        const calm = matchMedia('(prefers-reduced-motion: reduce)'); // the picture then jumps to its places instead of gliding
         let displayMode = 'subtitles'; // 'subtitles' or 'transcript'
         let annotations = [];
         let mediaCues = null; // until a project or the demo is loaded
@@ -372,7 +380,8 @@
                   if (lastActiveWord) lastActiveWord.classList.remove('active');
                   activeWord.classList.add('active');
                   lastActiveWord = activeWord;
-                  activeWord.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  if (!transcriptPanel.contains(document.activeElement)) reachSentence(activeWord.parentElement);
+                  activeWord.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
                 }
               }
             }
@@ -400,7 +409,7 @@
                 [artworkBgImg, artworkFgImg].forEach(img => { img.style.visibility = 'hidden'; img.src = src; }); // not the old one while it loads
               } else if (type === 'model3d') {
                 if (artworkModel3d.getAttribute('src') !== src) artworkModel3d.src = src;
-                if (cue.autoRotate === false) artworkModel3d.removeAttribute('auto-rotate');
+                if (cue.autoRotate === false || calm.matches) artworkModel3d.removeAttribute('auto-rotate');
                 else artworkModel3d.setAttribute('auto-rotate', '');
               }
               fitStage();
@@ -438,7 +447,8 @@
                 if (currentTime >= keys[i].time && currentTime <= keys[i+1].time) { k1 = keys[i]; k2 = keys[i+1]; break; }
               }
               const duration = k2.time - k1.time;
-              const alpha = duration > 0 ? ease((currentTime - k1.time) / duration, k1.easing) : 1;
+              const share = duration > 0 ? ease((currentTime - k1.time) / duration, k1.easing) : 1;
+              const alpha = calm.matches ? Math.round(share) : share;
               const st = {
                 type: k1.type, color: k1.color, alpha: k1.alpha, thickness: k1.thickness, effect: k1.effect,
                 x: lerp(k1.x, k2.x, alpha), y: lerp(k1.y, k2.y, alpha), zoom: lerp(k1.zoom, k2.zoom, alpha),
@@ -556,21 +566,49 @@
           subContainer.textContent = '';
           transcriptContent.textContent = timingData ? '' : labels.noTranscript;
           if (!timingData) return;
+          // The words can be clicked. From the keyboard it goes by sentences: Tab reaches one, the arrow keys the others.
           const p = document.createElement('p');
+          let sentence = null;
           timingData.words.forEach((w) => {
+            if (!sentence) {
+              sentence = document.createElement('span');
+              sentence.className = 'sentence';
+              sentence.setAttribute('role', 'button');
+              sentence.tabIndex = p.children.length ? -1 : 0;
+              p.appendChild(sentence);
+            }
             const span = document.createElement('span');
             span.className = 'word';
             span.dataset.start = w.start;
             span.dataset.end = w.end;
             span.textContent = w.word + (w.word.endsWith("'") || w.word.endsWith("’") ? '' : ' ');
-            span.onclick = async () => {
-              player.seek(w.start);
-              try { await player.play(); } catch (e) { console.log('Autoplay blocked:', e); }
-            };
-            p.appendChild(span);
+            sentence.appendChild(span);
+            if (/[.!?…。！？]["'”’»)\]]*$/.test(w.word)) sentence = null;
           });
           transcriptContent.appendChild(p);
         }
+        function reachSentence(sentence) {
+          transcriptContent.querySelectorAll('.sentence[tabindex="0"]').forEach(s => { s.tabIndex = -1; });
+          sentence.tabIndex = 0;
+        }
+        transcriptContent.addEventListener('click', async (e) => {
+          const at = e.target.closest('.word') || e.target.closest('.sentence')?.firstElementChild; // a screen reader clicks the sentence
+          if (!at) return;
+          reachSentence(at.parentElement);
+          player.seek(parseFloat(at.dataset.start));
+          try { await player.play(); } catch (err) { console.log('Autoplay blocked:', err); }
+        });
+        transcriptContent.addEventListener('keydown', (e) => {
+          if (!e.target.matches('.sentence') || e.ctrlKey || e.metaKey || e.altKey) return;
+          const all = [...transcriptContent.querySelectorAll('.sentence')], i = all.indexOf(e.target);
+          const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+          const press = e.key === 'Enter' || e.key === ' ';
+          if (to === undefined && !press) return;
+          e.preventDefault();
+          e.stopPropagation(); // here the space bar plays from this sentence
+          if (press) { if (!e.repeat) e.target.firstElementChild.click(); return; }
+          if (all[to]) { reachSentence(all[to]); all[to].focus(); }
+        });
 
         // timing.json transcribes demo.mp3, so it only fits that narration.
         let demoTiming;
@@ -644,7 +682,9 @@
                   const infoDrawer = document.getElementById('info-drawer');
                   infoDrawer.textContent = m.description;
                   infoBtn.classList.remove('hidden');
-                  infoBtn.onclick = () => infoDrawer.classList.toggle('hidden');
+                  const showInfo = (on) => { infoDrawer.classList.toggle('hidden', !on); infoBtn.setAttribute('aria-expanded', on); };
+                  infoBtn.onclick = () => showInfo(infoDrawer.classList.contains('hidden'));
+                  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !infoDrawer.classList.contains('hidden')) { showInfo(false); infoBtn.focus(); } });
                 }
               }
               if (projectData.languages && typeof projectData.languages === 'object') {

@@ -15,7 +15,7 @@
         p { line-height: 1.45; margin: 0 0 12px; font-size: 0.92rem; }
         section { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-top: 16px; }
         label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; }
-        input[type="text"], textarea { width: 100%; font: inherit; font-size: 16px; padding: 9px 10px; border: 1px solid #999; border-radius: 6px; margin-bottom: 12px; }
+        input[type="text"], textarea { width: 100%; font: inherit; font-size: 16px; padding: 9px 10px; border: 1px solid #858585; border-radius: 6px; margin-bottom: 12px; }
         button, .button { display: inline-block; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: #4b6b88; color: #fff; font: inherit; font-size: 0.9rem; font-weight: bold; cursor: pointer; text-decoration: none; }
         button:disabled { background: #767676; cursor: default; }
         .go { background: #0f766e; }
@@ -27,9 +27,9 @@
         #stops .about { flex: 1; min-width: 0; }
         #stops .title { font-weight: bold; overflow-wrap: anywhere; }
         #stops .langs { font-size: 0.8rem; color: #555; margin: 2px 0 6px; }
-        #stops input { margin: 0; padding: 6px 8px; min-height: 40px; }
+        #stops input { margin: 0; padding: 6px 8px; min-height: 44px; }
         #stops .tools { display: flex; }
-        #stops .tools button { background: none; color: #444; min-width: 40px; padding: 4px; font-size: 1.05rem; }
+        #stops .tools button { background: none; color: #444; min-width: 44px; padding: 4px; font-size: 1.05rem; }
         #stops .edit { padding: 10px 6px; font-size: 0.85rem; font-weight: bold; color: #2c5777; }
         #stops .tools button:disabled { color: #aaa; }
         #status { font-weight: bold; color: #1f4e79; margin: 12px 0 0; }
@@ -85,7 +85,8 @@
     <section aria-labelledby="h3">
         <h2 id="h3">3. Put it online</h2>
         <p>Download the website, unzip it, and put the folder on any web space whose address starts with <b>https</b>. To look at it first, open <b>index.html</b> in the folder.</p>
-        <button id="download" type="button" class="go">Download the website</button>
+        <button id="download" type="button" class="go" aria-describedby="download-note">Download the website</button>
+        <p class="note" id="download-note" style="margin:6px 0 0">Add a guide first.</p>
         <details><summary>Where can I put it?</summary>
             <ul>
                 <li><b>Your museum or school website:</b> send the zip file to whoever looks after it, and ask for it to be unzipped in a folder of its own.</li>
@@ -102,15 +103,15 @@
         <input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.example.org/tour/" aria-describedby="address-note">
         <p class="note" id="address-note" role="status"></p>
         <label for="scan">Text on the labels</label><input id="scan" type="text">
-        <div class="row"><button id="print" type="button" class="go" disabled>Print the labels</button></div>
+        <div class="row"><button id="print" type="button" class="go" aria-describedby="address-note" disabled>Print the labels</button></div>
         <div id="labels"></div>
     </section>
 </main>
 
 <script type="module">
-import { normalizeMediaUrl } from './player.js?v=ddc8d5a6';
+import { normalizeMediaUrl } from './player.js?v=b1c8da75';
 import { qrSvg } from './qr.js?v=0e3a0eab';
-import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=6c419c09';
+import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=557629db';
 
 const el = (id) => document.getElementById(id);
 let tour = { title: '', about: '', address: '', scan: 'Scan to listen', stops: [] };
@@ -188,6 +189,7 @@ function render(focus) {
     if (focus) { const li = el('stops').children[focus[0]]; (li.querySelector(`.${focus[1]}:not(:disabled)`) || li.querySelector('.up:not(:disabled), .down:not(:disabled)'))?.focus(); }
     el('slug-note').classList.toggle('hidden', !tour.stops.length);
     el('download').disabled = !tour.stops.length;
+    el('download-note').classList.toggle('hidden', !!tour.stops.length);
     renderLabels();
 }
 function renderLabels() {

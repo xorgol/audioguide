@@ -19,7 +19,7 @@
         #artwork-model-3d { z-index: 25; background: radial-gradient(circle, #222 0%, #000 100%); pointer-events: auto; }
         #annotation-layer { z-index: 30; }
         .hidden { display: none !important; }
-        textarea { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.8rem; font-family: inherit; resize: vertical; }
+        textarea { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #858585; border-radius: 4px; font-size: 0.8rem; font-family: inherit; resize: vertical; }
         .tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-shrink: 0; }
         .tab-btn { flex: 1; background: #e0e0e0; color: #333; padding: 8px 4px; font-size: 0.75rem; min-height: 36px; }
         .tab-btn.active { background: var(--primary); color: #fff; }
@@ -36,10 +36,22 @@
         #player-container { flex: 0 0 auto; background: #fff; padding: 8px 10px; }
         #control-pane { width: 450px; max-width: 100%; background: var(--panel); display: flex; flex-direction: column; padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         
-        h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); }
+        h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+        #saved-note { font-size: 0.72rem; color: #555; }
+        :focus-visible { outline: 3px solid #1d6fd6; outline-offset: 2px; }
+        #timeline-body:focus-visible, #timeline-scroll:focus-visible { outline-color: #7db4ff; outline-offset: -3px; }
+        #skip { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 6px; background: #fff; color: #1f4e79; font-weight: bold; }
+        #skip:focus { top: 8px; }
+        #toast { position: fixed; right: 20px; bottom: 84px; width: 410px; max-width: calc(100% - 24px); z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 8px; background: #222; color: #fff; font-size: 0.85rem; }
+        #toast:empty { padding: 0; }
+        #control-pane:has(#toast:not(:empty)) { scroll-padding-bottom: 164px; }
+        #toast button { background: #fff; color: #222; min-height: 44px; min-width: 64px; }
+        #toast button:focus-visible { outline-color: #7db4ff; }
+        @media (max-width: 900px) { #toast { right: 12px; } }
+        @media (prefers-reduced-motion: reduce) { .artwork-layer { transition: none !important; } }
         .section { background: #f9f9f9; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #eee; }
         label { display: block; margin-bottom: 3px; font-weight: bold; font-size: 0.75rem; }
-        input, select { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.8rem; }
+        input, select { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #858585; border-radius: 4px; font-size: 0.8rem; }
         
         .control-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
         .control-row label { flex: 0 0 80px; margin-bottom: 0; }
@@ -62,7 +74,7 @@
         #lang-bar { background: #f4f1ee; border: 1px solid #e2dad4; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
         .lang-title { font-size: 0.75rem; font-weight: bold; margin-bottom: 6px; }
         #lang-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        #lang-chips button { background: #fff; color: #333; border: 1px solid #b9aea6; border-radius: 18px; padding: 4px 12px; min-height: 32px; font-size: 0.78rem; }
+        #lang-chips button { background: #fff; color: #333; border: 1px solid #85796f; border-radius: 18px; padding: 4px 12px; min-height: 32px; font-size: 0.78rem; }
         #lang-chips button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
         #lang-chips #lang-add { border-style: dashed; color: var(--primary); }
         #lang-chips button:disabled, #lang-flow button:disabled { opacity: 0.5; cursor: default; }
@@ -74,7 +86,7 @@
         #lang-note #lang-remove { background: none; color: #b91c1c; text-decoration: underline; padding: 3px 4px; }
         #control-pane.in-flow .tabs, #control-pane.in-flow .tab-panel, #control-pane.in-flow #lang-note, #control-pane.in-flow .outside-flow { display: none; }
         .flow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .flow-head h3 { margin: 0; font-size: 1.05rem; outline: none; }
+        .flow-head h2 { margin: 0; font-size: 1.05rem; }
         #flow-steps { display: flex; list-style: none; margin: 14px 0 16px; padding: 0; }
         #flow-steps li { flex: 1; position: relative; text-align: center; font-size: 0.72rem; color: #666; }
         #flow-steps li b { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0 auto 4px; border-radius: 50%; background: #e0e0e0; color: #555; position: relative; z-index: 1; }
@@ -88,7 +100,7 @@
         #flow-langs { border: none; padding: 0; margin: 0; }
         #flow-langs legend { font-size: 0.8rem; font-weight: bold; margin-bottom: 6px; padding: 0; }
         #flow-lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        #flow-lang-grid label { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 4px 8px; background: #fff; border: 1px solid #ccc; border-radius: 6px; font-weight: normal; font-size: 0.78rem; cursor: pointer; }
+        #flow-lang-grid label { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 4px 8px; background: #fff; border: 1px solid #858585; border-radius: 6px; font-weight: normal; font-size: 0.78rem; cursor: pointer; }
         #flow-lang-grid label:has(:checked) { border-color: var(--primary); background: #fff0f0; font-weight: bold; }
         #flow-lang-grid input { width: auto; min-height: 0; margin: 0; }
         #tr-rows .orig { font-size: 0.78rem; line-height: 1.4; color: #444; margin: 0 0 6px; white-space: pre-wrap; }
@@ -166,7 +178,7 @@
         #tl-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ef4444; pointer-events: none; z-index: 10; }
         #tl-playhead::before { content: ''; position: absolute; top: 0; left: -5px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #ef4444; }
 
-        h3 { font-size: 1rem; margin: 0 0 8px; }
+        h2, h3 { font-size: 1rem; margin: 0 0 8px; }
         #view-toggle { white-space: nowrap; }
         .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
         .top-tools { display: flex; gap: 4px; }
@@ -228,7 +240,7 @@
         #guide-list small { display: block; color: #555; margin-top: 2px; }
         #guide-list .g-delete { background: none; color: #b91c1c; }
         .rec-open { width: 100%; background: none; color: #1f4e79; text-decoration: underline; min-height: 32px; padding: 4px; font-size: 0.8rem; margin-bottom: 8px; }
-        #rec-drop { border: 2px dashed #b9aea6; border-radius: 8px; padding: 14px; text-align: center; }
+        #rec-drop { border: 2px dashed #85796f; border-radius: 8px; padding: 14px; text-align: center; }
         #rec-drop.over { border-color: var(--primary); background: #fff7f5; }
         .rec-row { border-top: 1px solid #ddd; padding: 8px 0; font-size: 0.8rem; }
         .rec-row p { margin: 0 0 4px; line-height: 1.35; }
@@ -274,12 +286,17 @@
             #control-pane.in-flow, #control-pane.in-publish, body.simple #control-pane { padding-bottom: 12px; scroll-padding-bottom: 76px; }
             body.simple #publish-bar { bottom: -12px; }
             #path button { min-height: 44px; font-size: 0.72rem; }
-            #control-pane.in-flow > div:first-child, #control-pane.in-flow #lang-bar { display: none !important; }
+            #control-pane.in-flow > .top-row, #control-pane.in-flow #lang-bar { display: none !important; }
             .flow-nav { bottom: -12px; }
-            input, select, textarea, .cue-grid input, .cue-grid select, .kf-grid input, .kf-grid select { font-size: 16px; min-height: 40px; } /* smaller text makes iPhones zoom in */
+            input, select, textarea, .cue-grid input, .cue-grid select, .kf-grid input, .kf-grid select { font-size: 16px; min-height: 44px; } /* smaller text makes iPhones zoom in */
             input[type="checkbox"], input[type="radio"] { min-height: 0; }
-            button { min-height: 42px; font-size: 0.85rem; }
-            .cue-card-head button, #lang-chips button, #lang-note button { min-height: 40px !important; min-width: 40px; }
+            button { min-height: 44px; font-size: 0.85rem; }
+            .top-tools button { min-height: 44px !important; min-width: 44px; }
+            summary { min-height: 44px; padding: 12px 0; }
+            .inline-check { min-height: 44px; }
+            .part-head button, .shape .sh-del { min-height: 44px; min-width: 44px; }
+            #lang-chips button { min-width: 44px; }
+            .cue-card-head button, #lang-chips button, #lang-note button, .picture-row button, #tr-rows .keep, .rec-open { min-height: 44px !important; min-width: 44px; }
             .shortcut { display: none; }
 
             #player-container { padding: 4px 8px; }
@@ -287,10 +304,10 @@
             #player .em-row { flex: none; flex-wrap: nowrap; gap: 8px; }
             #player .em-meta, #player .em-speed { display: none; }
             #player .em-seek { flex: 1; width: auto; min-width: 0; min-height: 0; }
-            #player .em-btn { min-width: 40px; height: 40px; min-height: 0; }
+            #player .em-btn { min-width: 44px; height: 44px; min-height: 0; }
             #player .em-time { font-size: 0.7rem; }
 
-            #tl-toggle { display: block; min-height: 34px; padding: 2px 12px; background: #3f3f46; font-size: 0.75rem; }
+            #tl-toggle { display: block; min-height: 44px; padding: 2px 12px; background: #3f3f46; font-size: 0.75rem; }
             body:not(.timeline-open) #timeline-body, body:not(.timeline-open) .tl-zoom-wrap { display: none; }
             #timeline-body { max-height: 160px; }
             #timeline-scroll { touch-action: pan-x pan-y; }
@@ -304,7 +321,8 @@
 </head>
 <body>
 
-    <div id="preview-pane">
+    <a id="skip" href="#control-pane">Skip to the tools</a>
+    <section id="preview-pane" aria-label="Preview">
         <div id="viewport-container">
             <div id="artwork-stage">
                 <img id="artwork-image-bg" class="artwork-layer hidden" alt="">
@@ -345,16 +363,16 @@
             </div>
         </div>
         <div id="player-container"><div id="player"></div></div>
-    </div>
+    </section>
 
-    <div id="control-pane">
+    <main id="control-pane">
         <div class="top-row">
-            <h2 style="margin:0;">Audioguide Studio</h2>
+            <div><h1>Audioguide Studio</h1><span id="saved-note" title="Kept in this browser"></span></div>
             <div class="top-tools">
-                <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Undo</button>
-                <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Redo</button>
-                <button id="view-toggle" type="button" style="background:#4b6b88; padding:4px 8px; min-height:30px; font-size:0.72rem;">Advanced</button>
-                <button id="my-guides" type="button" title="Open another guide, or start a new one" style="background:#666; padding:4px 8px; min-height:30px; font-size:0.72rem; white-space:nowrap;">My guides</button>
+                <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="background:#555; padding:4px 8px; font-size:0.72rem;">Undo</button>
+                <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="background:#555; padding:4px 8px; font-size:0.72rem;">Redo</button>
+                <button id="view-toggle" type="button" style="background:#4b6b88; padding:4px 8px; font-size:0.72rem;">Advanced</button>
+                <button id="my-guides" type="button" title="Open another guide, or start a new one" style="background:#666; padding:4px 8px; font-size:0.72rem; white-space:nowrap;">My guides</button>
             </div>
         </div>
 
@@ -368,7 +386,7 @@
         <p id="studio-status" class="hint hidden" role="status" style="color:#1f4e79; font-style:normal; font-weight:bold;"></p>
 
         <section id="lang-flow" class="hidden" aria-labelledby="flow-title">
-            <div class="flow-head"><h3 id="flow-title" tabindex="-1"></h3><button id="flow-close" type="button">Cancel</button></div>
+            <div class="flow-head"><h2 id="flow-title" tabindex="-1">Add a language</h2><button id="flow-close" type="button">Cancel</button></div>
             <ol id="flow-steps"></ol>
 
             <div data-step="1">
@@ -404,11 +422,11 @@
         </section>
 
         <div id="simple-view">
-            <ol id="path" aria-label="Steps"></ol>
+            <nav aria-label="Steps"><ol id="path"></ol></nav>
             <p id="path-hint" role="status"></p>
 
             <section class="section" id="part-picture" aria-labelledby="h-picture">
-                <h3 id="h-picture">Picture</h3>
+                <h2 id="h-picture">Picture</h2>
                 <div id="picture-list"></div>
                 <div class="btn-row"><button id="picture-file-btn" type="button">Choose a picture</button></div>
                 <form id="picture-link-form"><label for="picture-link">or use a link, for example from Wikipedia</label>
@@ -424,7 +442,7 @@
             </section>
 
             <section class="section" id="part-script" aria-labelledby="h-script">
-                <h3 id="h-script">What you say</h3>
+                <h2 id="h-script">What you say</h2>
                 <div id="simple-voice-row"><label for="simple-voice">Read by</label><div class="voice-pick"><select id="simple-voice"></select><button type="button" id="voice-try">Try it</button></div>
                     <button type="button" class="rec-open">Recorded in a studio, or by someone else?</button></div>
                 <div id="part-list"></div>
@@ -435,7 +453,7 @@
         </div>
 
         <section id="guides-panel" class="hidden" aria-labelledby="guides-title">
-            <div class="flow-head"><h3 id="guides-title" tabindex="-1">My guides</h3><button id="guides-close" type="button">Back</button></div>
+            <div class="flow-head"><h2 id="guides-title" tabindex="-1">My guides</h2><button id="guides-close" type="button">Back</button></div>
             <p class="out-note">All your guides stay here, in this browser. For a copy elsewhere, open one and use “Save, move or open a project”.</p>
             <button id="new-project" type="button" class="primary" style="width:100%; margin-bottom:12px;">Start a new guide</button>
             <ul id="guide-list"></ul>
@@ -443,7 +461,7 @@
         </section>
 
         <section id="rec-panel" class="hidden" aria-labelledby="rec-title">
-            <div class="flow-head"><h3 id="rec-title" tabindex="-1">Studio recordings</h3><button id="rec-close" type="button">Back</button></div>
+            <div class="flow-head"><h2 id="rec-title" tabindex="-1">Studio recordings</h2><button id="rec-close" type="button">Back</button></div>
             <div class="section" style="margin-top:12px">
                 <p class="out-title">1. Send the script</p>
                 <p class="out-note">All the parts, numbered, in every language of the guide. Print it, or send it to whoever reads.</p>
@@ -464,7 +482,7 @@
         </section>
 
         <section id="publish-panel" class="hidden" aria-labelledby="publish-title">
-            <div class="flow-head"><h3 id="publish-title" tabindex="-1">Publish</h3><button id="publish-close" type="button">Back</button></div>
+            <div class="flow-head"><h2 id="publish-title" tabindex="-1">Publish</h2><button id="publish-close" type="button">Back</button></div>
             <ul id="publish-notes"></ul>
             <div class="section">
                 <p class="out-title">Download the guide</p>
@@ -498,7 +516,7 @@
                 <div class="btn-row" style="margin-bottom:8px; align-items:center;">
                     <select id="anno-layer-select" style="flex:2; margin-bottom:0;"></select>
                     <button id="add-anno-layer" type="button" style="flex:1; background:var(--primary); font-size:0.75rem;">+ Layer</button>
-                    <button id="del-anno-layer" type="button" aria-label="Delete layer" style="flex:0 0 38px; background:#c62828; padding:0;">×</button>
+                    <button id="del-anno-layer" type="button" aria-label="Delete layer" style="flex:0 0 44px; background:#c62828; padding:0;">×</button>
                 </div>
                 <p class="hint"><span class="shortcut">Shortcut: <b>Ctrl+Z</b> Undo vertex. </span><b>Tap/Click</b> Art to set focus/add point.</p>
                 <label>Marker Type</label>
@@ -540,7 +558,7 @@
             </div>
 
             <div class="section">
-                <h3>Keyframes</h3>
+                <h2>Keyframes</h2>
                 <div id="keyframe-list"></div>
                 <button class="primary" id="add-keyframe">+ Add Keyframe</button>
                 <div class="btn-row" style="margin-top:6px;">
@@ -663,10 +681,11 @@
             <button id="publish" type="button">Publish</button>
         </div>
         <input type="file" id="import-file" accept=".json,.html,.htm,application/json,text/html" style="display:none">
-    </div>
+        <div id="toast" role="status"></div>
+    </main>
 
     <script type="module">
-        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=ddc8d5a6";
+        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=b1c8da75";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
         import { playsEverywhere, readSound, toMp3 } from "./sound.js?v=7bef81a4";
         import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=215e1397";
@@ -1374,7 +1393,7 @@
                     mediaPicker.accept = cue.type === 'image' ? 'image/*' : cue.type === 'video' ? 'video/*' : '.glb,.gltf';
                     mediaPicker.click();
                 };
-                card.querySelector('.cue-del').onclick = () => { mediaCues.splice(i, 1); activeCueKey = ''; renderMediaCues(); };
+                card.querySelector('.cue-del').onclick = () => { mediaCues.splice(i, 1); activeCueKey = ''; renderMediaCues(); sayDeleted('Picture or video'); };
                 linkLabels(card);
                 mediaList.appendChild(card);
             });
@@ -1555,6 +1574,7 @@
                     // The first track is the clock: without a recording it runs in silence.
                     if (i === 0) Object.assign(tr, { src: 'silence:30', name: 'Main Narration', el: null, keyframes: undefined, spatial: undefined, pos: undefined }); else audioTracks.splice(i, 1);
                     renderAudioTracks(); renderClips();
+                    sayDeleted('Sound');
                 };
                 linkLabels(card);
                 card.appendChild(shapeEditor(tr, silent ? 'narration' : tr.name || `track ${n}`));
@@ -2023,9 +2043,30 @@
             try {
                 localStorage.setItem(AUTOSAVE_KEY, snap);
                 setSaveProblem('autosave', '');
+                el('saved-note').textContent = 'Saved ✓';
             } catch (_) {
                 setSaveProblem('autosave', 'Autosave failed: browser storage is full or blocked. Use Export Project to keep your work.');
+                el('saved-note').textContent = 'Not saved';
             }
+        }
+        // While typing. The note itself is not read out: only problems are.
+        document.getElementById('control-pane').addEventListener('input', () => { if (!saveProblems.autosave) el('saved-note').textContent = 'Saving…'; });
+
+        // Says what was deleted, with a way back. It leaves after a while, or at the next change, which Undo would take back instead.
+        let toastTimer = 0;
+        function hideToast() { clearTimeout(toastTimer); el('toast').replaceChildren(); }
+        function sayDeleted(what) {
+            saveSnapshot();
+            hideToast();
+            const undo = document.createElement('button');
+            undo.type = 'button';
+            undo.textContent = 'Undo';
+            undo.onclick = () => { undoAction(); el('undo-action').focus(); };
+            const words = document.createElement('span');
+            words.textContent = `${what} deleted.`;
+            el('toast').append(words, undo);
+            const later = () => { toastTimer = setTimeout(() => (el('toast').matches(':hover, :focus-within') ? later() : hideToast()), 10000); };
+            later();
         }
 
         // Several changes that are one step to undo: nothing is saved until the last of them is made.
@@ -2041,7 +2082,8 @@
             if (!autosaveReady || isRestoringHistory) return;
             fitSilence();
             let snap = serializeProject();
-            if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
+            if (historyIdx >= 0 && historyStack[historyIdx] === snap) { if (!saveProblems.autosave) el('saved-note').textContent = 'Saved ✓'; return; }
+            hideToast();
             if (isDemo(guideId) && historyIdx >= 0 && historyStack[historyIdx].startsWith(`{"version":1,"id":"${guideId}"`)) { // changed: now it is the user's own
                 guideId = newGuideId();
                 snap = serializeProject();
@@ -2067,6 +2109,7 @@
         document.addEventListener('visibilitychange', () => { if (document.hidden) saveSnapshot(); });
 
         function applySnapshot(snap) {
+            hideToast();
             isRestoringHistory = true;
             try { loadAnnotationsData(parseSnapshot(snap)); }
             finally { isRestoringHistory = false; }
@@ -2219,7 +2262,7 @@
             history.replaceState(null, '', location.pathname + location.search);
             if (!stop) return newGuide();
             try {
-                const { stored, pageParts } = await import('./tour.js?v=6c419c09');
+                const { stored, pageParts } = await import('./tour.js?v=557629db');
                 const project = projectInPage(pageParts(await (await stored.get(`guide:${decodeURIComponent(stop[1])}`)).text()));
                 if (project.id === guideId || (project.id && await openGuide(project.id))) return;
                 await bringIn(project);
@@ -2318,7 +2361,7 @@
             try {
                 const text = await file.text();
                 if (/\.html?$/i.test(file.name)) {
-                    const parts = (await import('./tour.js?v=6c419c09')).pageParts(text);
+                    const parts = (await import('./tour.js?v=557629db')).pageParts(text);
                     if (!parts) throw new Error();
                     await bringIn(projectInPage(parts));
                 } else {
@@ -2390,7 +2433,7 @@
         document.getElementById('publish-html').onclick = () => withGuidePage((page, slug) => downloadBlob(page, `${slug}.html`));
         document.getElementById('open-tour').onclick = () => { location.href = 'tour.html'; };
         document.getElementById('publish-tour').onclick = () => withGuidePage(async (page) => {
-            const { stored } = await import('./tour.js?v=6c419c09');
+            const { stored } = await import('./tour.js?v=557629db');
             await stored.put('incoming', page);
             location.href = 'tour.html';
         });
@@ -2431,7 +2474,7 @@
                 card.querySelector('.tc-pos').onchange = e => { tc.position = e.target.value; syncTextAtTime(player.currentTime || 0); };
                 card.querySelector('.tc-color').oninput = e => { tc.color = e.target.value; syncTextAtTime(player.currentTime || 0); };
                 card.querySelector('.tc-jump').onclick = () => { player.seek(tc.start || 0); syncTextAtTime(tc.start || 0); };
-                card.querySelector('.tc-del').onclick = () => { textCues.splice(i, 1); syncTextAtTime(player.currentTime || 0); renderTextCues(); };
+                card.querySelector('.tc-del').onclick = () => { textCues.splice(i, 1); syncTextAtTime(player.currentTime || 0); renderTextCues(); sayDeleted('Text'); };
                 linkLabels(card);
                 textCueList.appendChild(card);
             });
@@ -2866,6 +2909,7 @@
         flowPart('flow-close').onclick = () => {
             if (flow.texts && !confirm('Discard this translation?')) return;
             closeFlow(); setStudioStatus('');
+            el('lang-add')?.focus();
         };
         flowPart('tr-create').onclick = () => finishFlow(flowPart('tr-voice').value);
         flowPart('flow-listen').onclick = () => { player.seek(0); player.play(); };
@@ -2874,7 +2918,7 @@
             const from = flow.from; // translate from the original again, not from the translation
             closeFlow(); openLanguage(from); openFlow();
         };
-        flowPart('flow-done').onclick = closeFlow;
+        flowPart('flow-done').onclick = () => { closeFlow(); el('lang-add')?.focus(); };
 
         async function finishFlow(voice) {
             const mine = flow, { to, update } = flow;
@@ -3177,6 +3221,8 @@
                     dropVoice(clip);
                     clips = clips.filter(c => c !== clip);
                     renderAudioTracks(); renderClips();
+                    sayDeleted(`Clip ${i + 1}`);
+                    (scriptList.children[Math.min(i, clips.length - 1)]?.querySelector('.sc-del') || document.getElementById('script-text')).focus();
                 };
                 const recBtn = card.querySelector('.sc-rec');
                 recBtn.onclick = () => recordClip(clip, on => {
@@ -3433,12 +3479,17 @@
             q('.p-del').onclick = () => {
                 if (voiceOf(clip) === 'main' && !cutRecording()) return;
                 stopPointing();
+                const at = inOrder().indexOf(clip);
                 oneStep(() => {
                     if (focusOf(clip)) setFocus(clip, null);
                     dropVoice(clip);
                     clips = clips.filter(c => c !== clip);
                     renderAudioTracks(); renderClips();
                 });
+                renderSimple();
+                sayDeleted(`Part ${at + 1}`);
+                const next = inOrder()[Math.min(at, clips.length - 1)]; // the focus goes on to the part that took its place
+                (next ? partCards.get(next.id).querySelector('.p-del') : el('simple-text')).focus();
             };
             q('.p-point').onclick = () => { if (pointing === clip) return stopPointing(); startPointing(clip); keysToPicture(); };
             q('.p-point').onkeydown = (e) => { if (e.repeat) e.preventDefault(); else lateEnter = false; }; // a key held down does not switch it on and off
@@ -3655,7 +3706,7 @@
         el('picture-list').onclick = (e) => {
             const { change, del } = e.target.dataset;
             if (change) { changingPicture = +change; el('picture-file').click(); }
-            if (del) { mediaCues.splice(+del, 1); activeCueKey = ''; renderMediaCues(); }
+            if (del) { mediaCues.splice(+del, 1); activeCueKey = ''; renderMediaCues(); renderSimple(); sayDeleted('Picture'); el('picture-file-btn').focus({ preventScroll: true }); }
         };
         el('picture-list').onchange = (e) => {
             const cue = mediaCues[+e.target.dataset.from], clip = clips.find(c => c.id === e.target.value);
@@ -3724,7 +3775,7 @@
             el('rec-title').focus({ preventScroll: true });
         }
         document.querySelectorAll('.rec-open').forEach(b => { b.onclick = openRecordings; });
-        el('rec-close').onclick = closePublish;
+        el('rec-close').onclick = () => { closePublish(); [...document.querySelectorAll('.rec-open')].find(b => b.offsetParent)?.focus(); };
         el('rec-script').onclick = () => {
             const languages = partsIn();
             scriptNumbers = Object.fromEntries(languages.map(l => [l.code, l.clips.map(c => [c.id, clipText(c)])]));
@@ -3890,7 +3941,13 @@
             el('guides-title').focus({ preventScroll: true });
         };
         function closeGuides() { pane.classList.remove('in-publish'); el('guides-panel').classList.add('hidden'); renderSimple(); pane.scrollTop = 0; }
-        el('guides-close').onclick = closeGuides;
+        el('guides-close').onclick = () => { closeGuides(); el('my-guides').focus(); };
+        // Escape goes back from whichever panel is open. Not while writing or choosing, where it means something else.
+        window.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.target.matches?.('textarea, select, input:not([type="radio"])')) return;
+            ['flow-close', 'rec-close', 'publish-close', 'guides-close'].map(el).find(b => b.offsetParent)?.click();
+        });
+        el('skip').onclick = (e) => { e.preventDefault(); [...document.querySelectorAll('#control-pane button')].find(b => b.offsetParent)?.focus(); };
         el('guides-file').onclick = () => el('import-file').click();
         async function renderGuides() {
             let guides = [];
@@ -3916,7 +3973,7 @@
             el('guides-title').focus();
         };
         el('publish').onclick = openPublish;
-        el('publish-close').onclick = closePublish;
+        el('publish-close').onclick = () => { closePublish(); el('publish').focus(); };
         ['publish-html', 'publish-link', 'publish-tour'].forEach(id => el(id).addEventListener('click', () => { seen.publish = true; }));
 
         const VIEW_KEY = 'emuse_audioguide_view';
