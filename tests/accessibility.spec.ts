@@ -158,6 +158,20 @@ test('deleting a part says so and can be undone, until something else changes', 
   await expect(page.locator('#simple-text')).toBeFocused();
 });
 
+test('Undo and Redo say what they did', async ({ page }) => {
+  await start(page);
+  const said = page.locator('#undo-said[role=status]');
+  await page.click('#redo-action');
+  await expect(said).toHaveText('Nothing to redo.');
+  await page.click('#undo-action');
+  await expect(said).toHaveText('Undone.');
+  await page.click('#redo-action');
+  await expect(said).toHaveText('Redone.');
+  await expect(parts(page)).toHaveCount(3);
+  for (let i = 0; i < 6; i++) await page.click('#undo-action');
+  await expect(said).toHaveText('Nothing to undo.');
+});
+
 test('the editor says when the work is saved', async ({ page }) => {
   await start(page);
   await expect(page.locator('#saved-note')).toHaveText('Saved ✓');
@@ -177,6 +191,8 @@ test.describe('on a phone', () => {
     await expect.poll(() => page.locator('.sentence').count()).toBeGreaterThan(0);
     expect(await small(page, 44), 'player').toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await page.goto('/tour.html');
+    expect(await small(page, 44), 'tour').toEqual([]);
     await start(page);
     expect(await small(page, 44), 'simple').toEqual([]);
     expect((await parts(page).nth(1).locator('.p-del').boundingBox())!.height).toBeGreaterThanOrEqual(44);

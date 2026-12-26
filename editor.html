@@ -682,6 +682,7 @@
         </div>
         <input type="file" id="import-file" accept=".json,.html,.htm,application/json,text/html" style="display:none">
         <div id="toast" role="status"></div>
+        <div id="undo-said" role="status" class="sr-only"></div>
     </main>
 
     <script type="module">
@@ -2119,13 +2120,26 @@
             if (autosaveReady) writeAutosave(loaded);
         }
 
+        // For screen readers. Emptied first, so that the same words twice in a row are both read out.
+        let saidTimer = 0;
+        function sayUndo(words) {
+            clearTimeout(saidTimer);
+            el('undo-said').textContent = '';
+            saidTimer = setTimeout(() => { el('undo-said').textContent = words; }, 100);
+        }
         function undoAction() {
             saveSnapshot();
-            if (historyIdx > 0) { historyIdx--; applySnapshot(historyStack[historyIdx]); }
+            if (historyIdx <= 0) return sayUndo('Nothing to undo.');
+            historyIdx--;
+            applySnapshot(historyStack[historyIdx]);
+            sayUndo('Undone.');
         }
         function redoAction() {
             saveSnapshot();
-            if (historyIdx < historyStack.length - 1) { historyIdx++; applySnapshot(historyStack[historyIdx]); }
+            if (historyIdx >= historyStack.length - 1) return sayUndo('Nothing to redo.');
+            historyIdx++;
+            applySnapshot(historyStack[historyIdx]);
+            sayUndo('Redone.');
         }
         document.getElementById('undo-action').onclick = undoAction;
         document.getElementById('redo-action').onclick = redoAction;
