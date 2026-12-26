@@ -453,7 +453,7 @@
                 <p class="out-title">2. Add the recordings</p>
                 <p class="out-note">One file for each part, named with its number, as in the script. Add them all together, or only the ones you have.</p>
                 <div id="rec-drop"><button id="rec-choose" type="button">Choose the files</button><p class="out-note" style="margin:8px 0 0">or drop them here, folders too</p></div>
-                <input type="file" id="rec-files" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg" multiple style="display:none">
+                <input type="file" id="rec-files" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.aif,.aiff" multiple style="display:none">
                 <p id="rec-status" role="status"></p>
             </div>
             <div id="rec-check" class="section hidden">
@@ -668,7 +668,8 @@
     <script type="module">
         import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=fd8c7279";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
-        import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=886a808f";
+        import { playsEverywhere, readSound, toMp3 } from "./sound.js?v=7bef81a4";
+        import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=215e1397";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2458,11 +2459,16 @@
                 micRecorder = new MediaRecorder(stream);
                 let startedAt = 0;
                 micRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) micChunks.push(ev.data); };
-                micRecorder.onstop = () => {
+                micRecorder.onstop = async () => {
                     stream.getTracks().forEach(t => t.stop());
-                    const blob = new Blob(micChunks, { type: micRecorder.mimeType || 'audio/webm' });
+                    let blob = new Blob(micChunks, { type: micRecorder.mimeType || 'audio/webm' }), seconds = (performance.now() - startedAt) / 1000;
                     onState(false);
-                    onDone(registerFile(blob), (performance.now() - startedAt) / 1000);
+                    try { // what a browser records does not play in every other one
+                        const sound = await readSound(blob);
+                        blob = await toMp3(sound);
+                        seconds = sound.mono.length / sound.rate;
+                    } catch (_) { /* then as it was recorded */ }
+                    onDone(registerFile(blob), seconds);
                     saveSnapshot();
                 };
                 micRecorder.start();
@@ -3727,19 +3733,14 @@
         // The clips as numbered in the script, or in today's order when there is none.
         const numbered = ({ code, clips: list }) => (scriptNumbers?.[code]?.length ? scriptNumbers[code].map(([id, text]) => ({ clip: list.find(c => c.id === id), text })) : list.map(clip => ({ clip, text: null })));
 
-        // Reads a file: how long it speaks, without the silence around it. Studio files are large, so they are made smaller.
+        // Reads a file: how long it speaks, without the silence around it. Studio files are large, so they become MP3.
         async function readRecording({ path, file }) {
             try {
-                const sound = await new OfflineAudioContext(1, 1, 32000).decodeAudioData(await file.arrayBuffer());
-                const all = [...Array(sound.numberOfChannels).keys()].map(c => sound.getChannelData(c)), mono = new Float32Array(sound.length);
-                for (let i = 0; i < mono.length; i++) { let sum = 0; for (const one of all) sum += one[i]; mono[i] = sum / all.length; }
-                const speech = speechIn(mono, sound.sampleRate) || (all.length > 1 && speechIn(all[0], sound.sampleRate));
+                const { mono, rate } = await readSound(file), speech = speechIn(mono, rate);
                 if (!speech) return { path, problem: 'there is only silence in it' };
-                const seconds = parseFloat((speech.end - speech.start).toFixed(2)), from = Math.round(speech.start * sound.sampleRate), length = Math.max(1, Math.round((speech.end - speech.start) * sound.sampleRate));
-                if (file.size <= length * 2) return { path, blob: file, trimStart: parseFloat(speech.start.toFixed(2)), seconds };
-                const small = new AudioBuffer({ numberOfChannels: 1, length, sampleRate: sound.sampleRate });
-                small.copyToChannel(mono.subarray(from, from + length), 0);
-                return { path, blob: encodeWav(small), trimStart: 0, seconds };
+                const seconds = parseFloat((speech.end - speech.start).toFixed(2));
+                if (playsEverywhere(file.name, file.size, mono.length / rate)) return { path, blob: file, trimStart: parseFloat(speech.start.toFixed(2)), seconds };
+                return { path, blob: await toMp3({ mono: mono.subarray(Math.round(speech.start * rate), Math.round(speech.end * rate)), rate }), trimStart: 0, seconds };
             } catch (_) { return { path, problem: 'it could not be read. Ask for WAV or MP3' }; }
         }
         let recReading = false;

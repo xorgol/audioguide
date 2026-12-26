@@ -119,6 +119,12 @@ test('a part can be recorded, which leaves the others and what it points at alon
   await page.waitForTimeout(1200);
   await part.locator('.p-rec').click();
   await expect(part.locator('.p-name')).toContainText('your recording');
+  const kind = await page.evaluate(async () => { // in a format that plays everywhere
+    const src = JSON.parse(localStorage.getItem('emuse_audioguide_autosave')!).audioTracks.at(-1).src.split(':').pop();
+    const db: any = await new Promise((ok) => { const r = indexedDB.open('emuse_audioguide_files'); r.onsuccess = () => ok(r.result); }), s = db.objectStoreNames[0];
+    return new Promise((ok) => { const r = db.transaction(s).objectStore(s).get(src); r.onsuccess = () => ok(r.result.blob.type); });
+  });
+  expect(kind).toBe('audio/mpeg');
   await expect(part.locator('.p-point')).toHaveText('✓ Points at it');
   await expect(page.locator('#simple-voice')).toHaveValue('mixed');
   const [a, b, c] = (await saved(page)).timing.clips;

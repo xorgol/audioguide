@@ -135,6 +135,7 @@ The tour is kept in the browser it is made in. `Edit` opens one of its guides in
 - `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels
 - `narration.js` — Narration clip logic used by the editor
 - `recordings.js` — The recording script, and matching recorded files to their parts
+- `sound.js` / `lame/` — Reads sound files, AIFF included, and turns recordings into MP3 with [lamejs](https://github.com/shijinyu/lamejs) (LGPL 3.0, see `lame/README.md`)
 - `stamp.js` — Run `npm run stamp` after changing a script: the pages ask for each script by a stamp of its content, so that browsers never mix old and new files after an update
 - `studio.py` / `voices/` — Local server for natural voices and translation, and the voice samples it follows
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing

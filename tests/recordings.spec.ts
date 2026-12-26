@@ -74,9 +74,9 @@ test('from the script to the finished guide, although the parts were moved meanw
   const focus = p.annotations[0].keyframes.filter((k: any) => k.zoom === 2).map((k: any) => k.time);
   expect(focus[0]).toBeGreaterThan(clips[2].start);
   expect(focus.at(-1)).toBeCloseTo(clips[2].end, 1);
-  // Studio files are made smaller: 4 seconds were 1.6 MB.
+  // Studio files become MP3: 4 seconds were 1.6 MB.
   const size = await page.evaluate(async () => { const db: any = await new Promise((ok) => { const r = indexedDB.open('emuse_audioguide_files'); r.onsuccess = () => ok(r.result); }); const s = db.objectStoreNames[0]; return new Promise((ok) => { const r = db.transaction(s).objectStore(s).getAll(); r.onsuccess = () => ok(Math.max(...r.result.filter((x: any) => /audio/.test(x.blob.type)).map((x: any) => x.blob.size))); }); });
-  expect(size).toBeLessThan(300000);
+  expect(size).toBeLessThan(60000);
 
   await page.click('#publish');
   const [guide] = await Promise.all([page.waitForEvent('download'), page.click('#publish-html')]);
@@ -141,4 +141,44 @@ test('names are understood however the studio writes them', async ({ page }) => 
   expect(await match(['b.wav', 'a.wav'])).toEqual(['ennull', 'ennull']);
   const two: [string, string, number][] = [['en', 'English', 3], ['it', 'Italiano', 3]];
   expect(await match(['it-01.wav', '02_en.wav', 'Italiano/03.wav', 'Vaso IT 2 take 3.wav', '3.wav'], two)).toEqual(['it1', 'en2', 'it3', 'it2', 'en3']);
+});
+
+// The same tone as AIFF: 24 bits with the bytes the other way round, or as macOS writes it ('sowt', 16 bits).
+function aiff(name: string, kind: 'NONE' | 'sowt' | 'ima4') {
+  const rate = 48000, n = rate * 2, width = kind === 'NONE' ? 3 : 2, comm = kind === 'NONE' ? 18 : 24, b = Buffer.alloc(12 + 8 + comm + 16 + n * width);
+  b.write('FORM', 0); b.writeUInt32BE(b.length - 8, 4); b.write(kind === 'NONE' ? 'AIFF' : 'AIFC', 8);
+  b.write('COMM', 12); b.writeUInt32BE(comm, 16); b.writeUInt16BE(1, 20); b.writeUInt32BE(n, 22); b.writeUInt16BE(width * 8, 26);
+  b.writeUInt16BE(16383 + 15, 28); b.writeUInt32BE(rate * 2 ** 16, 30); // 48000 as an 80-bit number
+  if (kind !== 'NONE') b.write(kind, 38);
+  const at = 20 + comm;
+  b.write('SSND', at); b.writeUInt32BE(8 + n * width, at + 4);
+  for (let i = 0; i < n; i++) { const v = Math.sin((i / rate) * 2 * Math.PI * 440) / 2; if (width === 3) b.writeIntBE(Math.round(v * 8388607), at + 16 + i * 3, 3); else b.writeInt16LE(Math.round(v * 32767), at + 16 + i * 2); }
+  return { name, mimeType: 'audio/aiff', buffer: b };
+}
+test('AIFF is read, and what is converted sounds as it did', async ({ page }) => {
+  await write(page, 'The first part.\n\nThe second part.\n\nThe third part.');
+  await page.click('#simple-view .rec-open');
+  await page.setInputFiles('#rec-files', [aiff('1.aif', 'NONE'), aiff('2.aiff', 'sowt'), aiff('3.aif', 'ima4')]);
+  await expect(page.locator('#rec-status')).toContainText('2 of 3 files matched. 3.aif: it could not be read');
+  await page.click('#rec-apply');
+  const p = await saved(page), own = p.audioTracks.filter((t: any) => t.clip && t.type !== 'tts');
+  expect(own).toHaveLength(2);
+  const heard = await page.evaluate(async () => {
+    const db: any = await new Promise((ok) => { const r = indexedDB.open('emuse_audioguide_files'); r.onsuccess = () => ok(r.result); }), s = db.objectStoreNames[0];
+    const files: any[] = await new Promise((ok) => { const r = db.transaction(s).objectStore(s).getAll(); r.onsuccess = () => ok(r.result.map((x: any) => x.blob).filter((x: Blob) => /audio/.test(x.type))); });
+    return Promise.all(files.map(async (f) => {
+      const { duration, sampleRate, ...rest } = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await f.arrayBuffer()).then((x) => ({ duration: x.duration, sampleRate: x.sampleRate, data: x.getChannelData(0).slice(22050, 66150) }));
+      let ups = 0, top = 0;
+      rest.data.forEach((v, i, all) => { if (i && all[i - 1] < 0 && v >= 0) ups++; top = Math.max(top, v); });
+      return { type: f.type, duration, ups, top };
+    }));
+  });
+  expect(heard).toHaveLength(2);
+  for (const h of heard) {
+    expect(h.type).toBe('audio/mpeg');
+    expect(h.duration).toBeCloseTo(2, 0);
+    expect(Math.abs(h.ups - 440)).toBeLessThan(3); // the same pitch
+    expect(h.top).toBeGreaterThan(0.47); // and just as loud
+    expect(h.top).toBeLessThan(0.54);
+  }
 });
