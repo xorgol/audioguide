@@ -1,5 +1,5 @@
 // A tour: several finished guides as one website, each at a short address of its own.
-import { normalizeMediaUrl } from "./player.js?v=fd8c7279";
+import { normalizeMediaUrl } from "./player.js?v=ddc8d5a6";
 
 export const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toJs = (v) => JSON.stringify(v).replace(/</g, "\\u003c");

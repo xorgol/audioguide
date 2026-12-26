@@ -666,7 +666,7 @@
     </div>
 
     <script type="module">
-        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=fd8c7279";
+        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=ddc8d5a6";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
         import { playsEverywhere, readSound, toMp3 } from "./sound.js?v=7bef81a4";
         import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=215e1397";
@@ -686,7 +686,7 @@
         let lastHandlePress = null; // { kf, idx, at } of the last polygon handle pressed without dragging
         let mediaCues = [];
         let audioTracks = [
-            { id: 'track-1', name: 'Main Narration', src: 'demo.mp3', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }
+            { id: 'track-1', name: 'Main Narration', src: 'silence:30', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }
         ];
         let textCues = [];
         let clips = []; // narration clips: the subtitles, and what is said during each
@@ -779,8 +779,7 @@
 
         const player = new Player({
             container: () => document.querySelector("#player"),
-            audio: {
-                src: "demo.mp3",
+            audio: { // no sound yet: it comes with the guide, further down
                 title: document.getElementById('meta-title').value || 'Untitled',
                 artist: document.getElementById('meta-artist').value || 'Unknown Artist'
             }
@@ -2220,7 +2219,7 @@
             history.replaceState(null, '', location.pathname + location.search);
             if (!stop) return newGuide();
             try {
-                const { stored, pageParts } = await import('./tour.js?v=f5bc0163');
+                const { stored, pageParts } = await import('./tour.js?v=6c419c09');
                 const project = projectInPage(pageParts(await (await stored.get(`guide:${decodeURIComponent(stop[1])}`)).text()));
                 if (project.id === guideId || (project.id && await openGuide(project.id))) return;
                 await bringIn(project);
@@ -2319,7 +2318,7 @@
             try {
                 const text = await file.text();
                 if (/\.html?$/i.test(file.name)) {
-                    const parts = (await import('./tour.js?v=f5bc0163')).pageParts(text);
+                    const parts = (await import('./tour.js?v=6c419c09')).pageParts(text);
                     if (!parts) throw new Error();
                     await bringIn(projectInPage(parts));
                 } else {
@@ -2391,7 +2390,7 @@
         document.getElementById('publish-html').onclick = () => withGuidePage((page, slug) => downloadBlob(page, `${slug}.html`));
         document.getElementById('open-tour').onclick = () => { location.href = 'tour.html'; };
         document.getElementById('publish-tour').onclick = () => withGuidePage(async (page) => {
-            const { stored } = await import('./tour.js?v=f5bc0163');
+            const { stored } = await import('./tour.js?v=6c419c09');
             await stored.put('incoming', page);
             location.href = 'tour.html';
         });
@@ -3337,17 +3336,20 @@
             keysTimer = 0;
             commitAim();
         }
+        // Some tools and keyboards send Enter as a key and then, separately, as a character. By then the button
+        // has the focus, and the character would press it and start pointing again.
+        let lateEnter = false;
         const clamp = (v, low, high) => parseFloat(Math.max(low, Math.min(high, v)).toFixed(1));
         viewport.addEventListener('keydown', (e) => {
             if (!pointing || e.target !== viewport || e.ctrlKey || e.metaKey || e.altKey) return;
             const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], size = { '+': 1, '=': 1, '-': -1 }[e.key];
             const clip = pointing;
-            const enter = e.key === 'Enter' || e.key === ' ';
+            const enter = e.key === 'Enter' || e.key === ' ' || e.key === '\n' || e.key === '\r' || e.code === 'Enter' || e.keyCode === 13; // not everything that types names the key
             if (!move && !size && !enter && e.key !== 'Escape') return;
             e.preventDefault();
             e.stopPropagation(); // here the space bar does not play
             if (enter && e.repeat) return; // still held down from the button that started this
-            if (e.key === 'Escape' || enter) return stopPointing();
+            if (e.key === 'Escape' || enter) { lateEnter = enter; return stopPointing(); }
             if (!aim) aim = { ...WHOLE, zoom: 2, radius: 12, type: 'circle' }; // the first key puts it in the middle
             else if (move) { const by = e.shiftKey ? 10 : 2; aim.x = clamp(aim.x + move[0] * by, 0, 100); aim.y = clamp(aim.y + move[1] * by, 0, 100); }
             else if (size) aim.radius = clamp(aim.radius + size, 2, 50);
@@ -3439,7 +3441,8 @@
                 });
             };
             q('.p-point').onclick = () => { if (pointing === clip) return stopPointing(); startPointing(clip); keysToPicture(); };
-            q('.p-point').onkeydown = (e) => { if (e.repeat) e.preventDefault(); }; // a key held down does not switch it on and off
+            q('.p-point').onkeydown = (e) => { if (e.repeat) e.preventDefault(); else lateEnter = false; }; // a key held down does not switch it on and off
+            q('.p-point').onkeypress = (e) => { if (lateEnter) e.preventDefault(); lateEnter = false; };
             q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
             q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? 'Stop' : 'Record'; q('.p-rec').classList.toggle('rec', on); }); };
             q('.p-look').onchange = (e) => { [aim.type, aim.effect] = e.target.value.split(' '); commitAim(); };

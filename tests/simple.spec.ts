@@ -227,6 +227,41 @@ test('Enter finishes pointing, whether or not something was pointed at, also whe
   await expect(button).toHaveText('✓ Points at it');
 });
 
+test('Enter finishes pointing however it is sent', async ({ page }) => {
+  await start(page);
+  const button = parts(page).nth(1).locator('.p-point'), pointing = page.locator('body.pointing');
+  const cdp = await page.context().newCDPSession(page), code = { windowsVirtualKeyCode: 13 }, key = { key: 'Enter', code: 'Enter', ...code };
+  const down = { type: 'keyDown', ...key }, char = { type: 'char', text: '\r', ...key }, up = { type: 'keyUp', ...key };
+  const ways: any[][] = [
+    [{ ...down, text: '\r' }, up], [{ ...down, type: 'rawKeyDown' }, char, up],
+    [down, char, up], [{ ...down, text: '\r' }, char, up], [down, up, char], // the character reaches whatever has the focus by then
+    [{ type: 'keyDown', text: '\r', ...code }, { type: 'keyUp', ...code }], [{ type: 'keyDown', key: '\n', text: '\n' }, { type: 'keyUp', key: '\n' }], // the key without its name
+  ];
+  for (const way of ways) {
+    await button.click();
+    await expect(pointing).toHaveCount(1);
+    for (const event of way) await cdp.send('Input.dispatchKeyEvent', event);
+    await page.waitForTimeout(60);
+    expect(await pointing.count(), JSON.stringify(way)).toBe(0);
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter'); // and the button still works from the keyboard
+    await expect(pointing).toHaveCount(1);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('a page only asks for the sound of the guide it opens', async ({ page, context }) => {
+  await start(page);
+  await saved(page);
+  const asked: string[] = [];
+  context.on('request', (r) => { if (r.url().includes('demo.mp3')) asked.push(r.url()); });
+  await page.reload();
+  await expect(parts(page)).toHaveCount(3);
+  await page.goto('/player.html?project=shepherds/audioguide.json');
+  await expect.poll(() => page.evaluate(() => (window as any).player.duration)).toBeGreaterThan(20);
+  expect(asked).toEqual([]);
+});
+
 test('the buttons at the top fit on narrow phones, in both views', async ({ page }) => {
   await page.goto('/editor.html');
   for (const width of [375, 360, 320]) {

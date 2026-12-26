@@ -80,7 +80,7 @@ export class Player {
   constructor(opts = {}) {
     const { container, audio = {}, themeColor = "#954747" } = opts;
     this.containerEl = typeof container === "function" ? container() : document.querySelector(container);
-    this.audio = new Audio(resolveSource(audio.src) || "");
+    this.audio = audio.src ? new Audio(resolveSource(audio.src)) : new Audio(); // the sound can also come later, with setSource
     this.audio.preload = "metadata";
     this._title = audio.title || "Untitled";
     this._artist = audio.artist || "";

@@ -221,7 +221,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=fd8c7279";
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=ddc8d5a6";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -299,7 +299,7 @@
 
         const player = new Player({
           container: () => document.querySelector("#player"),
-          audio: { src: assetUrl("demo.mp3"), title: "Il Giardino Ducale", artist: "Guido Carmignani" },
+          audio: { title: "Il Giardino Ducale", artist: "Guido Carmignani" },
           themeColor: "#954747",
         });
 
@@ -712,6 +712,8 @@
                 window.annotations = annotations;
               }
             }
+
+            if (!projectData) player.setSource(assetUrl('demo.mp3'));
 
             if (!projectData || !Array.isArray(projectData.annotations)) {
               console.log('Fetching annotations.json...');
