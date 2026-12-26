@@ -141,6 +141,7 @@ test('a published page works on its own', async ({ page, context, baseURL }) => 
   await importProject(page, project);
   await expect(page.locator('#meta-title')).toHaveValue('Uno');
   await uploadArtwork(page);
+  await page.click('#publish');
   const file = await download(page, '#publish-html');
   // Publishing must not replace the editor's own sources.
   await expect(page.locator('.c-src').first()).toHaveValue(/^blob:/);

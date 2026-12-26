@@ -247,7 +247,9 @@ test.describe('demo', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
   test('shows its subtitles and narration in every language', async ({ page }) => {
     await page.goto('/editor.html');
+    await page.click('#example-garden');
     await expect.poll(() => page.locator('.tl-clip.type-voice').count()).toBeGreaterThan(15);
+    await page.click('#view-toggle');
     await page.click('.tab-btn[data-tab="info"]');
     for (const [lang, text] of [['en', 'Hello!'], ['fr', 'Bonjour'], ['it', 'Ciao!']]) {
       await page.click(`#lang-chip-${lang}`);

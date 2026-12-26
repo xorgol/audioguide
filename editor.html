@@ -100,6 +100,8 @@
         .flow-nav .go { flex: 1; background: var(--primary); }
         #flow-next { display: flex; flex-direction: column; gap: 8px; }
 
+        .kf-sentence { grid-column: 1 / -1; margin: 0; font-size: 0.7rem; line-height: 1.35; color: #555; }
+
         .hint { font-size: 0.75rem; color: #666; font-style: italic; margin-bottom: 8px; }
 
         /* Video-Editor Multi-Track Timeline */
@@ -144,6 +146,49 @@
         #tl-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ef4444; pointer-events: none; z-index: 10; }
         #tl-playhead::before { content: ''; position: absolute; top: 0; left: -5px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #ef4444; }
 
+        h3 { font-size: 1rem; margin: 0 0 8px; }
+        #view-toggle { white-space: nowrap; }
+        body.simple #timeline-pane, body.simple .tabs, body.simple .tab-panel, body:not(.simple) #simple-view, body:not(.simple) #simple-listen { display: none !important; }
+        #control-pane.in-flow #simple-view, #control-pane.in-publish #simple-view, #control-pane.in-publish .tabs, #control-pane.in-publish .tab-panel, #control-pane.in-publish #lang-bar, #control-pane.in-publish .outside-flow { display: none !important; }
+        body.simple #viewport-container { cursor: default; }
+        body.pointing #viewport-container { cursor: crosshair; outline: 3px solid #ffd700; outline-offset: -3px; }
+        body.pointing #subtitle-preview, body.pointing #text-cue-overlay { visibility: hidden; }
+        #point-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; width: max-content; max-width: 92%; padding: 8px 14px; border-radius: 18px; background: #ffd700; color: #222; font-size: 0.85rem; font-weight: bold; text-align: center; pointer-events: none; }
+        #path { display: flex; gap: 4px; list-style: none; margin: 0 0 6px; padding: 0; }
+        #path li { flex: 1; }
+        #path button { width: 100%; min-height: 40px; padding: 4px 2px; background: #eee; color: #444; font-size: 0.75rem; border-bottom: 3px solid #ccc; border-radius: 4px 4px 0 0; }
+        #path .done button { border-color: #2d6a4f; }
+        #path .now button { background: #fff0f0; border-color: var(--primary); color: var(--primary); }
+        #path-hint { font-size: 0.85rem; line-height: 1.4; margin: 0 0 12px; }
+        #simple-view .section > .btn-row button { background: #4b6b88; }
+        #picture-link-form { margin-top: 8px; }
+        .picture-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+        .picture-row img, .picture-row .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #222; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex: none; }
+        .picture-row > div:last-child { flex: 1; min-width: 0; }
+        .picture-row select { margin-bottom: 4px; }
+        .part { background: #fff; border: 1px solid #d5d5d5; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+        .part.current { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+        .part-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #555; margin-bottom: 4px; }
+        .part-head b { color: var(--text); }
+        .part-head button { background: none; color: #555; min-height: 32px; min-width: 32px; padding: 2px 6px; font-size: 0.95rem; }
+        .part-head button:disabled { opacity: 0.3; cursor: default; }
+        .part textarea { font-size: 0.9rem; line-height: 1.4; margin-bottom: 6px; }
+        .part-actions { display: flex; gap: 6px; }
+        .part-actions button { flex: 1; font-size: 0.78rem; background: #ece7e3; color: #333; }
+        .part-actions .p-point.on { background: #ffe680; }
+        .part-actions .p-rec.rec { background: #b91c1c; color: #fff; }
+        .p-aim { background: #fffbe6; border: 1px solid #e6d27a; border-radius: 6px; padding: 10px; margin-top: 8px; font-size: 0.8rem; }
+        .p-aim p { margin: 0 0 8px; }
+        .p-aim input[type="range"] { padding: 0; }
+        #simple-add { width: 100%; background: var(--primary); }
+        #publish-bar { display: flex; gap: 8px; margin-top: auto; position: sticky; bottom: -20px; padding: 10px 0; background: var(--panel); }
+        #publish-bar button { flex: 1; min-height: 44px; }
+        #publish { background: #0f766e; }
+        #publish-notes { margin: 12px 0; padding-left: 20px; font-size: 0.82rem; line-height: 1.5; color: #92400e; }
+        #publish-notes:empty { display: none; }
+        #project-tools { margin-bottom: 0; }
+        #project-tools summary { cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+        #project-tools[open] summary { margin-bottom: 12px; }
         .out-title { font-size: 0.8rem; font-weight: bold; margin: 0 0 4px; }
         .out-note { font-size: 0.75rem; line-height: 1.4; color: #555; margin: 0 0 8px; }
         .out-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -168,7 +213,9 @@
         @media (max-width: 900px), (max-width: 950px) and (max-height: 500px) {
             .tabs { position: fixed; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px; background: #fff; border-top: 1px solid #ccc; }
             .tab-btn { min-height: 46px; }
-            #control-pane.in-flow { padding-bottom: 12px; }
+            #control-pane.in-flow, #control-pane.in-publish, body.simple #control-pane { padding-bottom: 12px; }
+            body.simple #publish-bar { bottom: -12px; }
+            #path button { min-height: 44px; font-size: 0.72rem; }
             #control-pane.in-flow > div:first-child, #control-pane.in-flow #lang-bar { display: none !important; }
             .flow-nav { bottom: -12px; }
             input, select, textarea, .cue-grid input, .cue-grid select, .kf-grid input, .kf-grid select { font-size: 16px; min-height: 40px; } /* smaller text makes iPhones zoom in */
@@ -211,7 +258,8 @@
             </div>
             <div id="text-cue-overlay" class="pos-bottom hidden"></div>
             <div id="subtitle-preview" class="hidden"></div>
-            <div id="empty-hint" class="hidden" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;color:#e4e4e7;font-size:0.95rem;text-align:center;pointer-events:none;">No picture yet. Add one in the Media tab.</div>
+            <div id="point-banner" class="hidden" role="status"></div>
+            <div id="empty-hint" class="hidden" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;color:#e4e4e7;font-size:0.95rem;text-align:center;pointer-events:none;">No picture yet</div>
             <div id="media-error-banner" role="status" class="hidden" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(185,28,28,0.92);color:#fff;padding:8px 14px;border-radius:6px;font-size:0.78rem;max-width:90%;z-index:50;text-align:center;"></div>
         </div>
         <div id="timeline-pane">
@@ -246,6 +294,7 @@
             <div style="display:flex; gap:4px;">
                 <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Undo</button>
                 <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Redo</button>
+                <button id="view-toggle" type="button" style="background:#4b6b88; padding:4px 8px; min-height:30px; font-size:0.72rem;">Advanced</button>
                 <button id="new-project" type="button" title="Clear autosave & start fresh" style="background:#666; padding:4px 8px; min-height:30px; font-size:0.72rem;">New</button>
             </div>
         </div>
@@ -278,18 +327,63 @@
                 <p class="flow-lead" id="flow-voice-lead"></p>
                 <label for="tr-voice">Spoken by</label>
                 <select id="tr-voice"></select>
-                <p class="flow-tip">You can change the voice of each clip later, or record your own, in the Script tab.</p>
+                <p class="flow-tip">You can change the voice later, or record your own.</p>
                 <div class="flow-nav"><button id="flow-back-2" type="button">Back</button><button id="tr-create" type="button" class="go"></button></div>
             </div>
             <div data-step="4">
                 <p class="flow-lead" id="flow-ready" role="status"></p>
                 <div id="flow-next">
                     <button id="flow-listen" type="button" class="primary">Listen from the start</button>
-                    <button id="flow-fix" type="button">Correct a sentence in the Script tab</button>
+                    <button id="flow-fix" type="button">Correct a sentence</button>
                     <button id="flow-again" type="button">Add another language</button>
                     <button id="flow-done" type="button">Done</button>
                 </div>
                 <p class="flow-tip">When you publish, all the languages are in the same page, and visitors choose theirs.</p>
+            </div>
+        </section>
+
+        <div id="simple-view">
+            <ol id="path" aria-label="Steps"></ol>
+            <p id="path-hint" role="status"></p>
+
+            <section class="section" id="part-picture" aria-labelledby="h-picture">
+                <h3 id="h-picture">Picture</h3>
+                <div id="picture-list"></div>
+                <div class="btn-row"><button id="picture-file-btn" type="button">Choose a picture</button></div>
+                <form id="picture-link-form"><label for="picture-link">or use a link, for example from Wikipedia</label>
+                    <div class="btn-row"><input id="picture-link" type="text" inputmode="url" placeholder="https://…" style="margin:0; flex:3"><button type="submit">Use link</button></div></form>
+                <input type="file" id="picture-file" accept="image/*,video/*" style="display:none">
+                <div class="cue-grid" style="margin-top:12px;">
+                    <div><label for="simple-title">Title</label><input id="simple-title" type="text"></div>
+                    <div><label for="simple-artist">Artist</label><input id="simple-artist" type="text"></div>
+                </div>
+                <div id="simple-lang-wrap"><label for="simple-lang" style="margin-top:8px;">I am writing in</label><select id="simple-lang"></select></div>
+                <div id="examples"><p class="out-note" style="margin-top:12px;">Not sure how it works? Open a finished guide:</p>
+                    <div class="btn-row"><button type="button" id="example-shepherds">Adoration of the Shepherds</button><button type="button" id="example-garden">The Ducal Garden</button></div></div>
+            </section>
+
+            <section class="section" id="part-script" aria-labelledby="h-script">
+                <h3 id="h-script">What you say</h3>
+                <div id="simple-voice-row"><label for="simple-voice">Read by</label><select id="simple-voice"></select></div>
+                <div id="part-list"></div>
+                <label for="simple-text" id="simple-text-label"></label>
+                <textarea id="simple-text" rows="4" placeholder="For example: Look at the shepherd on the right. He is raising his hat."></textarea>
+                <button id="simple-add" type="button">Add</button>
+            </section>
+        </div>
+
+        <section id="publish-panel" class="hidden" aria-labelledby="publish-title">
+            <div class="flow-head"><h3 id="publish-title" tabindex="-1">Publish</h3><button id="publish-close" type="button">Back</button></div>
+            <ul id="publish-notes"></ul>
+            <div class="section">
+                <p class="out-title">Download the guide</p>
+                <p class="out-note">One file with the pictures, voices and all the languages in it. It opens on any phone or computer: send it to someone, or put it on a website.</p>
+                <button id="publish-html" type="button" class="primary">Download the guide</button>
+            </div>
+            <div class="section">
+                <p class="out-title">Or open it as a link</p>
+                <p class="out-note" id="publish-link-note"></p>
+                <button id="publish-link" type="button">Copy and open the link</button>
             </div>
         </section>
 
@@ -364,9 +458,9 @@
         <div id="tab-info" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-info">
             <div class="section">
                 <label for="meta-title">Title</label>
-                <input type="text" id="meta-title" value="Il Giardino Ducale">
+                <input type="text" id="meta-title" value="">
                 <label for="meta-artist">Artist / Author</label>
-                <input type="text" id="meta-artist" value="Guido Carmignani">
+                <input type="text" id="meta-artist" value="">
                 <label for="meta-lang">Language (ISO code)</label>
                 <input type="text" id="meta-lang" value="it" placeholder="it, en, fr...">
                 <label for="meta-desc">Description</label>
@@ -447,18 +541,14 @@
             </div>
         </div>
 
-        <section class="section outside-flow" style="margin-top:auto; margin-bottom:0;" aria-label="Save and publish">
+        <details id="project-tools" class="section outside-flow">
+            <summary>Save, move or open a project</summary>
             <p class="out-title">Continue on another device</p>
             <p class="out-note">Your work is saved in this browser only. Send yourself the project file (it holds everything), or an edit link if you uploaded nothing.</p>
             <div class="out-row">
                 <button id="export-project" type="button" style="background:var(--primary)">Export Project</button>
                 <button id="edit-link" type="button" style="background:#4b6b88">Copy Edit Link</button>
                 <button id="import-json" type="button" style="background:#555">Import Project</button>
-            </div>
-            <p class="out-title">Publish for visitors</p>
-            <div class="out-row">
-                <button id="publish-html" type="button" style="background:#0f766e">Publish HTML Page</button>
-                <button id="publish-link" type="button" style="background:#1d4ed8">Publish Link</button>
             </div>
             <p class="out-title">Load a demo</p>
             <p class="out-note">Replaces the guide you are editing. Undo brings it back.</p>
@@ -470,12 +560,16 @@
             <div class="out-row" style="margin-bottom:0;">
                 <button id="export-json" type="button" style="background:#555">Export Annotations</button>
             </div>
-        </section>
+        </details>
+        <div id="publish-bar" class="outside-flow">
+            <button id="simple-listen" type="button">Listen from the start</button>
+            <button id="publish" type="button">Publish</button>
+        </div>
         <input type="file" id="import-file" accept=".json,application/json" style="display:none">
     </div>
 
     <script type="module">
-        import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView } from "./player.js";
+        import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS } from "./player.js";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, pushes, splitClip } from "./narration.js";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
@@ -499,13 +593,17 @@
         let clips = []; // narration clips: the subtitles, and what is said during each
         let selectedClip = null;
         let projectLanguages = null;
+        let simple = true;        // the simple view; false shows the timeline and all the controls
+        let pointing = null;      // the narration clip whose place on the picture is being chosen
+        let playUntil = null;     // stop playing here, after trying out one part
+        const seen = { listen: false, publish: false };
         let flow = null; // the add or update of a language going on: { to, from, update, step, items, texts }
         let langBusy = false; // voices are being made
         let activeLang = null; // language variant being edited; null when the project has none
         let activeCueKey = '';
         let activeMediaType = 'image';
         const AUTOSAVE_KEY = 'emuse_audioguide_autosave';
-        const BLANK_KEY = 'emuse_audioguide_blank'; // set by New: keep the empty project instead of opening the demo
+        const BLANK_KEY = 'emuse_audioguide_blank'; // the saved project is meant to be as it is, even if empty
         let historyStack = [];
         let historyIdx = -1;
         let isRestoringHistory = false;
@@ -621,6 +719,7 @@
         }
 
         viewport.onpointerdown = (e) => {
+            if (simple) return pointAt(e);
             dragView = svg.style.transform || 'none';
             dragOrigin = { x: e.clientX, y: e.clientY };
             const loc = getLocalCoords(e);
@@ -936,6 +1035,15 @@
             }
         }
 
+        // The sentence a moment belongs to: the one being said, else the next one.
+        function sentenceAt(time) {
+            const order = [...clips].sort((a, b) => a.start - b.start);
+            const i = order.findIndex((c, n) => time <= c.end && !(order[n + 1] && time >= order[n + 1].start));
+            if (i === -1) return '';
+            const text = clipText(order[i]);
+            return `<p class="kf-sentence">${time < order[i].start ? 'Before' : 'With'} clip ${i + 1}: “${esc(text.length > 45 ? text.slice(0, 44) + '…' : text)}”</p>`;
+        }
+
         function render() {
             // Sidebar
             list.innerHTML = '';
@@ -952,6 +1060,7 @@
                     <div><label>X%</label><input type="number" step="1" value="${esc(kf.x)}"></div>
                     <div><label>Y%</label><input type="number" step="1" value="${esc(kf.y)}"></div>
                     <div><label>Type</label><span style="font-size:0.55rem; color:var(--primary); font-weight:bold">${esc(kf.type)}</span></div>
+                    ${sentenceAt(kf.time)}
                 `;
                 const inps = grid.querySelectorAll('input, select');
                 inps[0].onchange=(e)=>{ kf.time=parseFloat(e.target.value); activeKeyframes.sort((a,b)=>a.time-b.time); selectedIdx=activeKeyframes.indexOf(kf); render(); };
@@ -1088,13 +1197,15 @@
             textOverlay.textContent = cue.text;
         }
 
+        let aim = null; // what is being pointed at: { x, y, zoom, radius, type, effect }
         let lastPlayheadRenderT = -1, lastPlayheadRenderSize = '';
         function renderAtPlayhead(t, force) {
             const size = [stage.clientWidth, stage.clientHeight, viewport.clientWidth, viewport.clientHeight].join(); // the view depends on it
             if (!force && Math.abs(t - lastPlayheadRenderT) < 0.001 && size === lastPlayheadRenderSize) return;
             lastPlayheadRenderSize = size;
             lastPlayheadRenderT = t;
-            const selKf = (selectedIdx !== -1 && activeKeyframes[selectedIdx]) ? activeKeyframes[selectedIdx] : null;
+            if (pointing) return drawAnnotation(aim ? [{ ...aim, zoom: 1, type: 'circle', effect: 'none' }] : [], false); // the whole picture, clear, to choose from
+            const selKf = (!simple && selectedIdx !== -1 && activeKeyframes[selectedIdx]) ? activeKeyframes[selectedIdx] : null;
             const showHandles = !!(selKf && Math.abs(t - selKf.time) <= 0.1);
             const activeStates = [];
             if (selKf && showHandles) {
@@ -1117,6 +1228,7 @@
         setInterval(() => {
             const t = player.currentTime || 0;
             const isPaused = !(player.audio && !player.audio.paused);
+            if (playUntil !== null && !isPaused && t >= playUntil) { playUntil = null; player.pause(); }
             syncMediaAtTime(t, isPaused);
             syncExtraAudio(t, isPaused);
             syncTextAtTime(t);
@@ -1175,6 +1287,7 @@
                 mediaList.appendChild(card);
             });
             if (typeof renderTimeline === 'function') renderTimeline();
+            renderSimple();
         }
 
         mediaPicker.onchange = e => {
@@ -1434,7 +1547,7 @@
                 type: k.type ?? 'circle', effect: k.effect ?? 'none', color: k.color ?? '#ffd700',
                 alpha: k.alpha ?? 1, thickness: k.thickness ?? 2, vSize: k.vSize ?? 1.5,
                 easing: k.easing ?? 'linear', points: Array.isArray(k.points) ? k.points : [],
-                cameraOrbit: k.cameraOrbit || '', cameraTarget: k.cameraTarget || ''
+                cameraOrbit: k.cameraOrbit || '', cameraTarget: k.cameraTarget || '', ...(k.home && { home: k.home })
             };
         }
 
@@ -1467,7 +1580,7 @@
                 { kind: 'title', what: 'Title', text: L.title }, { kind: 'artist', what: 'Artist / Author', text: L.artist }, { kind: 'description', what: 'Description', text: L.description },
                 ...(L.textCues || []).map(c => ({ kind: 'cue', id: c.id, what: 'Text on screen', start: c.start, text: c.text })),
                 ...(L.audioTracks || []).filter(t => t.type === 'tts' && !t.clip).map(t => ({ kind: 'track', id: t.id, what: 'Voice synth', start: t.start, text: t.ttsText })),
-                ...clipsFromTiming(L.timing).sort((a, b) => a.start - b.start).map((c, i) => ({ kind: 'clip', id: c.id, what: `Clip ${i + 1}`, start: c.start, end: c.end, text: clipText(c) }))
+                ...clipsFromTiming(L.timing).sort((a, b) => a.start - b.start).map((c, i) => ({ kind: 'clip', id: c.id, what: `Part ${i + 1}`, start: c.start, end: c.end, text: clipText(c) }))
             ].filter(item => (item.text || '').trim());
         }
         // A translation remembers the text each part was made from (`source`), so what changed in the original since can be found.
@@ -1512,6 +1625,7 @@
                 : tracked ? `You are editing ${name}, translated from ${esc(languageName(from))} and up to date. ${remove}`
                 : `You are editing ${name}. Its texts and voices are its own; pictures and effects are shared by all languages. ${remove}`);
             document.getElementById('meta-lang').disabled = langBusy;
+            renderSimple();
         }
         langChips.onclick = (e) => {
             const button = e.target.closest('button');
@@ -1527,7 +1641,20 @@
         function openLanguage(code) {
             const L = projectLanguages && projectLanguages[code];
             if (!L) return;
-            if (activeLang) projectLanguages[activeLang] = currentVariant();
+            const before = activeLang, languages = before ? liveLanguages() : null;
+            let at = player.currentTime || 0;
+            if (before) {
+                settleTimes();
+                projectLanguages[before] = currentVariant();
+                at = mapTime(at, sentencesOf(languages, before), sentencesOf(languages, code));
+                sharedItems().forEach(item => {
+                    const home = item.home || { lang: before, ...Object.fromEntries(TIME_KEYS.filter(k => typeof item[k] === 'number').map(k => [k, item[k]])) };
+                    Object.assign(item, timesIn({ ...item, home }, code, before, languages));
+                    if (home.lang === code) delete item.home; else item.home = home;
+                });
+                sortKeyframes();
+                activeCueKey = '';
+            }
             const oldNarration = audioTracks[0]?.src;
             activeLang = code;
             document.getElementById('meta-title').value = L.title || '';
@@ -1543,7 +1670,10 @@
             // Captions belong to a narration: keep them only if it is the same recording.
             if (L.timing && Array.isArray(L.timing.words)) clips = clipsFromTiming(L.timing);
             else if (audioTracks[0]?.src !== oldNarration || isSilence(oldNarration)) clips = [];
+            if (Math.abs(at - (player.currentTime || 0)) > 0.05) player.seek(at); // stay at the same sentence
+            renderMediaCues();
             renderClips();
+            render();
             syncPlayerMetadata();
             renderLanguages();
         }
@@ -1557,6 +1687,7 @@
             if (!code || Object.hasOwn(projectLanguages, code)) { e.target.value = activeLang; return; }
             projectLanguages = Object.fromEntries(Object.entries(projectLanguages).map(([c, L]) => [c === activeLang ? code : c, L]));
             Object.values(projectLanguages).forEach(L => { if (L.from === activeLang) L.from = code; });
+            sharedItems().forEach(item => { if (item.home?.lang === activeLang) item.home.lang = code; });
             activeLang = code;
             renderLanguages();
         };
@@ -1568,6 +1699,7 @@
         }
 
         function loadAnnotationsData(data) {
+            stopPointing();
             if (data && !Array.isArray(data) && typeof data === 'object') {
                 if (data.metadata) {
                     document.getElementById('meta-title').value = data.metadata.title || '';
@@ -1609,6 +1741,7 @@
         }
 
         function buildProject() {
+            settleTimes();
             return {
                 version: 1,
                 metadata: {
@@ -1687,12 +1820,19 @@
         document.getElementById('redo-action').onclick = redoAction;
         document.getElementById('new-project').onclick = () => {
             if (!confirm('Clear current project and autosave?')) return;
+            startBlank();
+        };
+        function startBlank() {
+            clearTimeout(saveTimer);
             localStorage.removeItem(AUTOSAVE_KEY);
             localStorage.setItem(BLANK_KEY, '1');
-            clips = [];
+            clips = []; selectedClip = null; stopPointing();
             projectLanguages = null; activeLang = null;
+            Object.assign(seen, { listen: false, publish: false });
             closeFlow();
-            ['meta-title', 'meta-artist', 'meta-lang', 'meta-desc'].forEach(id => { const f = document.getElementById(id); f.value = f.defaultValue; });
+            ['meta-title', 'meta-artist', 'meta-desc'].forEach(id => { document.getElementById(id).value = ''; });
+            const browserLang = (navigator.language || 'en').toLowerCase().split('-')[0];
+            document.getElementById('meta-lang').value = LANGUAGE_NAMES[browserLang] ? browserLang : 'en';
             syncPlayerMetadata();
             setMainAudio('silence:30');
             mediaCues = []; activeCueKey = '';
@@ -1701,7 +1841,7 @@
             annotationTracks = [{ id: 'anno-1', name: 'Annotation 1', keyframes: [] }];
             activeAnnoIdx = 0; activeKeyframes = annotationTracks[0].keyframes; selectedIdx = -1;
             renderMediaCues(); renderAudioTracks(); renderTextCues(); renderClips(); render(); renderLanguages();
-        };
+        }
 
         async function blobToDataUrl(url) {
             const res = await fetch(url);
@@ -1828,6 +1968,7 @@
                 const res = await fetch('shepherds/audioguide.json');
                 if (!res.ok) throw new Error();
                 loadAnnotationsData(await res.json());
+                Object.assign(seen, { listen: true, publish: false });
                 saveSnapshot();
             } catch (_) { alert('Could not load the Shepherds demo.'); }
         };
@@ -1844,15 +1985,14 @@
             }
             return res.ok;
         }
-        // The empty project the editor starts with, saved without anything having been added to it.
+        // The empty project earlier versions started with, saved without anything having been added to it.
         function isUntouched(p) {
             const media = p.mediaCues || [], audio = p.audioTracks || [], meta = p.metadata || {};
             return !p.languages && !p.timing && !(p.textCues || []).length
                 && !(p.annotations || []).some(a => (a.keyframes || []).length)
                 && (media.length === 0 || (media.length === 1 && media[0].src === 'carmignano.png' && media[0].start === 0 && media[0].end === 120))
                 && audio.length === 1 && audio[0].src === 'demo.mp3' && (audio[0].volume ?? 1) === 1
-                && [['title', 'meta-title'], ['artist', 'meta-artist'], ['language', 'meta-lang'], ['description', 'meta-desc']]
-                    .every(([key, id]) => (meta[key] || '') === document.getElementById(id).defaultValue);
+                && meta.title === 'Il Giardino Ducale' && meta.artist === 'Guido Carmignani' && !meta.description;
         }
 
         const importInput = document.getElementById('import-file');
@@ -1923,7 +2063,7 @@
         document.getElementById('export-json').onclick = () => {
             const nonEmpty = annotationTracks.filter(a => a.keyframes.length > 0);
             if (nonEmpty.length === 0) return alert("Add keyframes!");
-            const blob = new Blob([JSON.stringify(nonEmpty.map(a => ({ name: a.name, keyframes: a.keyframes })), null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(nonEmpty.map(a => ({ name: a.name, keyframes: a.keyframes.map(({ home, ...k }) => k) })), null, 2)], { type: 'application/json' });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'annotations.json'; a.click();
         };
 
@@ -2069,49 +2209,77 @@
             return true;
         }
         function moveClip(clip, start) {
-            const by = Math.max(0, start) - clip.start;
-            if (Math.abs(by) < 0.005 || (voiceOf(clip) === 'main' && !cutRecording())) return;
-            shiftWithVoice(clip, by);
-            if (!makeRoom(clip)) shiftWithVoice(clip, -by);
-            renderAudioTracks();
-        }
-        function resizeClip(clip, end) {
-            const before = clip.end;
-            setClipEnd(clip, end);
-            if (!makeRoom(clip)) setClipEnd(clip, before);
-            const tr = trackOf(clip);
-            if (tr && tr.type === 'tts') tr.duration = parseFloat((clip.end - clip.start).toFixed(2));
-            renderAudioTracks();
-        }
-        // Open a gap in everything on the timeline from a time on, in every language: they share the pictures and effects.
-        const isMovable = (tracks) => !tracks || !tracks[0] || isSilence(tracks[0].src);
-        const canStretch = () => isMovable(audioTracks) && Object.entries(projectLanguages || {}).every(([code, L]) => code === activeLang || isMovable(L.audioTracks));
-        function insertTime(at, by) {
-            const move = (item, ...keys) => keys.forEach(k => { if (item[k] >= at) item[k] = parseFloat((item[k] + by).toFixed(2)); });
-            annotationTracks.forEach(a => a.keyframes.forEach(k => move(k, 'time')));
-            mediaCues.forEach(c => move(c, 'start', 'end'));
-            const moveNarration = (list, tracks, cues) => {
-                list.filter(c => c.start >= at).forEach(c => shiftClip(c, by));
-                (tracks || []).slice(1).forEach(t => move(t, 'start'));
-                (cues || []).forEach(c => move(c, 'start', 'end'));
-            };
-            moveNarration(clips, audioTracks, textCues);
-            Object.entries(projectLanguages || {}).forEach(([code, L]) => {
-                if (code === activeLang) return;
-                const list = clipsFromTiming(L.timing);
-                moveNarration(list, L.audioTracks, L.textCues);
-                if (list.length) L.timing = timingFromClips(list);
-                const main = L.audioTracks && L.audioTracks[0];
-                if (main) main.src = `silence:${Math.ceil(parseFloat(main.src.slice(8)) + by)}`;
+            follow(() => {
+                const by = Math.max(0, start) - clip.start;
+                if (Math.abs(by) < 0.005 || (voiceOf(clip) === 'main' && !cutRecording())) return;
+                shiftWithVoice(clip, by);
+                if (!makeRoom(clip)) shiftWithVoice(clip, -by);
+                renderAudioTracks();
             });
         }
-        // Give a clip its length. If the next one is in the way, everything after it waits, effects included.
-        function fitClip(clip, seconds) {
-            const next = clips.filter(c => c !== clip && c.start >= clip.start).sort((a, b) => a.start - b.start)[0];
-            const over = next ? clip.start + seconds + 0.3 - next.start : 0;
-            // From just before the end of the clip, so that an effect ending with it lasts as long as it does.
-            if (over > 0 && canStretch()) insertTime(Math.min(next.start, Math.max(clip.start + 0.3, clip.end - 0.5)), over);
-            resizeClip(clip, clip.start + seconds);
+        function resizeClip(clip, end) {
+            follow(() => {
+                const before = clip.end;
+                setClipEnd(clip, end);
+                if (!makeRoom(clip)) setClipEnd(clip, before);
+                const tr = trackOf(clip);
+                if (tr && tr.type === 'tts') tr.duration = parseFloat((clip.end - clip.start).toFixed(2));
+                renderAudioTracks();
+            });
+        }
+        // Pictures, effects and everything else on the timeline go with the sentences. Items set in another language carry
+        // `home`: that language and their times there (see timesIn in player.js).
+        const sharedItems = () => [...mediaCues, ...annotationTracks.flatMap(a => a.keyframes)];
+        const sameTimes = (item, times) => Object.entries(times).every(([k, v]) => item[k] === v);
+        const liveLanguages = () => ({ ...projectLanguages, [activeLang]: { ...projectLanguages?.[activeLang], timing: timingFromClips(clips) } });
+        // Whatever was moved by hand in this language now belongs to it.
+        function settleTimes() {
+            const languages = liveLanguages();
+            sharedItems().forEach(item => {
+                if (item.home && !(item.home.lang !== activeLang && projectLanguages?.[item.home.lang] && sameTimes(item, timesIn(item, activeLang, activeLang, languages)))) delete item.home;
+            });
+        }
+        function sortKeyframes() {
+            const selected = activeKeyframes[selectedIdx];
+            annotationTracks.forEach(a => a.keyframes.sort((x, y) => x.time - y.time));
+            if (selected) selectedIdx = activeKeyframes.indexOf(selected);
+        }
+        // Make a change to the clips, and let everything else follow the sentence it belongs to.
+        let following = false;
+        function follow(change) {
+            if (following) return change();
+            const spans = () => clips.map(c => ({ key: c.id, start: c.start, end: c.end }));
+            settleTimes();
+            const before = spans();
+            following = true;
+            let result;
+            try { result = change(); } finally { following = false; }
+            const after = spans(), languages = liveLanguages();
+            let moved = false;
+            const set = (item, times) => { if (!sameTimes(item, times)) { Object.assign(item, times); moved = true; } };
+            const along = (item, keys) => Object.fromEntries(keys.filter(k => typeof item[k] === 'number').map(k => [k, mapTime(item[k], before, after)]));
+            sharedItems().forEach(item => set(item, item.home ? timesIn(item, activeLang, activeLang, languages) : along(item, TIME_KEYS)));
+            textCues.forEach(c => set(c, along(c, ['start', 'end'])));
+            audioTracks.slice(1).filter(t => !t.clip).forEach(t => set(t, along(t, ['start'])));
+            if (moved) {
+                sortKeyframes();
+                activeCueKey = '';
+                renderMediaCues(); renderTextCues(); renderAudioTracks(); render();
+            }
+            return result;
+        }
+        // Give a clip its length. If the next one is in the way, everything after it waits. With `keepPauses`, what comes after
+        // always stays at the same distance.
+        function fitClip(clip, seconds, keepPauses) {
+            follow(() => {
+                const later = isSilence(mainSrc()) ? clips.filter(c => c !== clip && c.start >= clip.start) : [];
+                const by = clip.start + seconds - clip.end, next = Math.min(...later.map(c => c.start));
+                const wait = keepPauses ? by : Math.max(0, clip.start + seconds + 0.3 - next);
+                const shift = () => { if (later.length && Math.abs(wait) > 0.005) later.forEach(c => shiftWithVoice(c, wait)); };
+                if (wait > 0) shift();
+                resizeClip(clip, clip.start + seconds);
+                if (wait < 0) shift();
+            });
             render();
         }
 
@@ -2129,7 +2297,7 @@
         }
         const naturalVoices = (lang = guideLang()) => studio.voices.filter(v => v.lang === lang).map(v => [`natural:${v.id}`, `Natural voice: ${v.label}`]);
         const canMakeVoice = (value) => studio.voices.some(v => `natural:${v.id}` === value);
-        async function makeVoice(clip, id) {
+        async function makeVoice(clip, id, keepPauses) {
             const text = clipText(clip);
             const blob = await (await askStudio('speak', { text: text.replace(/\u00a0/g, ' '), voice: id, lang: guideLang() })).blob();
             if (!clips.includes(clip) || clipText(clip) !== text) return; // changed or gone in the meantime
@@ -2138,21 +2306,22 @@
             if (!clips.includes(clip)) return;
             dropVoice(clip);
             audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, name: 'Narration', src: url, natural: id, spoken: text, start: clip.start, trimStart: 0, duration: parseFloat(seconds.toFixed(2)), volume: audioTracks[0].volume ?? 1, el: null });
-            fitClip(clip, seconds);
+            fitClip(clip, seconds, keepPauses);
         }
         // Give clips a voice. Natural voices take a few seconds per clip: one after the other, in the order they are heard.
         let voicing = Promise.resolve(), voicingCount = 0;
-        function voiceClips(list, value) {
+        function voiceClips(list, value, keepPauses) {
+            seen.listen = false;
             if (list.some(c => voiceOf(c) === 'main') && !cutRecording()) { renderClips(); return voicing; }
-            if (!value.startsWith('natural:')) { list.forEach(c => setClipVoice(c, value)); renderClips(); saveSnapshot(); return voicing; }
+            if (!value.startsWith('natural:')) { list.forEach(c => setClipVoice(c, value, keepPauses)); renderClips(); saveSnapshot(); return voicing; }
             voicingCount++;
             langBusy = true; renderLanguages();
             voicing = voicing.then(async () => {
                 let problem = '';
                 try {
                     for (const [i, clip] of list.entries()) {
-                        setStudioStatus(`Making the voice: clip ${i + 1} of ${list.length}…`);
-                        if (clips.includes(clip)) await makeVoice(clip, value.slice(8));
+                        setStudioStatus(`Making the voice: part ${i + 1} of ${list.length}…`);
+                        if (clips.includes(clip)) await makeVoice(clip, value.slice(8), keepPauses);
                     }
                 } catch (err) { problem = `The voice could not be made: ${err.message}. Is studio.py still running?`; }
                 if (--voicingCount === 0) langBusy = false;
@@ -2175,6 +2344,7 @@
             document.getElementById('natural-hint').classList.add('hidden');
             renderClips();
             scriptVoice.selectedIndex = 0;
+            renderSimple();
         }
 
         // Translate with the local model behind studio.py, else with the browser's own translator (Chrome). Null if there is neither.
@@ -2236,7 +2406,7 @@
             if (update) return translateFlow();
             const taken = projectLanguages ? Object.keys(projectLanguages).map(c => c.toLowerCase().split('-')[0]) : [from];
             const free = Object.keys(LANGUAGE_NAMES).filter(c => !taken.includes(c));
-            flowPart('flow-intro').innerHTML = `Makes a new version of this guide from <b>${esc(languageName(from))}</b>: ${count(items.length, 'text')} to translate. The pictures, zooms and effects are shared.`;
+            flowPart('flow-intro').innerHTML = `Makes a new version of this guide from <b>${esc(languageName(from))}</b>: ${count(items.length, 'text')} to translate. The pictures, zooms and effects are shared, and follow the sentences.`;
             flowPart('flow-lang-grid').innerHTML = free.map(c => `<label><input type="radio" name="tr-lang" value="${c}">${esc(LANGUAGE_NAMES[c])}</label>`).join('');
             pickLanguage(null);
             showStep(1);
@@ -2271,7 +2441,7 @@
             const original = languageName(from);
             flowPart('flow-check').textContent = update
                 ? `${count(items.length, 'text')} changed in ${original}. Check the new translation of each; the rest of the guide stays as it is.`
-                : `Read the ${count(items.length, 'text')} below and change what does not sound right. Click a clip to see its picture.`;
+                : `Read the ${count(items.length, 'text')} below and change what does not sound right. Click a part to see its picture.`;
             items.forEach((item, i) => {
                 const row = document.createElement('div'), id = `tr-text-${i}`;
                 row.className = 'cue-card';
@@ -2301,7 +2471,7 @@
             const same = had ? (had.type === 'tts' ? `device:${had.voiceURI || ''}` : had.natural ? `natural:${had.natural}` : 'none') : voices[0][0];
             if (same.startsWith('device:') && !voices.some(([v]) => v === same)) voices.push([same, 'Device voice used so far']);
             flowPart('tr-voice').innerHTML = optionList(voices, same);
-            flowPart('flow-voice-lead').textContent = `Who reads the ${languageName(to)} text? ${naturalVoices(to.toLowerCase().split('-')[0]).length ? 'A natural voice takes a few seconds per clip to make.' : ''}`;
+            flowPart('flow-voice-lead').textContent = `Who reads the ${languageName(to)} text? ${naturalVoices(to.toLowerCase().split('-')[0]).length ? 'A natural voice takes a few seconds per part to make.' : ''}`;
             flowPart('tr-create').textContent = update ? `Update ${languageName(to)}` : `Create ${languageName(to)}`;
         }
         flowPart('flow-to-voice').onclick = (e) => {
@@ -2320,7 +2490,7 @@
         };
         flowPart('tr-create').onclick = () => finishFlow(flowPart('tr-voice').value);
         flowPart('flow-listen').onclick = () => { player.seek(0); player.play(); };
-        flowPart('flow-fix').onclick = () => { closeFlow(); switchTab('script'); };
+        flowPart('flow-fix').onclick = () => { closeFlow(); switchTab('script'); if (simple) document.getElementById('part-list').scrollIntoView(); };
         flowPart('flow-again').onclick = () => {
             const from = flow.from; // translate from the original again, not from the translation
             closeFlow(); openLanguage(from); openFlow();
@@ -2341,11 +2511,11 @@
             const voices = voice !== 'none' && toVoice.length > 0;
             next.classList.add('hidden');
             flowPart('flow-ready').textContent = `Making the ${name} voice…`;
-            const ok = voice === 'none' && !update ? true : toVoice.length ? await voiceClips(toVoice, voice) : true;
+            const ok = voice === 'none' && !update ? true : toVoice.length ? await voiceClips(toVoice, voice, true) : true;
             if (flow !== mine) return;
             next.classList.remove('hidden');
             flowPart('flow-listen').classList.toggle('hidden', !clips.some(c => voiceOf(c) !== 'none'));
-            flowPart('flow-ready').innerHTML = ok === false ? `The ${esc(name)} text is in place, but its voice could not be made. Try again with “Give Every Clip This Voice” in the Script tab.`
+            flowPart('flow-ready').innerHTML = ok === false ? `The ${esc(name)} text is in place, but its voice could not be made. Try again by choosing who reads it once more.`
                 : `<b>${esc(name)} is ${update ? 'up to date' : 'ready'}.</b> ${voices ? 'Listen to it once: if a sentence sounds wrong, correct its text and its voice is made again.' : 'You are now editing this version.'}`;
         }
 
@@ -2401,7 +2571,12 @@
                 let newId = target;
                 if (kind === 'clip') {
                     let clip = clips.find(same);
-                    if (!clip) { clip = makeClip(item.to, item.start, item.end - item.start); clips.push(clip); makeRoom(clip); toVoice.push(clip); }
+                    if (!clip) { 
+                        const languages = liveLanguages(), at = mapTime(item.start, sentencesOf(languages, from), sentencesOf(languages, to));
+                        clip = makeClip(item.to, at, item.end - item.start);
+                        follow(() => { clips.push(clip); makeRoom(clip); });
+                        toVoice.push(clip);
+                    }
                     else if (clipText(clip) !== item.to) { setClipText(clip, item.to); toVoice.push(clip); }
                     newId = clip.id;
                 } else if (kind === 'cue' || kind === 'track') {
@@ -2425,6 +2600,7 @@
             const code = activeLang;
             if (!confirm(`Remove ${languageName(code)} from this guide?`)) return;
             openLanguage(projectLanguages[code].from in projectLanguages ? projectLanguages[code].from : Object.keys(projectLanguages).find(c => c !== code));
+            sharedItems().forEach(item => { if (item.home?.lang === code) delete item.home; }); // keeps its times here
             delete projectLanguages[code];
             renderLanguages();
             saveSnapshot();
@@ -2436,11 +2612,31 @@
             const voice = 'speechSynthesis' in window && window.speechSynthesis.getVoices().find(v => v.voiceURI === voiceURI);
             audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, type: 'tts', name: 'Narration', ttsText: clipText(clip), voiceURI, lang: voice ? voice.lang : undefined, rate, src: '', start: clip.start, trimStart: 0, duration: parseFloat((clip.end - clip.start).toFixed(2)), volume: audioTracks[0].volume ?? 1, el: null });
         }
-        function setClipVoice(clip, value) {
+        function finishText(clip) { // a natural voice is made again; a device voice gets the time it needs
+            const now = voiceOf(clip);
+            if (canMakeVoice(now) && trackOf(clip).spoken !== clipText(clip)) voiceClips([clip], now);
+            if (!now.startsWith('device:') && !(simple && now === 'none')) return;
+            fitClip(clip, spokenSeconds(clip));
+            renderClips();
+        }
+        function recordClip(clip, onState) {
+            if (!isRecording() && voiceOf(clip) === 'main' && !cutRecording()) return;
+            player.pause();
+            toggleMic(onState, (url, seconds) => {
+                if (!clips.includes(clip)) return;
+                dropVoice(clip);
+                const length = Math.max(0.5, parseFloat(seconds.toFixed(2)));
+                audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, name: 'Narration', src: url, start: clip.start, trimStart: 0, duration: length, volume: audioTracks[0].volume ?? 1, el: null });
+                if (simple) fitClip(clip, length); else resizeClip(clip, clip.start + length);
+                selectedClip = clip;
+                renderClips();
+            });
+        }
+        function setClipVoice(clip, value, keepPauses) {
             if (voiceOf(clip) === 'main' && !cutRecording()) return;
             if (value.startsWith('device:')) {
                 speakClip(clip, value.slice(7));
-                fitClip(clip, spokenSeconds(clip));
+                fitClip(clip, spokenSeconds(clip), keepPauses);
             } else if (value === 'none') dropVoice(clip);
             renderAudioTracks();
         }
@@ -2452,7 +2648,7 @@
             if (atEnd) at = clips.length ? Math.max(...clips.map(c => c.end)) + 0.5 : 0;
             else { const under = clips.find(c => at >= c.start && at < c.end); if (under) at = under.end + 0.3; }
             const added = [];
-            for (const text of parts) {
+            follow(() => { for (const text of parts) {
                 const clip = makeClip(text, at, speechSeconds(text) / rate);
                 clips.push(clip); added.push(clip);
                 if (voice.startsWith('device:')) speakClip(clip, voice.slice(7), rate);
@@ -2462,7 +2658,7 @@
                     break;
                 }
                 at = clip.end + 0.5;
-            }
+            } });
             if (clips.includes(added[0])) { selectedClip = added[0]; box.value = ''; }
             renderAudioTracks(); renderClips();
             saveSnapshot();
@@ -2544,13 +2740,7 @@
                     syncSubtitles(player.currentTime || 0);
                     renderTimeline();
                 };
-                card.querySelector('.sc-text').onchange = () => { // finished: give a device voice the time it needs
-                    const now = voiceOf(clip);
-                    if (canMakeVoice(now) && trackOf(clip).spoken !== clipText(clip)) voiceClips([clip], now);
-                    if (!now.startsWith('device:')) return;
-                    fitClip(clip, spokenSeconds(clip));
-                    renderClips();
-                };
+                card.querySelector('.sc-text').onchange = () => finishText(clip);
                 card.querySelector('.sc-start').onchange = e => { selectedClip = clip; moveClip(clip, parseFloat(e.target.value) || 0); renderClips(); };
                 card.querySelector('.sc-voice').onchange = e => { selectedClip = clip; voiceClips([clip], e.target.value); };
                 card.querySelector('.sc-jump').onclick = () => { selectedClip = clip; player.seek(clip.start); renderClips(); };
@@ -2561,27 +2751,16 @@
                     renderAudioTracks(); renderClips();
                 };
                 const recBtn = card.querySelector('.sc-rec');
-                recBtn.onclick = () => {
-                    if (!isRecording() && voiceOf(clip) === 'main' && !cutRecording()) return;
-                    player.pause();
-                    toggleMic(on => {
-                        recBtn.textContent = on ? 'Stop' : 'Record';
-                        recBtn.style.background = on ? '#111827' : '#b91c1c';
-                    }, (url, seconds) => {
-                        if (!clips.includes(clip)) return;
-                        dropVoice(clip);
-                        const length = Math.max(0.5, parseFloat(seconds.toFixed(2)));
-                        audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, name: 'Narration', src: url, start: clip.start, trimStart: 0, duration: length, volume: audioTracks[0].volume ?? 1, el: null });
-                        resizeClip(clip, clip.start + length);
-                        selectedClip = clip;
-                        renderClips();
-                    });
-                };
+                recBtn.onclick = () => recordClip(clip, on => {
+                    recBtn.textContent = on ? 'Stop' : 'Record';
+                    recBtn.style.background = on ? '#111827' : '#b91c1c';
+                });
                 linkLabels(card);
                 scriptList.appendChild(card);
             });
             syncSubtitles(player.currentTime || 0);
             renderTimeline();
+            renderSimple();
         }
 
         document.getElementById('tts-preview').onclick = () => {
@@ -2640,10 +2819,344 @@
             capPicker.value = '';
         };
 
+        // ---- The simple view: a picture, what is said, and what each part points at.
+        const el = (id) => document.getElementById(id);
+        const partCards = new Map(); // clip id -> card, so that typing and clicking are not interrupted by a redraw
+        const inOrder = () => [...clips].sort((a, b) => a.start - b.start);
+        const isPointed = (view) => !!view && (view.zoom > 1.01 || view.type !== 'none' || view.effect !== 'none');
+        const WHOLE = { x: 50, y: 50, zoom: 1, radius: 5, type: 'none', effect: 'none', color: '#ffd700', alpha: 1, thickness: 2.5, vSize: 1.5, easing: 'linear', points: [] };
+        const arriveAt = (clip) => parseFloat((clip.start + Math.min(1, (clip.end - clip.start) / 4)).toFixed(2));
+        // What a part shows is read from the first effects layer, so guides made in the advanced view work too.
+        const focusOf = (clip) => { const view = interpolateTrackAt(annotationTracks[0].keyframes, (arriveAt(clip) + clip.end) / 2); return isPointed(view) ? view : null; };
+        const ownKeys = (clip) => { // a key right at the start may close the part before it
+            const joined = clips.some(c => c !== clip && Math.abs(c.end - clip.start) < 0.02);
+            return annotationTracks[0].keyframes.filter(k => (joined ? k.time > clip.start + 0.005 : k.time >= clip.start - 0.005) && k.time <= clip.end + 0.005);
+        };
+        // Point at something during a part: move there as it starts, stay until it ends. Null shows the whole picture.
+        function setFocus(clip, view) {
+            const layer = annotationTracks[0], order = inOrder(), i = order.indexOf(clip), prev = order[i - 1], next = order[i + 1];
+            const leave = next ? arriveAt(next) : parseFloat((clip.end + 1).toFixed(2));
+            const at = (t) => ({ ...WHOLE, ...interpolateTrackAt(layer.keyframes, t) }); // as it looks before the change
+            const entry = at(clip.start), exit = at(leave), mine = ownKeys(clip);
+            const keys = layer.keyframes.filter(k => !mine.includes(k));
+            const has = (from, to) => keys.some(k => k.time >= from - 0.01 && k.time <= to + 0.01);
+            const add = (time, v) => keys.push({ ...WHOLE, ...v, points: (v.points || []).map(pt => ({ ...pt })), time: parseFloat(time.toFixed(2)) });
+            if (!(prev && has(prev.end, clip.start))) add(clip.start, entry);
+            const shown = view || WHOLE;
+            add(arriveAt(clip), shown);
+            add(clip.end, shown);
+            if (!has(clip.end + 0.02, leave)) add(leave, exit);
+            layer.keyframes.splice(0, layer.keyframes.length, ...(keys.some(isPointed) ? keys.sort((a, b) => a.time - b.time) : []));
+            selectedIdx = -1;
+            render();
+        }
+
+        function startPointing(clip) {
+            const many = ownKeys(clip), before = focusOf(clip);
+            if (pointing !== clip && (many.length > 3 || many.some(k => k.type === 'polygon' || k.type === 'pointer'))
+                && !confirm('This part has effects made in the advanced view. Pointing at something else replaces them. Continue?')) return;
+            player.pause();
+            playUntil = null;
+            pointing = selectedClip = clip;
+            aim = before ? { ...WHOLE, ...before, type: before.type === 'none' ? 'none' : 'circle' } : null;
+            document.body.classList.add('pointing');
+            player.seek(arriveAt(clip));
+            renderAtPlayhead(arriveAt(clip), true);
+            renderSimple();
+        }
+        function stopPointing() {
+            if (!pointing) return;
+            pointing = null; aim = null;
+            document.body.classList.remove('pointing');
+            renderAtPlayhead(player.currentTime || 0, true);
+            renderSimple();
+        }
+        const commitAim = () => { setFocus(pointing, aim); renderAtPlayhead(player.currentTime || 0, true); renderSimple(); scheduleSave(); };
+        let aimDrag = null;
+        function pointAt(e) {
+            if (!pointing) return;
+            const loc = getLocalCoords(e);
+            aim = { ...WHOLE, zoom: 2, radius: 12, type: 'circle', ...aim, x: loc.x, y: loc.y };
+            aimDrag = { x: e.clientX, y: e.clientY };
+            viewport.setPointerCapture(e.pointerId);
+            renderAtPlayhead(player.currentTime || 0, true);
+        }
+        viewport.addEventListener('pointermove', (e) => { // dragging outwards sets the size
+            if (!aimDrag || !pointing || Math.hypot(e.clientX - aimDrag.x, e.clientY - aimDrag.y) < 12) return;
+            const loc = getLocalCoords(e);
+            aim.radius = Math.max(2, Math.min(50, circleDist(aim.x, aim.y, loc.x, loc.y)));
+            renderAtPlayhead(player.currentTime || 0, true);
+        });
+        ['pointerup', 'pointercancel'].forEach(ev => viewport.addEventListener(ev, () => { if (!aimDrag) return; aimDrag = null; if (pointing) commitAim(); }));
+
+        function playPart(clip) {
+            stopPointing();
+            selectedClip = clip;
+            player.seek(clip.start);
+            playUntil = clip.end + 0.2;
+            player.play();
+            renderSimple();
+        }
+        // Swap a part with the next one; what it points at goes with it.
+        function swapWithNext(clip) {
+            const order = inOrder(), next = order[order.indexOf(clip) + 1];
+            if (!next || ([clip, next].some(c => voiceOf(c) === 'main') && !cutRecording())) return;
+            const layer = annotationTracks[0], third = order[order.indexOf(next) + 1];
+            const at = (t) => ({ ...WHOLE, ...interpolateTrackAt(layer.keyframes, t) });
+            const edges = [clip, next, third].filter(Boolean).flatMap(c => [[c, 'start', at(c.start)], [c, 'end', at(c.end)]]);
+            follow(() => {
+                const back = next.start - clip.start, forward = next.end - clip.end;
+                shiftWithVoice(next, -back);
+                shiftWithVoice(clip, forward);
+            });
+            // Moving a part takes away the edges of its neighbours: put them back, so that each part still looks as it did.
+            if (layer.keyframes.length) {
+                edges.forEach(([c, side, view]) => {
+                    if (!layer.keyframes.some(k => Math.abs(k.time - c[side]) < 0.015)) layer.keyframes.push({ ...view, points: (view.points || []).map(pt => ({ ...pt })), time: parseFloat(c[side].toFixed(2)) });
+                });
+                layer.keyframes.sort((a, b) => a.time - b.time);
+                selectedIdx = -1;
+            }
+            renderAudioTracks(); renderClips();
+        }
+
+        function makePartCard(clip) {
+            const card = document.createElement('div');
+            card.className = 'part';
+            card.innerHTML = `<div class="part-head"><b class="p-name"></b><span class="p-tools"><button type="button" class="p-up">↑</button><button type="button" class="p-down">↓</button><button type="button" class="p-del">×</button></span></div>
+                <textarea class="p-text"></textarea>
+                <div class="part-actions"><button type="button" class="p-point"></button><button type="button" class="p-play">Play</button><button type="button" class="p-rec">Record</button></div>
+                <div class="p-aim hidden"><p class="p-aim-hint"></p>
+                    <div class="p-aim-set"><label>Show<select class="p-look"><option value="circle none">A circle around it</option><option value="circle blur">A circle, the rest blurred</option><option value="circle grayscale">A circle, the rest in grey</option><option value="none none">Only move closer</option></select></label>
+                    <label>How close<input type="range" class="p-zoom" min="1" max="5" step="0.1"></label></div>
+                    <div class="btn-row"><button type="button" class="p-clear">Show the whole picture</button><button type="button" class="p-done" style="background:var(--primary)">Done</button></div></div>`;
+            const q = (c) => card.querySelector(c), text = q('.p-text');
+            card.addEventListener('focusin', () => { if (selectedClip === clip) return; selectedClip = clip; if (player.paused) player.seek(arriveAt(clip)); renderSimple(); });
+            text.oninput = () => {
+                setClipText(clip, text.value);
+                const tr = trackOf(clip);
+                if (tr && tr.type === 'tts') tr.ttsText = clipText(clip);
+                syncSubtitles(player.currentTime || 0);
+            };
+            text.onchange = () => finishText(clip);
+            q('.p-up').onclick = () => { const order = inOrder(); swapWithNext(order[order.indexOf(clip) - 1]); };
+            q('.p-down').onclick = () => swapWithNext(clip);
+            q('.p-del').onclick = () => {
+                if (voiceOf(clip) === 'main' && !cutRecording()) return;
+                stopPointing();
+                if (focusOf(clip)) setFocus(clip, null);
+                dropVoice(clip);
+                clips = clips.filter(c => c !== clip);
+                renderAudioTracks(); renderClips();
+            };
+            q('.p-point').onclick = () => (pointing === clip ? stopPointing() : startPointing(clip));
+            q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
+            q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? 'Stop' : 'Record'; q('.p-rec').classList.toggle('rec', on); }); };
+            q('.p-look').onchange = (e) => { [aim.type, aim.effect] = e.target.value.split(' '); commitAim(); };
+            q('.p-zoom').oninput = (e) => { aim.zoom = parseFloat(e.target.value); };
+            q('.p-zoom').onchange = commitAim;
+            q('.p-clear').onclick = () => { aim = null; commitAim(); stopPointing(); };
+            q('.p-done').onclick = () => playPart(clip);
+            return card;
+        }
+
+        const STEPS = [
+            ['Picture', 'Start with a picture of the artwork.', () => el('part-picture').scrollIntoView()],
+            ['Write', 'Now write what you would say in front of it. Each paragraph becomes one part.', () => { el('simple-text').scrollIntoView({ block: 'center' }); el('simple-text').focus({ preventScroll: true }); }],
+            ['Point', 'Press “Point at it” on a part, then tap what it is about on the picture.', () => { const c = inOrder().find(x => !focusOf(x)) || inOrder()[0]; if (!c) return; startPointing(c); partCards.get(c.id)?.scrollIntoView({ block: 'center' }); }],
+            ['Listen', 'Listen to it from the start, and correct what does not sound right.', () => listen()],
+            ['Publish', 'Ready to publish. You can also add a language first, at the top.', () => openPublish()]
+        ];
+        function renderSimple() {
+            if (!simple) return;
+            const order = inOrder();
+            const done = [mediaCues.some(c => c.src), order.length > 0, order.some(c => focusOf(c)), seen.listen, seen.publish];
+            const now = done.indexOf(false);
+            setHtml(el('path'), STEPS.map(([name], i) => `<li class="${done[i] ? 'done' : ''} ${i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}><button type="button" id="path-${i}">${done[i] ? '✓ ' : ''}${name}</button></li>`).join(''));
+            el('path-hint').textContent = now === -1 ? 'Published. If you change something, publish it again.' : STEPS[now][1];
+            el('examples').classList.toggle('hidden', done[0] || done[1]);
+
+            // Pictures
+            const from = (cue) => order.find(c => Math.abs(c.start - (cue.start || 0)) < 0.05)?.id || '';
+            setHtml(el('picture-list'), mediaCues.map((cue, i) => `<div class="picture-row">${cue.type === 'image' && cue.src ? `<img src="${esc(normalizeMediaUrl(cue.src))}" alt="">` : `<span class="thumb">${esc(cue.type === 'image' ? 'empty' : cue.type)}</span>`}
+                <div>${mediaCues.length > 1 ? `<label for="pic-from-${i}">Shown from</label><select id="pic-from-${i}" data-from="${i}">${!cue.start ? '<option value="" selected>the beginning</option>' : ''}${order.filter(c => !(c.start === 0 && !cue.start)).map(c => `<option value="${esc(c.id)}" ${cue.start && c.id === from(cue) ? 'selected' : ''}>part ${order.indexOf(c) + 1}</option>`).join('')}${cue.start && !from(cue) ? `<option value="-" selected>${cue.start} seconds</option>` : ''}</select>` : `<span>${esc(cue.label || 'Picture')}</span><br>`}
+                <button type="button" id="pic-change-${i}" data-change="${i}" style="min-height:32px; padding:4px 10px">Change</button> ${mediaCues.length > 1 ? `<button type="button" id="pic-del-${i}" data-del="${i}" style="min-height:32px; padding:4px 10px">Remove</button>` : ''}</div></div>`).join(''));
+            el('picture-file-btn').textContent = mediaCues.length ? 'Add another picture' : 'Choose a picture';
+            [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist']].forEach(([mine, real]) => { if (document.activeElement !== el(mine)) el(mine).value = el(real).value; });
+            el('simple-lang-wrap').classList.toggle('hidden', !!projectLanguages);
+            setHtml(el('simple-lang'), Object.entries(LANGUAGE_NAMES).map(([c, name]) => `<option value="${c}" ${c === guideLang() ? 'selected' : ''}>${esc(name)}</option>`).join(''));
+
+            // Who reads it: natural voices, and those of this device that speak the language
+            const lang = guideLang(), spoken = new Set(order.map(voiceOf));
+            const voices = [...naturalVoices(), ...deviceVoices().filter(([v, name]) => v === 'device:' || new RegExp(`\\(${lang}\\b`, 'i').test(name)).map(([v, name]) => [v, v === 'device:' ? 'Voice of the visitor’s device' : name]), ['none', 'Nobody yet (subtitles only)']];
+            let voice = spoken.size === 1 ? [...spoken][0] : spoken.size ? 'mixed' : scriptVoice.value;
+            if (!voices.some(([v]) => v === voice)) voices.unshift([voice, { main: 'The recording', recording: 'Your recordings', mixed: 'Different voices' }[voice] || (voice.startsWith('natural:') ? 'Natural voice (already made)' : 'A device voice')]);
+            setHtml(el('simple-voice'), optionList(voices, voice));
+            el('simple-voice').value = voice;
+            el('simple-voice').disabled = langBusy;
+
+            // The parts
+            const list = el('part-list');
+            [...partCards].forEach(([id, card]) => { if (!order.some(c => c.id === id) || card.clip !== order.find(c => c.id === id)) { card.remove(); partCards.delete(id); } });
+            order.forEach((clip, i) => {
+                let card = partCards.get(clip.id);
+                if (!card) { card = makePartCard(clip); card.clip = clip; partCards.set(clip.id, card); }
+                if (list.children[i] !== card) list.insertBefore(card, list.children[i] || null);
+                const q = (c) => card.querySelector(c), n = i + 1, view = focusOf(clip), aiming = pointing === clip, own = voiceOf(clip);
+                card.classList.toggle('current', clip === selectedClip);
+                q('.p-name').textContent = `Part ${n}${own === 'none' ? ', no voice yet' : own === 'recording' ? ', your recording' : ''}`;
+                const text = q('.p-text');
+                if (document.activeElement !== text && text.value !== clipText(clip)) text.value = clipText(clip);
+                text.rows = Math.min(8, Math.max(2, Math.ceil(text.value.length / 46)));
+                text.setAttribute('aria-label', `Text of part ${n}`);
+                [['.p-up', 'Move part up', i === 0], ['.p-down', 'Move part down', i === order.length - 1], ['.p-del', 'Delete part', false]].forEach(([c, label, off]) => { q(c).setAttribute('aria-label', `${label} (${n})`); q(c).title = label; q(c).disabled = off; });
+                q('.p-point').textContent = aiming ? 'Stop pointing' : view ? '✓ Points at it' : 'Point at it';
+                q('.p-point').classList.toggle('on', !!view || aiming);
+                q('.p-play').disabled = langBusy;
+                q('.p-aim').classList.toggle('hidden', !aiming);
+                q('.p-aim-set').classList.toggle('hidden', !aim);
+                q('.p-clear').classList.toggle('hidden', !aim);
+                if (aiming) {
+                    q('.p-aim-hint').textContent = aim ? 'Tap somewhere else to move it, or drag outwards to change its size.' : 'Tap what this part is about on the picture.';
+                    q('.p-done').textContent = aim ? 'Done, try it' : 'Cancel';
+                    if (aim) { q('.p-look').value = aim.type === 'none' ? 'none none' : `circle ${aim.effect}`; q('.p-zoom').value = aim.zoom; }
+                }
+            });
+            el('simple-text-label').textContent = order.length ? 'And then?' : 'What would you say in front of it?';
+            el('simple-listen').disabled = !order.length;
+            const banner = el('point-banner');
+            banner.classList.toggle('hidden', !pointing || !!aim);
+            banner.textContent = 'Tap what this part is about';
+        }
+        el('path').onclick = (e) => { const b = e.target.closest('button'); if (b) STEPS[+b.id.slice(5)][2](); };
+        function listen() {
+            if (!clips.length) return;
+            stopPointing();
+            if (!player.paused) return player.pause();
+            playUntil = null;
+            seen.listen = true;
+            player.seek(0);
+            player.play();
+            renderSimple();
+        }
+        el('simple-listen').onclick = listen;
+        ['play', 'pause'].forEach(ev => player.on(ev, () => { if (ev === 'play' && pointing) stopPointing(); el('simple-listen').textContent = player.paused ? 'Listen from the start' : 'Pause'; partCards.forEach(card => { card.querySelector('.p-play').textContent = !player.paused && card.clip === selectedClip && playUntil !== null ? 'Pause' : 'Play'; }); }));
+        [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist']].forEach(([mine, real]) => { el(mine).oninput = () => { el(real).value = el(mine).value; syncPlayerMetadata(); }; });
+        el('simple-lang').onchange = (e) => { el('meta-lang').value = e.target.value; el('meta-lang').dispatchEvent(new Event('change')); };
+        el('simple-voice').onchange = (e) => {
+            const value = e.target.value, recorded = clips.some(c => voiceOf(c) === 'recording');
+            if (['main', 'recording', 'mixed'].includes(value)) return;
+            if ([...scriptVoice.options].some(o => o.value === value)) scriptVoice.value = value;
+            if (!clips.length) return;
+            if (recorded && !confirm('This also replaces the voice you recorded. Continue?')) { el('simple-voice').dataset.html = ''; return renderSimple(); }
+            voiceClips(inOrder(), value);
+        };
+        el('simple-add').onclick = () => {
+            const known = new Set(clips), last = inOrder().pop(), after = last && focusOf(last);
+            const mostly = last && voiceOf(last);
+            if (mostly && [...scriptVoice.options].some(o => o.value === mostly)) scriptVoice.value = mostly;
+            addClips(el('simple-text'), true, scriptVoice.value);
+            const first = inOrder().find(c => !known.has(c));
+            if (!first) return;
+            if (after) setFocus(first, null); // starts with the whole picture again
+            renderSimple();
+            partCards.get(first.id)?.scrollIntoView({ block: 'nearest' });
+        };
+
+        // Pictures
+        let changingPicture = -1;
+        const kindOf = (name, mime = '') => (/^video/.test(mime) || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(name) ? 'video' : /\.(glb|gltf)(\?|$)/i.test(name) ? 'model3d' : 'image');
+        // A picture is shown until the next one starts.
+        function showFrom(cue, start) {
+            cue.start = start;
+            const others = mediaCues.filter(c => c !== cue), after = others.filter(c => (c.start || 0) > start).map(c => c.start);
+            others.forEach(c => { if ((c.start || 0) < start && (c.end ?? Infinity) > start) c.end = start; });
+            cue.end = after.length ? Math.min(...after) : Math.max(start + 15, ...clips.map(c => c.end));
+        }
+        function setPicture(src, name, mime) {
+            const label = decodeURIComponent(name.split(/[\\/:]/).pop() || '').replace(/\.\w+$/, '').replace(/_/g, ' ') || 'Picture';
+            if (changingPicture >= 0 && mediaCues[changingPicture]) Object.assign(mediaCues[changingPicture], { src, label, type: kindOf(name, mime) });
+            else {
+                const cue = { id: `cue-${Date.now()}`, type: kindOf(name, mime), label, src, muted: true, autoRotate: true };
+                const at = selectedClip && clips.includes(selectedClip) ? selectedClip.start : inOrder().find(c => !mediaCues.some(m => Math.abs((m.start || 0) - c.start) < 0.05))?.start;
+                mediaCues.push(cue);
+                showFrom(cue, mediaCues.length === 1 ? 0 : at ?? Math.max(0, ...mediaCues.slice(0, -1).map(c => c.end || 0)));
+            }
+            changingPicture = -1;
+            activeCueKey = '';
+            renderMediaCues();
+            scheduleSave();
+        }
+        el('picture-file-btn').onclick = () => { changingPicture = -1; el('picture-file').click(); };
+        el('picture-file').onchange = (e) => { const f = e.target.files[0]; if (f) setPicture(registerFile(f), f.name, f.type); e.target.value = ''; };
+        el('picture-link-form').onsubmit = (e) => {
+            e.preventDefault();
+            const link = el('picture-link').value.trim();
+            if (!link) return;
+            setPicture(link, link);
+            el('picture-link').value = '';
+        };
+        el('picture-list').onclick = (e) => {
+            const { change, del } = e.target.dataset;
+            if (change) { changingPicture = +change; el('picture-file').click(); }
+            if (del) { mediaCues.splice(+del, 1); activeCueKey = ''; renderMediaCues(); }
+        };
+        el('picture-list').onchange = (e) => {
+            const cue = mediaCues[+e.target.dataset.from], clip = clips.find(c => c.id === e.target.value);
+            if (!cue || !clip) return;
+            showFrom(cue, clip.start);
+            activeCueKey = '';
+            renderMediaCues();
+            player.seek(clip.start);
+        };
+        el('example-shepherds').onclick = () => el('load-shepherds').click();
+        el('example-garden').onclick = () => el('load-default-json').click();
+
+        // Publishing
+        function openPublish() {
+            stopPointing();
+            player.pause();
+            const order = inOrder(), silent = order.filter(c => voiceOf(c) === 'none').length, device = order.filter(c => voiceOf(c).startsWith('device:')).length;
+            const uploads = collectSources(buildProject(), src => isLocalUpload(src) || src.startsWith('data:')).found.length;
+            const old = projectLanguages ? Object.keys(projectLanguages).filter(c => changesFor(c).length) : [];
+            el('publish-notes').innerHTML = [
+                !mediaCues.some(c => c.src) && 'There is no picture yet.',
+                !el('meta-title').value.trim() && 'The guide has no title yet.',
+                silent && `${count(silent, 'part')} without a voice: visitors only read ${silent === 1 ? 'it' : 'them'}.`,
+                device && 'It is read by the voice of each visitor’s device, which differs from one to another.',
+                ...old.map(c => `${languageName(c)} is not up to date with the original.`)
+            ].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
+            el('publish-link').disabled = uploads > 0;
+            el('publish-link-note').textContent = uploads ? 'Not possible for this guide: a link has no room for uploaded files, recordings or natural voices.' : 'The guide travels inside the link itself. Nothing to download or upload.';
+            pane.classList.add('in-publish');
+            el('publish-panel').classList.remove('hidden');
+            pane.scrollTop = 0;
+            el('publish-title').focus({ preventScroll: true });
+        }
+        const closePublish = () => { pane.classList.remove('in-publish'); el('publish-panel').classList.add('hidden'); renderSimple(); };
+        el('publish').onclick = openPublish;
+        el('publish-close').onclick = closePublish;
+        ['publish-html', 'publish-link'].forEach(id => el(id).addEventListener('click', () => { seen.publish = true; }));
+
+        const VIEW_KEY = 'emuse_audioguide_view';
+        function setView(toSimple) {
+            stopPointing();
+            simple = toSimple;
+            document.body.classList.toggle('simple', simple);
+            el('view-toggle').textContent = simple ? 'Advanced' : 'Simple view';
+            el('view-toggle').title = simple ? 'Show the timeline and all the controls' : 'Show only what is needed to make a guide';
+            el('project-tools').open = !simple;
+            playUntil = null;
+            renderSimple();
+            render();
+        }
+        el('view-toggle').onclick = () => { setView(!simple); try { localStorage.setItem(VIEW_KEY, simple ? 'simple' : 'advanced'); } catch (_) { /* only for this visit */ } };
+
         renderMediaCues();
         renderAudioTracks();
         renderTextCues();
         populateVoices();
+        setView(localStorage.getItem(VIEW_KEY) !== 'advanced');
         renderClips();
         syncAnnoLayerUI();
 
@@ -2653,11 +3166,12 @@
             if (saved && (localStorage.getItem(BLANK_KEY) || !isUntouched(parseSnapshot(saved)))) {
                 await restoreStoredFiles(saved);
                 applySnapshot(saved);
-            } else if (!localStorage.getItem(BLANK_KEY)) await loadDemo();
+            } else startBlank();
         } catch (err) { console.error('Could not restore autosave:', err); }
         autosaveReady = true;
         saveSnapshot();
         renderLanguages();
+        renderSimple();
         findStudio();
         await openEditLink();
         window.addEventListener('hashchange', openEditLink);

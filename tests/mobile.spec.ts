@@ -81,8 +81,7 @@ test.describe('edit link', () => {
     await other.goto(link);
     await expect(other.locator('#meta-title')).toHaveValue('Guida è bella');
     await expect(other).toHaveURL(/editor\.html$/);
-    await other.click('.tab-btn[data-tab="info"]');
-    await other.fill('#meta-title', 'Mine');
+    await other.fill('#simple-title', 'Mine');
     await other.waitForTimeout(500);
     await other.reload();
     await expect(other.locator('#meta-title')).toHaveValue('Mine');

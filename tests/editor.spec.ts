@@ -91,7 +91,7 @@ test('a published page carries only its own pictures', async ({ page }) => {
     mediaCues: [{ type: 'image', src: 'https://example.com/a.png', start: 0, end: 5 }], annotations: [],
   })) });
   await expect(page.locator('#meta-title')).toHaveValue('Solo');
-  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#publish-html')]);
+  const [file] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#publish'); await page.click('#publish-html'); })()]);
   const html = require('fs').readFileSync(await file.path(), 'utf8');
   expect(html).toContain('https://example.com/a.png');
   expect(html).not.toContain('data:image');

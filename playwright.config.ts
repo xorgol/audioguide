@@ -11,10 +11,10 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:8181',
     trace: 'on-first-retry',
     headless: true,
-    // Start the editor empty; without this it opens the demo project.
+    // Start the editor in the advanced view, where every control is.
     storageState: {
       cookies: [],
-      origins: [{ origin: 'http://127.0.0.1:8181', localStorage: [{ name: 'emuse_audioguide_blank', value: '1' }] }],
+      origins: [{ origin: 'http://127.0.0.1:8181', localStorage: [{ name: 'emuse_audioguide_blank', value: '1' }, { name: 'emuse_audioguide_view', value: 'advanced' }] }],
     },
   },
   projects: [

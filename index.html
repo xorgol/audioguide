@@ -216,7 +216,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView } from "./player.js";
+      import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, mapTime, sentencesOf, timesIn } from "./player.js";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -596,7 +596,8 @@
               easing: k.easing ?? 'linear',
               points: Array.isArray(k.points) ? k.points : [],
               cameraOrbit: k.cameraOrbit || '',
-              cameraTarget: k.cameraTarget || ''
+              cameraTarget: k.cameraTarget || '',
+              home: k.home
             });
 
             let projectData = window.__EMBEDDED_PROJECT__ || null;
@@ -646,9 +647,20 @@
                     langSel.appendChild(opt);
                   });
                   langSel.classList.remove('hidden');
+                  const mainLang = projectData.metadata?.language || codes[0];
+                  let shownLang = mainLang;
                   langSel.onchange = async () => {
                     const L = projectData.languages[langSel.value];
                     if (!L) return;
+                    // Pictures and effects go with the sentences, which come at other times in this language.
+                    const inThisLanguage = (item) => ({ ...item, ...timesIn(item, langSel.value, mainLang, projectData.languages) });
+                    if (Array.isArray(projectData.mediaCues)) mediaCues = projectData.mediaCues.map(inThisLanguage);
+                    if (Array.isArray(projectData.annotations)) {
+                      annotations = projectData.annotations.map(anno => ({ ...anno, keyframes: (anno.keyframes || []).map(normalizeKf).map(inThisLanguage).sort((a, b) => a.time - b.time) }));
+                      window.annotations = annotations;
+                    }
+                    const at = mapTime(player.currentTime, sentencesOf(projectData.languages, shownLang), sentencesOf(projectData.languages, langSel.value));
+                    shownLang = langSel.value;
                     if (L.title) {
                       document.getElementById('artwork-title').textContent = L.title;
                       document.title = `${L.title} | E-MUSE`;
@@ -663,6 +675,7 @@
                     const narration = narrationOf(tracks);
                     extraAudioTracks = loadExtraTracks(tracks);
                     player.setSource(assetUrl(narration));
+                    if (Math.abs(at - player.currentTime) > 0.05) player.seek(at); // go on from the same sentence
                     player.setVolume(tracks?.[0]?.volume);
                     let timing = null;
                     if (hasWords(L.timing)) timing = L.timing;

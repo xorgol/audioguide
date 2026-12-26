@@ -20,6 +20,7 @@ async function openEditor(page: Page, data: unknown = project) {
   await expect.poll(() => page.evaluate(() => localStorage.getItem('emuse_audioguide_autosave'))).not.toBeNull();
   await page.setInputFiles('#import-file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await expect(page.locator('#meta-title')).toHaveValue('Prova');
+  await expect.poll(() => page.evaluate(() => (window as any).player.audio.readyState)).toBeGreaterThan(0); // the timeline is redrawn when the length is known
 }
 const saved = async (page: Page) => {
   await page.waitForTimeout(500);

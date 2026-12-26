@@ -68,9 +68,9 @@ test('natural voices replace the device voice, and everything waits for a longer
   const voices = p.audioTracks.filter((t: any) => t.clip);
   expect(voices.map((t: any) => [t.type, t.natural, t.duration])).toEqual([[undefined, 'en-woman', 2], [undefined, 'en-woman', 6], [undefined, 'en-woman', 2]]);
   expect(voices[0].src).toMatch(/^stored-file:/);
-  // The second clip is 6 s instead of 3: what follows moves 2.3 s, and the effect on it lasts longer.
+  // The second clip is 6 s instead of 3: what follows moves 2.3 s, and an effect near its end stays near its end.
   expect(starts(p)).toEqual([0, 4, 10.3]);
-  expect(times(p)).toEqual([4, 9.1, 10.3, 12.3]);
+  expect(times(p)).toEqual([4, 9.6, 10.3, 12.3]);
   expect([p.textCues[0].start, p.audioTracks.find((t: any) => t.id === 'bg').start]).toEqual([10.3, 10.3]);
 
   // New text gets a new voice.
@@ -106,16 +106,17 @@ test('a guide becomes a guide in two languages that share the effects', async ({
 
   const p = await saved(page);
   expect(Object.values(p.languages).map((l: any) => l.label)).toEqual(['English', 'Italiano']);
-  // The first Italian clip is 5 s and had 4: both languages and the effects move by 1.3 s.
-  for (const l of ['it', 'en']) expect(starts(p.languages[l])).toEqual([0, 5.3, 9.3]);
-  expect(times(p)).toEqual([5.3, 8.1, 9.3, 11.3]);
-  expect(p.languages.en.audioTracks.filter((t: any) => t.clip).map((t: any) => [t.ttsText, t.start])).toEqual([['one two three.', 0], ['four five six.', 5.3], ['seven eight.', 9.3]]);
-  expect(p.languages.en.textCues[0]).toMatchObject({ text: 'Label', start: 9.3 });
-  expect(p.languages.it.textCues[0]).toMatchObject({ text: 'LABEL', start: 9.3 });
+  // Italian takes 5, 3 and 2 s instead of 3, 3 and 2: it keeps the pauses, at its own pace, and English stays as it was.
+  expect(starts(p.languages.it)).toEqual([0, 6, 10]);
+  expect(starts(p.languages.en)).toEqual([0, 4, 8]);
+  expect(times(p)).toEqual([6, 8.8, 10, 12]);
+  expect(p.languages.en.audioTracks.filter((t: any) => t.clip).map((t: any) => [t.ttsText, t.start])).toEqual([['one two three.', 0], ['four five six.', 4], ['seven eight.', 8]]);
+  expect(p.languages.en.textCues[0]).toMatchObject({ text: 'Label', start: 8 });
+  expect(p.languages.it.textCues[0]).toMatchObject({ text: 'LABEL', start: 10 });
   expect(p.languages.it.audioTracks.filter((t: any) => t.src === 'park-ambience.mp3')).toHaveLength(1);
 
   // The published page has both languages, with the voices inside it.
-  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#publish-html')]);
+  const [file] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#publish'); await page.click('#publish-html'); })()]);
   const path = test.info().outputPath('guide.html');
   await file.saveAs(path);
   const visitor = await context.newPage();
@@ -127,14 +128,19 @@ test('a guide becomes a guide in two languages that share the effects', async ({
   await visitor.goto('file://' + path);
   await expect(visitor.locator('#artwork-title')).toHaveText('Guida');
   await expect(visitor.locator('.word').first()).toHaveText('ONE ');
-  await visitor.evaluate(() => (window as any).player.seek(5.3));
+  await visitor.evaluate(() => (window as any).player.seek(6));
   await visitor.click('.em-play');
   await expect.poll(() => visitor.evaluate(() => (window as any).heard)).toContain(3);
+  await visitor.evaluate(() => { (window as any).player.pause(); (window as any).player.seek(7.5); });
   await visitor.selectOption('#lang-select', 'en');
   await expect(visitor.locator('#artwork-title')).toHaveText('Guide');
-  await expect(visitor.locator('.word').first()).toHaveText('one ');
+  // Same sentence, and effects at the English times.
+  await expect.poll(() => visitor.evaluate(() => (window as any).player.currentTime)).toBeCloseTo(5.5, 1);
+  expect(await visitor.evaluate(() => (window as any).annotations[0].keyframes.map((k: any) => k.time))).toEqual([4, 6.8, 8, 10]);
+  await expect(visitor.locator('#subtitle-container .active')).toHaveText('five ');
 
   // And the language can be taken out again.
+  await page.click('#publish-close');
   page.on('dialog', (d) => d.accept());
   await page.click('#lang-remove');
   await expect(page.locator('#meta-title')).toHaveValue('Guide');
@@ -242,4 +248,44 @@ test('the Shepherds demo loads with its three languages and voices, and Undo bri
   const files = Object.values(p.languages).flatMap((l: any) => l.audioTracks.filter((t: any) => t.clip).map((t: any) => t.src));
   expect(new Set(files).size).toBe(21);
   for (const f of files) expect((await page.request.get('/' + f)).status(), f).toBe(200);
+});
+
+test.describe('in the simple view', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('one choice gives every part a voice, and a second language keeps what each part points at', async ({ page }) => {
+    const asked = await fakeStudio(page);
+    await page.goto('/editor.html');
+    await expect(page.locator('#simple-voice')).toHaveValue('natural:en-woman');
+    await page.setInputFiles('#picture-file', 'carmignano.png');
+    await expect(page.locator('#artwork-image-bg')).toBeVisible();
+    await page.fill('#simple-text', 'one two three.\n\nfour five six.');
+    await page.click('#simple-add');
+    await done(page);
+    expect(asked.map((a) => [a.voice, a.text])).toEqual([['en-woman', 'one two three.'], ['en-woman', 'four five six.']]);
+    const part = page.locator('.part').nth(1);
+    await part.locator('.p-point').click();
+    const box = (await page.locator('#artwork-stage').boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await part.locator('.p-done').click();
+
+    await page.click('#lang-add');
+    await expect(page.locator('#simple-view')).toBeHidden();
+    await page.check('[name="tr-lang"][value="it"]');
+    await page.click('#tr-start');
+    await page.click('#flow-to-voice');
+    await page.click('#tr-create');
+    await expect(page.locator('#flow-ready')).toContainText('Italiano is ready');
+    await page.click('#flow-fix');
+    await expect(part.locator('textarea')).toHaveValue('FOUR FIVE SIX.');
+    await expect(part.locator('.p-point')).toHaveText('✓ Points at it');
+    await expect(page.locator('.part').nth(0).locator('.p-point')).toHaveText('Point at it');
+    await expect(page.locator('#simple-voice')).toHaveValue('natural:it-man');
+
+    // Nobody, and back again.
+    await page.selectOption('#simple-voice', 'none');
+    await expect(page.locator('.part').nth(0).locator('.p-name')).toContainText('no voice yet');
+    await page.selectOption('#simple-voice', 'natural:it-man');
+    await done(page);
+    expect(asked.at(-1)).toMatchObject({ voice: 'it-man', text: 'FOUR FIVE SIX.' });
+  });
 });

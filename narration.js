@@ -55,7 +55,7 @@ export function clipsFromTiming(timing) {
   const saved = timing && Array.isArray(timing.clips) ? timing.clips : null;
   if (saved && saved.reduce((n, c) => n + c.count, 0) === words.length) {
     let at = 0;
-    return saved.map(({ id, start, end, count: n }) => ({ id, start, end, words: words.slice(at, (at += n)) }));
+    return saved.map(({ id, part, start, end, count: n }) => ({ id, ...(part && { part }), start, end, words: words.slice(at, (at += n)) }));
   }
   return sentences(words);
 }
@@ -65,7 +65,7 @@ export function timingFromClips(clips) {
   const sorted = [...clips].sort((a, b) => a.start - b.start);
   return {
     words: sorted.flatMap((c) => c.words),
-    clips: sorted.map((c) => ({ id: c.id, start: c.start, end: c.end, count: c.words.length })),
+    clips: sorted.map((c) => ({ id: c.id, ...(c.part && { part: c.part }), start: c.start, end: c.end, count: c.words.length })),
   };
 }
 
@@ -119,7 +119,7 @@ export function splitClip(clip, time) {
   const k = clip.words.findIndex((w) => (w.start + w.end) / 2 >= time);
   if (k < 1) return null;
   const cut = round((clip.words[k - 1].end + clip.words[k].start) / 2);
-  const second = { id: newClipId(), start: clip.words[k].start, end: clip.end, words: clip.words.slice(k) };
+  const second = { id: newClipId(), part: clip.part || clip.id, start: clip.words[k].start, end: clip.end, words: clip.words.slice(k) };
   clip.words = clip.words.slice(0, k);
   clip.end = clip.words[k - 1].end;
   return { second, cut };

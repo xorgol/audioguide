@@ -15,6 +15,17 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - **Flexible Loading:** Loads `audioguide.json` (or `?project=<url>`, `#project=<base64>`, or embedded `window.__EMBEDDED_PROJECT__`), and falls back to `annotations.json` + `timing.json` + `carmignano.png` + `demo.mp3`. `timing.json` is only used with the `demo.mp3` narration; for other recordings, import captions in the editor.
 
 ### Audioguide Studio (`editor.html`)
+Write what you would say in front of the artwork, point at what you mean, and publish it in several languages.
+
+- **Five steps:** `Picture`, `Write`, `Point`, `Listen`, `Publish`. The strip at the top shows what is done and what comes next.
+- **Picture:** upload one or paste a link. With more than one, choose the part each is shown from.
+- **What you say:** each paragraph becomes a part, with its own subtitles. One menu chooses who reads the whole guide; any part can also be recorded.
+- **Point at it:** press it on a part, then tap the picture. Drag outwards for a larger circle, choose how close to go, and whether the rest is blurred or grey. It stays with that part when parts are moved, rewritten or translated.
+- **Publish:** downloads the guide as one file, or copies a link to it.
+- **Languages** and **examples** work the same way in both views, and a guide can go back and forth between them. The view is remembered.
+
+`Advanced` shows the timeline and every control:
+
 - **Multitrack Timeline:**
   - Individual rows for **Media** (`M1`, `M2`, …), **Audio** (`A1`, `A2`, …), **Text** (`T1`, `T2`, …), and **FX / Annotations** (`FX1`, `FX2`, …).
   - The narration (`Script`) and FX rows come first, so they stay in view above the other tracks.
@@ -30,18 +41,18 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
   - Write or paste narration: each paragraph becomes a clip on the timeline with its own subtitles, shown in the preview.
   - Each clip is spoken by a natural voice (see below), by the device voice, by a microphone recording made for it, or by nobody yet (subtitles only). No main recording is needed.
   - The transcript of a recording (imported `.vtt` / `timing.json`) appears as clips too. Moving, deleting or re-voicing one cuts the recording into clips, after asking.
-  - Drag clips to rearrange them; those in the way are pushed along. Split a clip at the playhead.
+  - Drag clips to rearrange them; those in the way are pushed along. Pictures, zooms, effects and texts go with the sentence they belong to. Split a clip at the playhead.
 - **Info Tab:** Edit `title`, `artist`, `language`, and `description` (synced live to the player).
-- **Languages (bar above the tabs):** shows every language version and which one you are editing.
+- **Languages (bar at the top):** shows every language version and which one you are editing.
   - `+ Add language` leads through four steps: pick the language, check the translated text next to the original, choose the voice, listen.
-  - All languages share the pictures and effects; if a sentence takes longer in one of them, everything after it waits, in every language.
+  - All languages share the pictures and effects. These go with the sentences, so each language keeps its own pace.
   - When the original changes later, its translations are marked `to update`, and `Update` goes through only the texts that changed.
   - Translation is done by `studio.py` (see below) or by the browser's own translator (desktop Chrome); otherwise type or paste it.
 - **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (Wikipedia/Wikimedia Commons file pages, GitHub `blob` and Dropbox share links work as they are). The last picture stays on screen until another one starts.
 - **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), add text read by the device voice, with its subtitles (`Voice Synth`; edit it afterwards in the Script tab), or mix tracks into a downloadable `.wav` (`Mix WAV`).
 - **Text Tab:** Add timed text overlays such as titles.
-- **Phones and tablets:** the picture stays on top, the tabs sit at the bottom of the screen, and the timeline folds away.
-- **Demo Project:** Opens on the first visit; `Load a demo` brings it back at any time, or opens the *Adoration of the Shepherds* (`shepherds/`), with natural voices in three languages. `New` starts empty.
+- **Phones and tablets:** the picture stays on top. In the advanced view the tabs sit at the bottom of the screen, and the timeline folds away.
+- **Examples:** The first visit starts with an empty guide and offers two finished ones. `Load a demo`, under `Save, move or open a project`, opens the feature tour at any time, or the *Adoration of the Shepherds* (`shepherds/`), with natural voices in three languages. `New` starts empty.
 - **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
 
 ## Natural Voices and Translation (`studio.py`)
@@ -74,12 +85,14 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 
 ## Exporting & Publishing
 
+`Publish` holds the two ways to give a guide to visitors; the rest is under `Save, move or open a project`.
+
 - **Export Project (`audioguide.json`):** Saves metadata, media cues, audio tracks, text cues, timing data, languages, and all annotation layers. Uploaded files are included as Base64 data URLs.
   - To continue on another device, open that file there with `Import Project`. On phones, `Export Project` opens the share sheet.
 - **Copy Edit Link:** Packs the project into a link that opens in the editor on another device. It holds the project as it was when copied, and has no room for uploaded files, recordings or natural voices: use `Export Project` for those.
 - **Export Annotations (`annotations.json`):** Exports only the annotation keyframes.
-- **Publish Link:** Encodes the project into `index.html#project=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
-- **Publish HTML Page:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.
+- **Publish › Copy and open the link:** Encodes the project into `index.html#project=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
+- **Publish › Download the guide:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.
 
 ## Project Structure
 

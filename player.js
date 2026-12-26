@@ -20,6 +20,52 @@ export function resolveSource(src) {
   return silences.get(src);
 }
 
+// Pictures and effects belong to what is being said, not to a second on the clock. Every language has its own pace:
+// a time in one is found in another through the sentences (narration clips) they have in common.
+// The clips of a language, as { key, start, end }. The key is the clip of the original it was translated from.
+export function sentencesOf(languages, code) {
+  const L = languages && languages[code];
+  const spans = new Map();
+  ((L && L.timing && L.timing.clips) || []).forEach((c) => {
+    let key = c.part || c.id; // a clip cut in two still counts as one sentence
+    for (let lang = L, hops = 0; lang && lang.from && hops < 9; lang = languages[lang.from], hops++) {
+      const rec = (lang.source || []).find((s) => s.kind === "clip" && s.id === key);
+      if (!rec) break;
+      key = rec.of;
+    }
+    const span = spans.get(key);
+    if (!span) spans.set(key, { key, start: c.start, end: c.end });
+    else { span.start = Math.min(span.start, c.start); span.end = Math.max(span.end, c.end); }
+  });
+  return [...spans.values()];
+}
+export function mapTime(time, from, to) {
+  if (!(time > 0)) return time;
+  const there = new Map(to.map((s) => [s.key, s]));
+  const pairs = from.filter((s) => there.has(s.key)).map((s) => ({ a: s, b: there.get(s.key) })).sort((p, q) => p.a.start - q.a.start);
+  if (pairs.length === 0) return time;
+  const along = (a0, a1, b0, b1) => (a1 > a0 ? b0 + ((time - a0) / (a1 - a0)) * (b1 - b0) : b0);
+  const i = pairs.findLastIndex((p) => p.a.start <= time);
+  const here = pairs[i], next = pairs[i + 1];
+  let out;
+  if (!here) out = along(0, next.a.start, 0, next.b.start);
+  else if (time <= here.a.end) out = along(here.a.start, here.a.end, here.b.start, here.b.end);
+  else if (!next) out = here.b.end + time - here.a.end;
+  else if (next.b.start >= here.b.end) out = along(here.a.end, next.a.start, here.b.end, next.b.start);
+  // The two sentences around it were put in another order: stay with the nearer one.
+  else if (time - here.a.end <= next.a.start - time) out = here.b.end + time - here.a.end;
+  else out = Math.max(0, next.b.start - (next.a.start - time));
+  return Math.round(out * 100) / 100;
+}
+// The times of a keyframe ({ time }) or picture ({ start, end }) in a language. `home` holds the language they were set in
+// and their times there; without it, they were set in `current`.
+export const TIME_KEYS = ["time", "start", "end"];
+export function timesIn(item, code, current, languages) {
+  const home = item.home && languages && languages[item.home.lang] ? item.home : { ...item, lang: current };
+  const from = home.lang === code ? null : sentencesOf(languages, home.lang), to = from && sentencesOf(languages, code);
+  return Object.fromEntries(TIME_KEYS.filter((k) => typeof home[k] === "number").map((k) => [k, from ? mapTime(home[k], from, to) : home[k]]));
+}
+
 // Give each track its audio element. Narration clips cut from one recording share a single element.
 export function attachAudio(tracks, toUrl = (src) => src) {
   tracks.forEach((tr) => {
