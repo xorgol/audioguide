@@ -50,6 +50,9 @@ Write what you would say in front of the artwork, point at what you mean, and pu
   - Translation is done by `studio.py` (see below) or by the browser's own translator (desktop Chrome); otherwise type or paste it.
 - **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (Wikipedia/Wikimedia Commons file pages, GitHub `blob` and Dropbox share links work as they are). The last picture stays on screen until another one starts.
 - **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), add text read by the device voice, with its subtitles (`Voice Synth`; edit it afterwards in the Script tab), or mix tracks into a downloadable `.wav` (`Mix WAV`).
+  - **Volume and position over time:** each track has keyframes for its gain (in dB) and, with `Place in space`, for where the sound comes from: drag it around the listener, or type metres to the right, in front and above. Best with headphones. The timeline shows the gain as a line, with keyframes to drag.
+  - Without a main recording, the keyframes of track 1 are for the whole written narration. Keyframes go with the sentences, are played by the published page, and are in the WAV mix.
+  - Text read by the device voice only takes the volume it starts with. Files on sites that do not allow processing can only get quieter; upload them instead.
 - **Text Tab:** Add timed text overlays such as titles.
 - **Phones and tablets:** the picture stays on top. In the advanced view the tabs sit at the bottom of the screen, and the timeline folds away.
 - **Examples:** The first visit starts with an empty guide and offers two finished ones. `Load a demo`, under `Save, move or open a project`, opens the feature tour at any time, or the *Adoration of the Shepherds* (`shepherds/`), with natural voices in three languages. `New` starts empty.

@@ -20,7 +20,7 @@
         margin: 0; padding: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         background-color: var(--bg-color); color: var(--text-color);
-        display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+        display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
       }
 
       header {
@@ -216,7 +216,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, mapTime, sentencesOf, timesIn } from "./player.js";
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, mapTime, sentencesOf, timesIn } from "./player.js";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -241,6 +241,7 @@
         let mediaCues = null; // until a project or the demo is loaded
         let textCues = [];
         let extraAudioTracks = [];
+        let mainAudioTrack = null;
         let activeCueKey = '';
         let activeMediaType = 'image';
         let timingData = null;
@@ -298,6 +299,7 @@
         });
 
         window.player = player;
+        const videoLayers = new VideoLayers([artworkBgVid, artworkFgVid], player);
         const mixer = new TrackMixer(player);
 
         // Toggle Display Mode
@@ -377,10 +379,6 @@
               if (type === 'image') artworkBgImg.alt = cue.label || document.getElementById('artwork-title').textContent;
               if (type === 'image' && artworkBgImg.getAttribute('src') !== src) {
                 [artworkBgImg, artworkFgImg].forEach(img => { img.style.visibility = 'hidden'; img.src = src; }); // not the old one while it loads
-              } else if (type === 'video' && artworkBgVid.getAttribute('src') !== src) {
-                artworkBgVid.src = artworkFgVid.src = src;
-                artworkBgVid.muted = cue.muted !== false;
-                artworkFgVid.muted = true;
               } else if (type === 'model3d') {
                 if (artworkModel3d.getAttribute('src') !== src) artworkModel3d.src = src;
                 if (cue.autoRotate === false) artworkModel3d.removeAttribute('auto-rotate');
@@ -390,16 +388,10 @@
             }
           }
 
-          if (isVideoMode) {
-            artworkBgVid.playbackRate = artworkFgVid.playbackRate = player.audio.playbackRate;
-            const ended = !!cue && currentTime > (cue.end ?? Infinity); // hold the last frame
-            const vidTime = cue ? Math.max(0, Math.min(currentTime, cue.end ?? Infinity) - (cue.start ?? 0)) : currentTime;
-            if (Math.abs(artworkBgVid.currentTime - vidTime) > 0.3) artworkBgVid.currentTime = artworkFgVid.currentTime = vidTime;
-            if (isPaused || ended) { artworkBgVid.pause(); artworkFgVid.pause(); } else { artworkBgVid.play().catch(()=>{}); artworkFgVid.play().catch(()=>{}); }
-          }
+          if (mediaCues) videoLayers.sync(mediaCues, cue, currentTime, isPaused, src => assetUrl(normalizeMediaUrl(src)));
 
           // 2b. Extra Audio Tracks Sync (including TTS)
-          mixer.sync(extraAudioTracks, currentTime, isPaused);
+          mixer.sync(extraAudioTracks, currentTime, isPaused, mainAudioTrack);
 
           // 2c. Text Cues Sync
           const tc = textCues.find(c => currentTime >= (c.start ?? 0) && currentTime <= (c.end ?? 0));
@@ -575,6 +567,7 @@
         const hasWords = (timing) => !!(timing && Array.isArray(timing.words));
         const narrationOf = (tracks) => (Array.isArray(tracks) && tracks[0] && tracks[0].src) || 'demo.mp3';
         const loadExtraTracks = (tracks) => {
+          mainAudioTrack = (tracks || [])[0] || null;
           const extra = (tracks || []).slice(1).map(tr => ({ ...tr, el: null }));
           attachAudio(extra, assetUrl);
           return extra;

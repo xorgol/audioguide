@@ -254,6 +254,68 @@ export class Player {
   }
 }
 
+// Volume and position of an audio track over time. `keyframes` holds { time, gain, x, y, z }: the gain multiplies the volume
+// of the track. With `spatial`, the sound comes from x metres to the right of the listener, y in front and z above;
+// `pos` is the place when there are no keyframes.
+export const hasShape = (tr) => !!tr && (!!tr.spatial || (tr.keyframes || []).length > 0);
+export function shapeAt(tr, time) {
+  const full = (k) => ({ gain: k.gain ?? 1, x: k.x ?? 0, y: k.y ?? 1, z: k.z ?? 0 });
+  const keys = (tr && tr.keyframes) || [];
+  if (keys.length === 0) return { ...full((tr && tr.pos) || {}), gain: 1 };
+  const i = keys.findLastIndex((k) => k.time <= time);
+  if (i === -1 || i === keys.length - 1) return full(keys[Math.max(0, i)]);
+  const a = full(keys[i]), b = full(keys[i + 1]), share = (time - keys[i].time) / (keys[i + 1].time - keys[i].time);
+  return Object.fromEntries(Object.keys(a).map((k) => [k, a[k] + (b[k] - a[k]) * share]));
+}
+// The Web Audio nodes that give a sound its volume and position.
+export class ShapeNodes {
+  constructor(ctx, out = ctx.destination) {
+    this.ctx = ctx;
+    this.out = out;
+    this.input = ctx.createGain();
+    this.dry = ctx.createGain();
+    this.input.connect(this.dry).connect(out);
+  }
+
+  // From now (`at` on the audio clock, `time` in the guide) on, follow the keyframes. They are handed over ahead of time,
+  // so the movement is smooth and goes on when the page is in the background.
+  follow(tr, volume, time, rate = 1, at = this.ctx.currentTime, fromStart = false) {
+    const spatial = !!(tr && tr.spatial);
+    if (spatial && !this.panner) {
+      this.panner = this.ctx.createPanner();
+      Object.assign(this.panner, { panningModel: "HRTF", distanceModel: "inverse", refDistance: 1, rolloffFactor: 1 });
+      this.wet = this.ctx.createGain();
+      this.input.connect(this.panner).connect(this.wet).connect(this.out);
+    }
+    this.dry.gain.value = spatial ? 0 : 1;
+    if (this.wet) this.wet.gain.value = spatial ? 1 : 0;
+    const settle = fromStart ? 0 : 0.03; // no clicks
+    const now = shapeAt(tr, time + settle * rate);
+    const later = ((tr && tr.keyframes) || []).filter((k) => k.time > time + settle * rate).map((k) => ({ when: at + (k.time - time) / rate, ...shapeAt({ keyframes: [k] }, k.time) }));
+    const params = [[this.input.gain, (s) => s.gain * volume]];
+    // Web Audio has y pointing up and z pointing backwards.
+    if (spatial) params.push([this.panner.positionX, (s) => s.x], [this.panner.positionY, (s) => s.z], [this.panner.positionZ, (s) => -s.y]);
+    params.forEach(([param, value]) => {
+      const before = param.value;
+      param.cancelScheduledValues(at);
+      param.setValueAtTime(fromStart ? value(now) : before, at);
+      if (settle) param.linearRampToValueAtTime(value(now), at + settle);
+      later.forEach((s) => param.linearRampToValueAtTime(value(s), s.when));
+    });
+  }
+}
+
+// The voice of this device to read a text with. Given only a language, some browsers use the voice of the system's language
+// all the same, so one that speaks it is looked for here. Undefined when the device has none.
+export function pickVoice(voices, voiceURI, lang) {
+  const chosen = voiceURI && voices.find((v) => v.voiceURI === voiceURI);
+  if (chosen || !lang) return chosen || undefined;
+  const tag = (l) => String(l).toLowerCase().replace(/_/g, "-"), want = tag(lang), base = want.split("-")[0];
+  const score = (v) => (v.default ? 8 : 0) + (tag(v.lang) === want ? 4 : 0) + (/premium|enhanced|natural|siri|google/i.test(v.name) ? 2 : 0)
+    - (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name) ? 6 : 0); // the robotic ones of Apple
+  return voices.filter((v) => tag(v.lang).split("-")[0] === base).sort((a, b) => score(b) - score(a))[0];
+}
+
 // Keeps the extra audio and text-to-speech tracks in step with the main player.
 export class TrackMixer {
   constructor(player, defaultLang = () => document.documentElement.lang) {
@@ -266,11 +328,19 @@ export class TrackMixer {
     this._waiting = null; // clip that is due while the one before is still being spoken
     this._elements = new Set();
     this._unlocked = new WeakSet();
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); // some browsers only start loading the list now
+    this._ctx = null; // Web Audio, only when a track has keyframes or a position
+    this._shapes = new WeakMap(); // audio element -> { nodes, state, anchor }
+    this._open = new Map(); // address -> may Web Audio use it? (undefined while finding out)
+    this._twin = null; // { src, el } the main narration, when it has keyframes
+    this.onblocked = () => {}; // a file on another site that only allows plain playback
+    player.on("pause", () => this._playing.forEach((el) => el.pause()));
     // Safari only plays an audio element later on if it was started once during a tap or key press.
     ["click", "keydown"].forEach((ev) => document.addEventListener(ev, () => this._unlock(), true));
   }
 
   _unlock() {
+    if (this._ctx && this._ctx.state !== "running") this._ctx.resume().catch(() => {});
     this._elements.forEach((el) => {
       if (this._unlocked.has(el) || !el.paused) return;
       this._unlocked.add(el);
@@ -280,8 +350,85 @@ export class TrackMixer {
     });
   }
 
-  // Call regularly with the extra tracks (everything but the main narration).
-  sync(tracks, time, isPaused) {
+  // False when a file is on a site that does not let other pages process its sound.
+  canShape(src) {
+    if (!src) return true;
+    const url = new URL(src, document.baseURI);
+    if (!this._open.has(url.href)) {
+      const local = url.protocol === "blob:" || url.protocol === "data:";
+      if (local || !/^http/.test(url.protocol) || url.origin === location.origin) this._open.set(url.href, local || /^http/.test(url.protocol));
+      else {
+        this._open.set(url.href, undefined);
+        const stop = new AbortController();
+        fetch(url.href, { signal: stop.signal }).then((res) => { stop.abort(); return res.ok; }, () => false).then((ok) => {
+          this._open.set(url.href, ok);
+          if (!ok) this.onblocked(src);
+        });
+      }
+    }
+    return this._open.get(url.href);
+  }
+
+  _canRoute(src) {
+    const open = this.canShape(src);
+    return !!open && !!this._ctx && this._ctx.state === "running";
+  }
+
+  // Set the volume of an element, through Web Audio once `shape` asks for more than a fixed volume.
+  _setSound(el, volume, shape, time) {
+    let s = this._shapes.get(el);
+    if (!s) {
+      if (!hasShape(shape) || !this._canRoute(el.src)) {
+        el.volume = Math.max(0, Math.min(1, volume * shapeAt(shape, time).gain));
+        return;
+      }
+      if (/^http/.test(el.src) && new URL(el.src).origin !== location.origin) {
+        el.crossOrigin = "anonymous";
+        el.src = el.src; // load it again, this time allowed for processing
+      }
+      s = { nodes: new ShapeNodes(this._ctx) };
+      this._ctx.createMediaElementSource(el).connect(s.nodes.input);
+      this._shapes.set(el, s);
+    }
+    el.volume = 1;
+    const rate = this.player.audio.playbackRate, anchor = this._ctx.currentTime - time / rate;
+    const state = JSON.stringify([volume, rate, shape && [shape.spatial, shape.pos, shape.keyframes]]);
+    if (s.state === state && Math.abs(anchor - s.anchor) < 0.1) return;
+    Object.assign(s, { state, anchor });
+    s.nodes.follow(shape, volume, time, rate);
+  }
+
+  // The main narration is the clock. When it has keyframes it runs silently, and a second element is heard instead:
+  // an element handed to Web Audio can never be taken back, not even when another file is loaded into it.
+  _syncMain(main, time) {
+    const audio = this.player.audio;
+    let twin = null;
+    if (main && !isSilence(main.src) && hasShape(main) && this._canRoute(audio.src)) {
+      if (!this._twin || this._twin.src !== audio.src) {
+        this._twin = { src: audio.src, el: new Audio(audio.src) };
+        this._twin.el.preload = "auto";
+      }
+      twin = { ...main, el: this._twin.el, start: 0, trimStart: 0, duration: 0 };
+    }
+    audio.muted = !!twin;
+    if (main) this.player.setVolume((main.volume ?? 1) * (hasShape(main) ? shapeAt(main, time).gain : 1));
+    return twin;
+  }
+
+  // The keyframes of a silent main track are for the whole written narration.
+  _shapeOf(tr) {
+    return tr.clip && this._main && isSilence(this._main.src) ? this._main : tr;
+  }
+
+  // Call regularly with the extra tracks, and the main narration.
+  sync(tracks, time, isPaused, main = null) {
+    this._main = main;
+    if (!this._ctx && [main, ...tracks].some(hasShape)) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (Context) this._ctx = new Context({ latencyHint: "playback" });
+    }
+    const twin = this._syncMain(main, time);
+    if (twin) tracks = [...tracks, twin];
     const now = performance.now(), last = this._last;
     const played = last && !last.paused ? ((now - last.at) / 1000) * this.player.audio.playbackRate : 0;
     const jumped = !!last && (time < last.time - 0.1 || time > last.time + played + 0.6);
@@ -326,7 +473,7 @@ export class TrackMixer {
       if (el.playbackRate !== rate) el.playbackRate = rate;
       const target = (tr.trimStart || 0) + (time - start);
       if (Math.abs(el.currentTime - target) > 0.35) el.currentTime = target;
-      el.volume = tr.volume ?? 1;
+      this._setSound(el, tr.volume ?? 1, this._shapeOf(tr), time);
       if (el.paused) el.play().catch(() => {});
       this._playing.add(el);
     } else if (!el.paused) {
@@ -363,18 +510,18 @@ export class TrackMixer {
     const next = { active: true, pos, done: resuming && state.done, heard: resuming && state.heard, pausedAt: -1 };
     if (this._waiting === tr) this._waiting = null;
     this._speech.set(tr, next);
-    if (!next.done) this._speak(tr, next);
+    if (!next.done) this._speak(tr, next, time);
   }
 
-  _speak(tr, state) {
+  _speak(tr, state, time) {
     const synth = window.speechSynthesis;
     const from = state.pos;
     const u = new SpeechSynthesisUtterance(tr.ttsText.slice(from));
     u.rate = Math.min(10, (tr.rate || 1) * this.player.audio.playbackRate);
     u.lang = tr.lang || this._defaultLang() || "it-IT";
-    u.volume = tr.volume ?? 1;
-    const voice = tr.voiceURI && synth.getVoices().find((v) => v.voiceURI === tr.voiceURI);
-    if (voice) u.voice = voice;
+    u.volume = Math.min(1, (tr.volume ?? 1) * shapeAt(this._shapeOf(tr), time).gain); // a voice keeps the volume it starts with
+    const voice = pickVoice(synth.getVoices(), tr.voiceURI, u.lang);
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
     const isCurrent = () => this._current && this._current.utterance === u;
     u.onboundary = (e) => { if (isCurrent()) { state.pos = from + e.charIndex; state.heard = true; } };
     u.onend = u.onerror = () => { if (isCurrent()) { state.done = true; this._current = null; } };
@@ -425,6 +572,68 @@ export function cueAt(cues, time) {
   const past = usable.filter((c) => (c.end ?? Infinity) < time);
   if (past.length) return past.reduce((a, b) => (b.end > a.end ? b : a));
   return usable.reduce((a, b) => (!a || (b.start ?? 0) < (a.start ?? 0) ? b : a), null);
+}
+
+// The two layers of a video (blurred behind, sharp in front), kept in step with the player.
+export class VideoLayers {
+  constructor(videos, player) {
+    this.videos = videos;
+    this.player = player;
+    this._jumped = new WeakMap(); // video -> when it was last moved
+    this._unlocked = new WeakSet();
+    videos.forEach((v) => { v.preload = "auto"; });
+    // Phones only load and start a video later on if it was started once during a tap.
+    ["click", "keydown"].forEach((ev) => document.addEventListener(ev, () => this._unlock(), true));
+  }
+
+  _unlock() {
+    this.videos.forEach((v) => {
+      if (this._unlocked.has(v) || !v.getAttribute("src") || !v.paused) return;
+      this._unlocked.add(v);
+      const muted = v.muted;
+      v.muted = true;
+      const done = () => { if (!this._playing) v.pause(); v.muted = muted; };
+      v.play().then(done, done);
+    });
+  }
+
+  _load(cue, src) {
+    this.videos.forEach((v, i) => {
+      if (v.getAttribute("src") !== src) v.src = src;
+      v.muted = i > 0 || cue.muted !== false;
+    });
+  }
+
+  // Call regularly with the video that is due, if any. Otherwise the next one is loaded, to be there in time.
+  sync(cues, due, time, isPaused, toUrl) {
+    const cue = due && due.type === "video" ? due : null;
+    this._playing = false;
+    if (!cue) {
+      const videos = cues.filter((c) => c.type === "video" && c.src);
+      const next = videos.filter((c) => (c.start ?? 0) >= time).sort((a, b) => (a.start ?? 0) - (b.start ?? 0))[0] || videos[0];
+      if (next) this._load(next, toUrl(next.src));
+      this.videos.forEach((v) => { if (this._unlocked.has(v) && !v.paused && v.readyState > 1) v.pause(); });
+      return;
+    }
+    this._load(cue, toUrl(cue.src));
+    const end = cue.end ?? Infinity, ended = time > end; // then the last frame stays
+    const now = performance.now(), rate = this.player.audio.playbackRate;
+    this._playing = !isPaused && !ended;
+    this.videos.forEach((v) => {
+      if (v.playbackRate !== rate) v.playbackRate = rate;
+      if (this._playing) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+      if (v.readyState < 1 || v.seeking) return; // asking again would only start the search over
+      const into = Math.max(0, Math.min(time, end) - (cue.start ?? 0));
+      const length = v.duration > 0 && isFinite(v.duration) ? v.duration : 0;
+      const target = length ? into % length : into; // a video shorter than its place starts again
+      const off = Math.abs(v.currentTime - target), apart = length ? Math.min(off, length - off) : off;
+      const wait = this._playing ? 1000 : 0; // a slow connection needs time to catch up
+      if (apart > 0.3 && now - (this._jumped.get(v) ?? -Infinity) >= wait) {
+        this._jumped.set(v, now);
+        v.currentTime = target;
+      }
+    });
+  }
 }
 
 // Zoom in with x, y (percent) in the middle, but never past the edge of the picture.
