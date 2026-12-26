@@ -200,6 +200,55 @@ test('a part can be pointed at with the keyboard alone', async ({ page }) => {
   await expect(page.locator('#viewport-container')).not.toHaveAttribute('tabindex');
 });
 
+test('Enter finishes pointing, whether or not something was pointed at, also when held down', async ({ page }) => {
+  await start(page);
+  const button = parts(page).nth(1).locator('.p-point'), pointing = page.locator('body.pointing');
+  for (const open of [() => button.click(), () => button.press('Enter')]) {
+    await open();
+    await expect(pointing).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(pointing).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await expect(button).toHaveText('Point at it');
+  }
+  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter'); // held: starts, once
+  await page.keyboard.up('Enter');
+  await expect(pointing).toHaveCount(1);
+  await page.keyboard.press('ArrowRight');
+  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter'); // held: stops, once
+  await page.keyboard.up('Enter');
+  await expect(pointing).toHaveCount(0);
+  await expect(button).toHaveText('✓ Points at it');
+});
+
+test('the buttons at the top fit on narrow phones, in both views', async ({ page }) => {
+  await page.goto('/editor.html');
+  for (const width of [375, 360, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const view of ['Simple view', 'Advanced']) { // what the button says after the click
+      await page.click('#view-toggle');
+      await expect(page.locator('#view-toggle')).toHaveText(view);
+      expect(await page.locator('.top-tools button').evaluateAll((all) => Math.max(...all.map((b) => b.getBoundingClientRect().right))), `${width} ${view}`).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test('a natural voice made elsewhere is kept, and never asked for again', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('api/speak')) asked.push(r.url()); });
+  await page.goto('/editor.html');
+  await page.click('#example-shepherds');
+  await expect(page.locator('#simple-voice')).toHaveValue(/^natural:/);
+  const voices = async () => (await saved(page)).audioTracks.map((t: any) => [t.src, t.natural]);
+  const before = await voices();
+  await page.locator('#simple-voice').dispatchEvent('change');
+  await page.click('#view-toggle');
+  await page.locator('.sc-voice').first().dispatchEvent('change');
+  expect(await voices()).toEqual(before);
+  expect(asked).toEqual([]);
+  await expect(page.locator('#studio-status')).toBeHidden();
+});
+
 for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 760 }]) {
   test(`what has the focus is not behind the bottom bar at ${size.width}px`, async ({ page }) => {
     await page.setViewportSize(size);

@@ -4,6 +4,7 @@
   "description": "",
   "main": "player.js",
   "scripts": {
+    "stamp": "node stamp.js",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
   },

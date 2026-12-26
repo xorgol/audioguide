@@ -1,0 +1,25 @@
+// Browsers keep files for some minutes, and could mix a new page with an old script after an update. So every page asks for
+// its scripts with a stamp of their content: `./player.js?v=1a2b3c4d`. Run `npm run stamp` after changing a script.
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+
+const SCRIPTS = ['player.js', 'qr.js', 'narration.js', 'tour.js']; // tour.js comes last: it asks for player.js itself
+const PAGES = ['player.html', 'editor.html', 'tour.html'];
+
+// The files whose stamps are out of date, with their right content.
+function stale() {
+  const stamps = {}, changed = {};
+  for (const file of [...SCRIPTS, ...PAGES]) {
+    const text = fs.readFileSync(path.join(__dirname, file), 'utf8');
+    const right = text.replace(/(['"])\.\/([a-z]+\.js)(\?v=\w+)?\1/g, (all, quote, name) => (stamps[name] ? `${quote}./${name}?v=${stamps[name]}${quote}` : all));
+    if (right !== text) changed[file] = right;
+    if (SCRIPTS.includes(file)) stamps[file] = crypto.createHash('sha256').update(right).digest('hex').slice(0, 8);
+  }
+  return changed;
+}
+
+module.exports = { stale };
+if (require.main === module) {
+  const changed = Object.entries(stale());
+  changed.forEach(([file, text]) => fs.writeFileSync(path.join(__dirname, file), text));
+  console.log(changed.length ? `Stamped ${changed.map(([file]) => file).join(', ')}` : 'All stamps are up to date');
+}

@@ -168,6 +168,11 @@
 
         h3 { font-size: 1rem; margin: 0 0 8px; }
         #view-toggle { white-space: nowrap; }
+        .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+        .top-tools { display: flex; gap: 4px; }
+        @media (max-width: 350px) { .top-row { flex-wrap: wrap; } }
+        @media (max-width: 420px) { .top-tools { gap: 3px; } .top-tools button { padding: 4px 5px !important; } }
+        @media (max-width: 370px) { .top-tools button { font-size: 0.66rem !important; padding: 4px !important; } }
         body.simple #timeline-pane, body.simple .tabs, body.simple .tab-panel, body:not(.simple) #simple-view, body:not(.simple) #simple-listen { display: none !important; }
         #control-pane.in-flow #simple-view, #control-pane.in-publish #simple-view, #control-pane.in-publish .tabs, #control-pane.in-publish .tab-panel, #control-pane.in-publish #lang-bar, #control-pane.in-publish .outside-flow { display: none !important; }
         body.simple #viewport-container { cursor: default; }
@@ -329,9 +334,9 @@
     </div>
 
     <div id="control-pane">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px;">
+        <div class="top-row">
             <h2 style="margin:0;">Audioguide Studio</h2>
-            <div style="display:flex; gap:4px;">
+            <div class="top-tools">
                 <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Undo</button>
                 <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Redo</button>
                 <button id="view-toggle" type="button" style="background:#4b6b88; padding:4px 8px; min-height:30px; font-size:0.72rem;">Advanced</button>
@@ -624,8 +629,8 @@
     </div>
 
     <script type="module">
-        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js";
-        import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js";
+        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=fd8c7279";
+        import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2170,7 +2175,7 @@
             history.replaceState(null, '', location.pathname + location.search);
             if (!stop) return newGuide();
             try {
-                const { stored, pageParts } = await import('./tour.js');
+                const { stored, pageParts } = await import('./tour.js?v=f5bc0163');
                 const project = projectInPage(pageParts(await (await stored.get(`guide:${decodeURIComponent(stop[1])}`)).text()));
                 if (project.id === guideId || (project.id && await openGuide(project.id))) return;
                 await bringIn(project);
@@ -2269,7 +2274,7 @@
             try {
                 const text = await file.text();
                 if (/\.html?$/i.test(file.name)) {
-                    const parts = (await import('./tour.js')).pageParts(text);
+                    const parts = (await import('./tour.js?v=f5bc0163')).pageParts(text);
                     if (!parts) throw new Error();
                     await bringIn(projectInPage(parts));
                 } else {
@@ -2303,7 +2308,7 @@
         async function withGuidePage(use) {
             try {
                 const fetchText = async (path) => {
-                    const res = await fetch(path);
+                    const res = await fetch(path, { cache: 'no-cache' }); // a guide is kept for long: never build it from an old copy
                     if (!res.ok) throw new Error(`could not fetch ${path}`);
                     return res.text();
                 };
@@ -2327,7 +2332,7 @@
 
                 const toJs = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
                 const inject = `<script>window.__EMBEDDED_PROJECT__ = ${toJs(project)};\nwindow.__EMBEDDED_ASSETS__ = ${toJs(data)};<\/script>`;
-                const importLine = /import \{[^}]*\} from "\.\/player\.js";/;
+                const importLine = /import \{[^}]*\} from "\.\/player\.js(\?v=\w+)?";/;
                 if (!importLine.test(html)) throw new Error('player.html has an unexpected player import');
                 html = html.replace('<head>', () => `<head>\n${inject}`)
                     .replace(importLine, () => playerSource);
@@ -2341,7 +2346,7 @@
         document.getElementById('publish-html').onclick = () => withGuidePage((page, slug) => downloadBlob(page, `${slug}.html`));
         document.getElementById('open-tour').onclick = () => { location.href = 'tour.html'; };
         document.getElementById('publish-tour').onclick = () => withGuidePage(async (page) => {
-            const { stored } = await import('./tour.js');
+            const { stored } = await import('./tour.js?v=f5bc0163');
             await stored.put('incoming', page);
             location.href = 'tour.html';
         });
@@ -2601,6 +2606,7 @@
         // Give clips a voice. Natural voices take a few seconds per clip: one after the other, in the order they are heard.
         let voicing = Promise.resolve(), voicingCount = 0;
         function voiceClips(list, value, keepPauses) {
+            if (value.startsWith('natural:') && !canMakeVoice(value)) { renderClips(); return voicing; } // made on another computer: it stays as it is
             seen.listen = false;
             if (list.some(c => voiceOf(c) === 'main') && !cutRecording()) { renderClips(); return voicing; }
             if (!value.startsWith('natural:')) { oneStep(() => { list.forEach(c => setClipVoice(c, value, keepPauses)); renderClips(); }); return voicing; }
@@ -3283,7 +3289,8 @@
             if (!move && !size && !enter && e.key !== 'Escape') return;
             e.preventDefault();
             e.stopPropagation(); // here the space bar does not play
-            if (e.key === 'Escape' || (enter && aim)) return stopPointing();
+            if (enter && e.repeat) return; // still held down from the button that started this
+            if (e.key === 'Escape' || enter) return stopPointing();
             if (!aim) aim = { ...WHOLE, zoom: 2, radius: 12, type: 'circle' }; // the first key puts it in the middle
             else if (move) { const by = e.shiftKey ? 10 : 2; aim.x = clamp(aim.x + move[0] * by, 0, 100); aim.y = clamp(aim.y + move[1] * by, 0, 100); }
             else if (size) aim.radius = clamp(aim.radius + size, 2, 50);
@@ -3373,6 +3380,7 @@
                 });
             };
             q('.p-point').onclick = () => { if (pointing === clip) return stopPointing(); startPointing(clip); keysToPicture(); };
+            q('.p-point').onkeydown = (e) => { if (e.repeat) e.preventDefault(); }; // a key held down does not switch it on and off
             q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
             q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? 'Stop' : 'Record'; q('.p-rec').classList.toggle('rec', on); }); };
             q('.p-look').onchange = (e) => { [aim.type, aim.effect] = e.target.value.split(' '); commitAim(); };

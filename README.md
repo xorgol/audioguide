@@ -134,6 +134,7 @@ The tour is kept in the browser it is made in. `Edit` opens one of its guides in
 - `player.js` — Accessible, zero-dependency audio player module
 - `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels
 - `narration.js` — Narration clip logic used by the editor
+- `stamp.js` — Run `npm run stamp` after changing a script: the pages ask for each script by a stamp of its content, so that browsers never mix old and new files after an update
 - `studio.py` / `voices/` — Local server for natural voices and translation, and the voice samples it follows
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing
 - `audioguide.json` — Demo project: a guided tour of the features in Italian, English and French
