@@ -30,10 +30,12 @@
         #stops input { margin: 0; padding: 6px 8px; min-height: 40px; }
         #stops .tools { display: flex; }
         #stops .tools button { background: none; color: #444; min-width: 40px; padding: 4px; font-size: 1.05rem; }
+        #stops .edit { padding: 10px 6px; font-size: 0.85rem; font-weight: bold; color: #2c5777; }
         #stops .tools button:disabled { color: #aaa; }
         #status { font-weight: bold; color: #1f4e79; margin: 12px 0 0; }
         #status:empty { display: none; }
         #status.bad { color: #b91c1c; }
+        @media (max-width: 520px) { #stops li { flex-wrap: wrap; } #stops .about { flex-basis: calc(100% - 80px); } #stops .tools { width: 100%; justify-content: flex-end; } }
         details { margin-top: 12px; font-size: 0.92rem; }
         summary { cursor: pointer; font-weight: bold; padding: 6px 0; }
         li { line-height: 1.45; margin-bottom: 4px; }
@@ -66,10 +68,10 @@
 
     <section aria-labelledby="h1">
         <h2 id="h1">1. The guides</h2>
-        <p>Add the guides in the order people meet them. You get them from the editor, with <b>Publish</b>.</p>
+        <p>Add the guides in the order people meet them. You get them from the editor, with <b>Publish</b>. After editing one, add it again: it takes the place of the old one.</p>
         <ol id="stops"></ol>
         <p class="note hidden" id="slug-note">Each QR code leads to the short address of its guide. You can change the order at any time, but after printing keep the addresses as they are.</p>
-        <div class="row"><button id="add" type="button">Add downloaded guides</button></div>
+        <div class="row"><a class="button" href="editor.html#new">Make another guide</a><button id="add" type="button">Add downloaded guides</button></div>
         <input id="files" type="file" accept=".html,.htm,text/html" multiple hidden aria-label="Guides to add">
     </section>
 
@@ -108,11 +110,12 @@
 <script type="module">
 import { normalizeMediaUrl } from './player.js';
 import { qrSvg } from './qr.js';
-import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js';
+import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js';
 
 const el = (id) => document.getElementById(id);
 let tour = { title: '', about: '', address: '', scan: 'Scan to listen', stops: [] };
 
+let lastAdded = '';
 function say(text, bad = false) { el('status').textContent = text; el('status').classList.toggle('bad', bad); }
 async function save() {
     try { await stored.put('info', tour); }
@@ -162,11 +165,12 @@ async function addGuide(html, name) {
     if (!readGuide(html)) return `“${name}” is not a guide downloaded from the editor.`;
     const copied = await copyLinksIn(html, fetchMedia), guide = readGuide(copied.html);
     html = copied.html;
-    const { picture, ...about } = guide, same = tour.stops.find((s) => s.title === guide.title);
-    if (same && !confirm(`“${guide.title}” is already in the tour. Replace it with this one? Its address and QR code stay the same.`)) return `“${guide.title}” was left as it was.`;
+    const { picture, ...about } = guide, found = findSame(tour.stops, guide);
+    const same = found && (found.sure || confirm(`“${found.stop.title}” is already in the tour. Is this a new version of it?\n\nOK: replace it. Its address and QR code stay the same.\nCancel: add this one as another guide.`)) ? found.stop : null;
     const stop = { ...about, bytes: html.length, online: copied.missing.length, slug: same ? same.slug : slugFor(guide.title, tour.stops.map((s) => s.slug)), thumb: await thumbnail(picture) };
     try { await stored.put(`guide:${stop.slug}`, new Blob([html], { type: 'text/html' })); }
     catch { return `There is no room in this browser for “${guide.title}”.`; }
+    lastAdded = stop.title;
     if (same) tour.stops[tour.stops.indexOf(same)] = stop; else tour.stops.push(stop);
     await save();
     render();
@@ -180,7 +184,7 @@ function render(focus) {
             <div class="langs">${esc(Object.keys(s.labels).length ? Object.values(s.labels).join(', ') : s.main.toUpperCase())}</div>
             ${s.online ? `<p class="note"><b>Needs a connection:</b> ${s.online === 1 ? 'one file is' : `${s.online} files are`} on another website that does not allow copies. Upload ${s.online === 1 ? 'it' : 'them'} in the editor instead.</p>` : ''}
             <label for="slug-${i}">Short address</label><input id="slug-${i}" class="slug" type="text" value="${esc(s.slug)}" autocapitalize="none" spellcheck="false"></div>
-        <div class="tools"><button type="button" class="up" aria-label="Move ${esc(s.title)} up" ${i ? '' : 'disabled'}>↑</button><button type="button" class="down" aria-label="Move ${esc(s.title)} down" ${i < tour.stops.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="remove" aria-label="Remove ${esc(s.title)}">×</button></div></li>`).join('');
+        <div class="tools"><a class="edit" href="editor.html#stop=${s.slug}" aria-label="Edit ${esc(s.title)}">Edit</a><button type="button" class="up" aria-label="Move ${esc(s.title)} up" ${i ? '' : 'disabled'}>↑</button><button type="button" class="down" aria-label="Move ${esc(s.title)} down" ${i < tour.stops.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="remove" aria-label="Remove ${esc(s.title)}">×</button></div></li>`).join('');
     if (focus) { const li = el('stops').children[focus[0]]; (li.querySelector(`.${focus[1]}:not(:disabled)`) || li.querySelector('.up:not(:disabled), .down:not(:disabled)'))?.focus(); }
     el('slug-note').classList.toggle('hidden', !tour.stops.length);
     el('download').disabled = !tour.stops.length;
@@ -272,7 +276,7 @@ try {
     if (incoming) {
         await stored.remove('incoming');
         const note = await addGuide(await incoming.text(), 'The guide');
-        say(note || `“${tour.stops.at(-1).title}” is in the tour. Add another one, or go on below.`, !!note);
+        say(note || `“${lastAdded}” is in the tour. Add another one, or go on below.`, !!note);
     }
 } catch { say('The guide from the editor could not be added. Download it there, then add it here.', true); }
 window.ready = true;

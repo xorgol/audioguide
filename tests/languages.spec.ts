@@ -121,16 +121,19 @@ test('a guide becomes a guide in two languages that share the effects', async ({
   await file.saveAs(path);
   const visitor = await context.newPage();
   await visitor.addInitScript(() => {
-    (window as any).heard = [];
-    const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { if (!this.muted) (window as any).heard.push(Math.round(this.duration)); return play.call(this); };
+    const started = new Set<HTMLMediaElement>(), play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { started.add(this); return play.call(this); };
+    (window as any).heard = () => [...started].filter((el) => !el.paused && !el.muted).map((el) => Math.round(el.duration)); // sounding now
   });
   await visitor.goto('file://' + path);
+  await expect(visitor.locator('#artwork-title')).toHaveText('Guide'); // the original, though Italian is open in the editor
+  expect(await visitor.evaluate(() => (window as any).annotations[0].keyframes.map((k: any) => k.time))).toEqual([4, 6.8, 8, 10]);
+  await visitor.selectOption('#lang-select', 'it');
   await expect(visitor.locator('#artwork-title')).toHaveText('Guida');
   await expect(visitor.locator('.word').first()).toHaveText('ONE ');
   await visitor.evaluate(() => (window as any).player.seek(6));
   await visitor.click('.em-play');
-  await expect.poll(() => visitor.evaluate(() => (window as any).heard)).toContain(3);
+  await expect.poll(() => visitor.evaluate(() => (window as any).heard())).toContain(3);
   await visitor.evaluate(() => { (window as any).player.pause(); (window as any).player.seek(7.5); });
   await visitor.selectOption('#lang-select', 'en');
   await expect(visitor.locator('#artwork-title')).toHaveText('Guide');

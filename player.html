@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audioguida | E-MUSE</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    <style>
+      :root {
+        --primary-color: #954747;
+        --bg-color: #ffffff;
+        --text-color: #333333;
+        --highlight-color: #ffd700;
+        --dim-color: #888888;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0; padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color); color: var(--text-color);
+        display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+      }
+
+      header {
+        flex: 0 0 auto;
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        z-index: 10;
+        background: white;
+      }
+
+      main {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      .image-container {
+        position: relative;
+        flex: 1;
+        background-color: #000;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .artwork-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      .artwork-layer {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        transition: transform 0.1s linear, filter 0.3s ease;
+        transform-origin: center;
+      }
+
+      #artwork-image-bg, #artwork-video-bg { z-index: 10; }
+      #artwork-image-fg, #artwork-video-fg { z-index: 20; }
+      #artwork-model-3d { z-index: 25; background: radial-gradient(circle, #222 0%, #000 100%); }
+      #text-cue-overlay { position: absolute; left: 50%; transform: translateX(-50%); max-width: 85%; padding: 8px 16px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.15rem; text-align: center; pointer-events: none; z-index: 95; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+      #text-cue-overlay.pos-bottom { bottom: 90px; top: auto; }
+      #text-cue-overlay.pos-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+      #text-cue-overlay.pos-top { top: 20px; bottom: auto; }
+
+      #annotation-layer {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        pointer-events: none;
+        z-index: 30;
+      }
+
+      #subtitle-overlay {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
+        width: 80%;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .subtitle-text {
+        font-size: 1.5rem;
+        font-weight: bold;
+        background: rgba(0,0,0,0.6);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 8px;
+        display: inline-block;
+        line-height: 1.4;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      }
+
+      .subtitle-text span.active { color: var(--highlight-color); }
+
+      .subtitle-text:empty { display: none; }
+
+      #transcript {
+        flex: 1 1 auto;
+        padding: 1.5rem 2rem;
+        font-size: 1.25rem;
+        line-height: 1.6;
+        overflow-y: auto;
+        border-left: 1px solid #eee;
+        display: none; /* Hidden by default in Subtitle mode */
+      }
+
+      .word {
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+        transition: background-color 0.2s, color 0.2s;
+        color: var(--dim-color);
+      }
+
+      .word.active {
+        background-color: var(--highlight-color) !important;
+        color: #000 !important;
+        font-weight: bold !important;
+      }
+
+      #player-container {
+        flex: 0 0 auto;
+        background: white;
+        padding: 0.5rem 1rem;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 1000;
+      }
+
+      .header-tools { display: flex; gap: 6px; align-items: center; }
+      @media (max-width: 480px) { /* some languages have long words: the buttons get a line of their own */
+        header { flex-wrap: wrap; row-gap: 8px; }
+        .header-tools { flex-wrap: wrap; }
+      }
+      .mode-toggle {
+        padding: 6px 12px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+
+      .hidden { display: none !important; }
+
+      @media (min-width: 768px) {
+        main.transcript-active { flex-direction: row; }
+        main.transcript-active #transcript { display: block; flex: 0 0 40%; }
+        main.transcript-active .image-container { flex: 0 0 60%; }
+      }
+
+      @media (max-width: 767px) {
+        main.transcript-active #transcript { display: block; flex: 1; }
+        main.transcript-active .image-container { flex: 0 0 40vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 id="artwork-title" style="margin:0; font-size: 1.1rem;">Il Giardino Ducale</h1>
+        <p id="artwork-artist" style="margin: 0; font-size: 0.8rem; color: #666;">Guido Carmignani</p>
+      </div>
+      <div class="header-tools">
+        <select id="lang-select" aria-label="Language" class="hidden" style="padding:5px 8px; border-radius:4px; border:1px solid #ccc; font-size:0.8rem; background:#fff; color:#333;"></select>
+        <button id="toggle-info" class="mode-toggle hidden" style="background:#555;">Info</button>
+        <button id="toggle-display" class="mode-toggle">Switch to Transcript</button>
+      </div>
+    </header>
+    <div id="info-drawer" class="hidden" style="background:#fafafa; border-bottom:1px solid #eee; padding:10px 16px; font-size:0.9rem; color:#444;"></div>
+
+    <main id="main-content">
+      <div class="image-container" id="image-container">
+        <div id="artwork-stage" class="artwork-stage">
+          <!-- Image Layers -->
+          <img id="artwork-image-bg" class="artwork-layer hidden" alt="" />
+          <img id="artwork-image-fg" class="artwork-layer hidden" alt="" />
+
+          <!-- Video Layers -->
+          <video id="artwork-video-bg" class="artwork-layer hidden" muted loop playsinline aria-label="Video Background"></video>
+          <video id="artwork-video-fg" class="artwork-layer hidden" muted loop playsinline aria-hidden="true"></video>
+
+          <!-- 3D Model Layer -->
+          <model-viewer id="artwork-model-3d" class="artwork-layer hidden" camera-controls auto-rotate shadow-intensity="1" aria-label="3D Artwork Model"></model-viewer>
+
+          <svg id="annotation-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+
+        <div id="text-cue-overlay" class="pos-bottom hidden"></div>
+
+        <div id="subtitle-overlay">
+          <div id="subtitle-container" class="subtitle-text"></div>
+        </div>
+      </div>
+
+      <div id="transcript" aria-label="Audio Transcript">
+        <div id="transcript-content">…</div>
+      </div>
+    </main>
+
+    <div id="player-container">
+      <div id="player"></div>
+    </div>
+
+    <script type="module">
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js";
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const main = document.getElementById('main-content');
+        const subOverlay = document.getElementById('subtitle-overlay');
+        const subContainer = document.getElementById('subtitle-container');
+        const transcriptPanel = document.getElementById('transcript');
+        const transcriptContent = document.getElementById('transcript-content');
+        const toggleBtn = document.getElementById('toggle-display');
+        
+        const imageContainer = document.getElementById('image-container');
+        const artworkStage = document.getElementById('artwork-stage');
+        const artworkBgImg = document.getElementById('artwork-image-bg');
+        const artworkFgImg = document.getElementById('artwork-image-fg');
+        const artworkBgVid = document.getElementById('artwork-video-bg');
+        const artworkFgVid = document.getElementById('artwork-video-fg');
+        const artworkModel3d = document.getElementById('artwork-model-3d');
+        const textOverlay = document.getElementById('text-cue-overlay');
+        const annotationLayer = document.getElementById('annotation-layer');
+
+        let displayMode = 'subtitles'; // 'subtitles' or 'transcript'
+        let annotations = [];
+        let mediaCues = null; // until a project or the demo is loaded
+        let textCues = [];
+        let extraAudioTracks = [];
+        let mainAudioTrack = null;
+        let activeCueKey = '';
+        let activeMediaType = 'image';
+        let timingData = null;
+        let clipWords = new Map(); // narration clip id -> its words and end
+        let isVideoMode = false;
+        let lastActiveWord = null;
+        let lastSubIdx = -2;
+        let stageAspect = 1;
+
+        function fitStage() {
+          const cw = imageContainer.clientWidth;
+          const ch = imageContainer.clientHeight;
+          if (!cw || !ch) return;
+          if (activeMediaType === 'model3d') {
+            artworkStage.style.width = `${cw}px`;
+            artworkStage.style.height = `${ch}px`;
+            stageAspect = cw / ch;
+            return;
+          }
+          const natW = isVideoMode ? artworkBgVid.videoWidth : artworkBgImg.naturalWidth;
+          const natH = isVideoMode ? artworkBgVid.videoHeight : artworkBgImg.naturalHeight;
+          if (!natW || !natH) return;
+          const scale = Math.min(cw / natW, ch / natH);
+          const fw = natW * scale;
+          const fh = natH * scale;
+          artworkStage.style.width = `${fw}px`;
+          artworkStage.style.height = `${fh}px`;
+          stageAspect = fw / fh;
+        }
+
+        new ResizeObserver(fitStage).observe(imageContainer);
+        artworkBgImg.addEventListener('load', fitStage);
+        [artworkBgImg, artworkFgImg].forEach(img => ['load', 'error'].forEach(ev => img.addEventListener(ev, () => { img.style.visibility = ''; })));
+        artworkBgVid.addEventListener('loadedmetadata', fitStage);
+        fitStage();
+
+        // Pages made by "Publish HTML Page" carry their files as data URLs, keyed by the original src.
+        const embeddedAssets = window.__EMBEDDED_ASSETS__ || {};
+        const assetUrls = new Map();
+        const assetUrl = (src) => {
+          if (!src || !Object.hasOwn(embeddedAssets, src)) return src;
+          if (!assetUrls.has(src)) {
+            const [head, body] = embeddedAssets[src].split(',');
+            const bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
+            const type = head.slice(5).replace(/;base64$/, '');
+            assetUrls.set(src, URL.createObjectURL(new Blob([bytes], { type })));
+          }
+          return assetUrls.get(src);
+        };
+
+        const player = new Player({
+          container: () => document.querySelector("#player"),
+          audio: { src: assetUrl("demo.mp3"), title: "Il Giardino Ducale", artist: "Guido Carmignani" },
+          themeColor: "#954747",
+        });
+
+        window.player = player;
+        const videoLayers = new VideoLayers([artworkBgVid, artworkFgVid], player);
+        const mixer = new TrackMixer(player);
+
+        // The page speaks the language of the guide, not only its content.
+        let labels = labelsFor('it');
+        const nameToggle = () => { toggleBtn.textContent = displayMode === 'subtitles' ? labels.toTranscript : labels.toSubtitles; };
+        function setPageLanguage(lang) {
+          document.documentElement.lang = lang;
+          labels = labelsFor(lang);
+          nameToggle();
+          document.getElementById('toggle-info').textContent = labels.info;
+          document.getElementById('lang-select').setAttribute('aria-label', labels.language);
+          transcriptPanel.setAttribute('aria-label', labels.transcript);
+          artworkModel3d.setAttribute('aria-label', labels.model);
+          player.setLanguage(lang);
+        }
+        setPageLanguage(document.documentElement.lang);
+
+        // Toggle Display Mode
+        toggleBtn.onclick = () => {
+          if (displayMode === 'subtitles') {
+            displayMode = 'transcript';
+            main.classList.add('transcript-active');
+            subOverlay.classList.add('hidden');
+          } else {
+            displayMode = 'subtitles';
+            main.classList.remove('transcript-active');
+            subOverlay.classList.remove('hidden');
+          }
+          nameToggle();
+        };
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const ease = (t, type) => (type === 'ease-in') ? t*t : (type === 'ease-out') ? t*(2-t) : t;
+
+        const updateUI = (currentTime) => {
+          if (isNaN(currentTime)) return;
+
+          // 1. Sync Subtitles / Transcript
+          if (timingData) {
+            const textTime = mixer.voiceTime(currentTime, id => clipWords.get(id));
+            const activeIdx = timingData.words.findIndex(w => textTime >= w.start && textTime <= w.end);
+            
+            if (displayMode === 'subtitles') {
+              if (activeIdx === -1 && !timingData.words.some(w => textTime > w.end && textTime - w.end < 1.5)) {
+                // A longer silence, not just a breath between words.
+                if (lastSubIdx !== -2) { lastSubIdx = -2; subContainer.textContent = ''; }
+              } else if (activeIdx !== -1 && activeIdx !== lastSubIdx) {
+                lastSubIdx = activeIdx;
+                const start = Math.max(0, activeIdx - 3);
+                const end = Math.min(timingData.words.length, activeIdx + 4);
+                subContainer.innerHTML = '';
+                timingData.words.slice(start, end).forEach(w => {
+                  const span = document.createElement('span');
+                  span.textContent = w.word + (w.word.endsWith("'") || w.word.endsWith("’") ? '' : ' ');
+                  if (textTime >= w.start && textTime <= w.end) span.className = 'active';
+                  subContainer.appendChild(span);
+                });
+              }
+            } else {
+              // Transcript mode
+              const words = transcriptContent.querySelectorAll('.word');
+              if (activeIdx !== -1 && words[activeIdx]) {
+                const activeWord = words[activeIdx];
+                if (lastActiveWord !== activeWord) {
+                  if (lastActiveWord) lastActiveWord.classList.remove('active');
+                  activeWord.classList.add('active');
+                  lastActiveWord = activeWord;
+                  activeWord.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
+          }
+
+          // 2. Media Cues & Video/3D Sync
+          const isPaused = !!(player.audio && player.audio.paused);
+          const cue = mediaCues && cueAt(mediaCues, currentTime);
+          if (mediaCues) {
+            const key = cue ? `${cue.type}:${cue.src}:${cue.start}` : 'none';
+            if (key !== activeCueKey) {
+              activeCueKey = key;
+              const type = cue ? cue.type : 'none';
+              const src = cue && assetUrl(normalizeMediaUrl(cue.src));
+              activeMediaType = type;
+              isVideoMode = (type === 'video');
+              artworkBgImg.classList.toggle('hidden', type !== 'image');
+              artworkFgImg.classList.toggle('hidden', type !== 'image');
+              artworkBgVid.classList.toggle('hidden', type !== 'video');
+              artworkFgVid.classList.toggle('hidden', type !== 'video');
+              artworkModel3d.classList.toggle('hidden', type !== 'model3d');
+              annotationLayer.classList.toggle('hidden', type === 'model3d');
+              if (type === 'image') artworkBgImg.alt = cue.label || document.getElementById('artwork-title').textContent;
+              if (type === 'image' && artworkBgImg.getAttribute('src') !== src) {
+                [artworkBgImg, artworkFgImg].forEach(img => { img.style.visibility = 'hidden'; img.src = src; }); // not the old one while it loads
+              } else if (type === 'model3d') {
+                if (artworkModel3d.getAttribute('src') !== src) artworkModel3d.src = src;
+                if (cue.autoRotate === false) artworkModel3d.removeAttribute('auto-rotate');
+                else artworkModel3d.setAttribute('auto-rotate', '');
+              }
+              fitStage();
+            }
+          }
+
+          if (mediaCues) videoLayers.sync(mediaCues, cue, currentTime, isPaused, src => assetUrl(normalizeMediaUrl(src)));
+
+          // 2b. Extra Audio Tracks Sync (including TTS)
+          mixer.sync(extraAudioTracks, currentTime, isPaused, mainAudioTrack);
+
+          // 2c. Text Cues Sync
+          const tc = textCues.find(c => currentTime >= (c.start ?? 0) && currentTime <= (c.end ?? 0));
+          if (tc && tc.text) {
+            textOverlay.classList.remove('hidden', 'pos-top', 'pos-center', 'pos-bottom');
+            textOverlay.classList.add(`pos-${tc.position || 'bottom'}`);
+            textOverlay.style.color = tc.color || '#ffffff';
+            textOverlay.textContent = tc.text;
+          } else {
+            textOverlay.classList.add('hidden');
+          }
+
+          // 3. Annotations (all simultaneous active tracks)
+          const activeStates = [];
+          for (const anno of annotations) {
+            const keys = anno.keyframes || anno; // Handle both structures
+            if (!Array.isArray(keys) || keys.length === 0) continue;
+            
+            const first = keys[0].time;
+            const last = keys[keys.length - 1].time;
+            
+            if (currentTime >= first && currentTime <= last) {
+              let k1 = keys[0], k2 = keys[0];
+              for (let i = 0; i < keys.length - 1; i++) {
+                if (currentTime >= keys[i].time && currentTime <= keys[i+1].time) { k1 = keys[i]; k2 = keys[i+1]; break; }
+              }
+              const duration = k2.time - k1.time;
+              const alpha = duration > 0 ? ease((currentTime - k1.time) / duration, k1.easing) : 1;
+              const st = {
+                type: k1.type, color: k1.color, alpha: k1.alpha, thickness: k1.thickness, effect: k1.effect,
+                x: lerp(k1.x, k2.x, alpha), y: lerp(k1.y, k2.y, alpha), zoom: lerp(k1.zoom, k2.zoom, alpha),
+                radius: lerp(k1.radius ?? 5, k2.radius ?? 5, alpha),
+                cameraOrbit: alpha < 0.5 ? k1.cameraOrbit : (k2.cameraOrbit || k1.cameraOrbit),
+                cameraTarget: alpha < 0.5 ? k1.cameraTarget : (k2.cameraTarget || k1.cameraTarget)
+              };
+              if (k1.type === 'polygon' && k1.points && k2.points && k1.points.length === k2.points.length) {
+                st.points = k1.points.map((p1, idx) => ({ x: lerp(p1.x, k2.points[idx].x, alpha), y: lerp(p1.y, k2.points[idx].y, alpha) }));
+              }
+              activeStates.push(st);
+            }
+          }
+          renderFrame(activeStates);
+        };
+
+        let frameIsPlain = true; // no zoom, effect or marker applied
+        const renderFrame = (statesInput) => {
+          const states = Array.isArray(statesInput) ? statesInput.filter(Boolean) : (statesInput ? [statesInput] : []);
+          const bgLayer = isVideoMode ? artworkBgVid : artworkBgImg;
+          const fgLayer = isVideoMode ? artworkFgVid : artworkFgImg;
+
+          if (states.length === 0) {
+            if (!frameIsPlain) {
+              frameIsPlain = true;
+              annotationLayer.innerHTML = '';
+              annotationLayer.style.transform = 'none';
+              [artworkBgImg, artworkFgImg, artworkBgVid, artworkFgVid].forEach(layer => {
+                layer.style.filter = layer.style.clipPath = layer.style.transform = 'none';
+              });
+            }
+            return;
+          }
+
+          frameIsPlain = false;
+          annotationLayer.innerHTML = '';
+          const primary = states[0];
+          if (activeMediaType === 'model3d') {
+            if (primary.cameraOrbit) artworkModel3d.setAttribute('camera-orbit', primary.cameraOrbit);
+            if (primary.cameraTarget) artworkModel3d.setAttribute('camera-target', primary.cameraTarget);
+          }
+          const trans = focusView(primary, artworkStage, imageContainer);
+          bgLayer.style.transform = fgLayer.style.transform = annotationLayer.style.transform = trans;
+          const effState = states.find(st => st.effect && st.effect !== 'none') || primary;
+          bgLayer.style.filter = effState.effect === 'blur' ? 'blur(8px) brightness(0.8)' : effState.effect === 'grayscale' ? 'grayscale(1) opacity(0.7)' : 'none';
+
+          const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+          const clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+          clip.setAttribute("id", "fg-clip");
+          clip.setAttribute("clipPathUnits", "objectBoundingBox");
+          let hasClip = false;
+
+          states.forEach((s) => {
+            const rad = s.radius ?? 5;
+            const rx = (rad / Math.sqrt(stageAspect)).toFixed(2);
+            const ry = (rad * Math.sqrt(stageAspect)).toFixed(2);
+            if (s.type === 'polygon' && s.points && s.points.length > 2) {
+              const cp = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+              cp.setAttribute("points", s.points.map(p => `${(p.x / 100).toFixed(4)},${(p.y / 100).toFixed(4)}`).join(' '));
+              clip.appendChild(cp);
+              hasClip = true;
+            } else if (s.type === 'circle') {
+              const ce = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+              ce.setAttribute("cx", (s.x / 100).toFixed(4)); ce.setAttribute("cy", (s.y / 100).toFixed(4));
+              ce.setAttribute("rx", (parseFloat(rx) / 100).toFixed(4)); ce.setAttribute("ry", (parseFloat(ry) / 100).toFixed(4));
+              clip.appendChild(ce);
+              hasClip = true;
+            }
+
+            if (s.thickness > 0) {
+              const hex = (s.color || '#ffd700');
+              const alpha = s.alpha ?? 1;
+              const col = `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${alpha})`;
+              if (s.type === 'circle') {
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+                c.setAttribute("cx", s.x); c.setAttribute("cy", s.y);
+                c.setAttribute("rx", rx); c.setAttribute("ry", ry);
+                c.setAttribute("fill", "none"); c.setAttribute("stroke", col); c.setAttribute("stroke-width", s.thickness);
+                c.setAttribute("vector-effect", "non-scaling-stroke");
+                annotationLayer.appendChild(c);
+              } else if (s.type === 'pointer') {
+                const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                l.setAttribute("x1", s.x + 3); l.setAttribute("y1", s.y + 3); l.setAttribute("x2", s.x); l.setAttribute("y2", s.y);
+                l.setAttribute("stroke", col); l.setAttribute("stroke-width", s.thickness);
+                l.setAttribute("vector-effect", "non-scaling-stroke");
+                annotationLayer.appendChild(l);
+              } else if (s.type === 'polygon' && s.points) {
+                const p = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+                p.setAttribute("points", s.points.map(pt=>`${pt.x},${pt.y}`).join(' '));
+                p.setAttribute("fill", "none"); p.setAttribute("stroke", col); p.setAttribute("stroke-width", s.thickness);
+                p.setAttribute("vector-effect", "non-scaling-stroke");
+                annotationLayer.appendChild(p);
+              }
+            }
+          });
+
+          if (hasClip) {
+            defs.appendChild(clip);
+            annotationLayer.insertBefore(defs, annotationLayer.firstChild);
+            fgLayer.style.clipPath = 'url(#fg-clip)';
+          } else {
+            fgLayer.style.clipPath = 'none';
+          }
+        };
+
+        setInterval(() => { updateUI(player.currentTime); }, 33);
+
+        function setTiming(timing) {
+          timingData = timing && Array.isArray(timing.words) ? timing : null;
+          clipWords = new Map();
+          let at = 0;
+          ((timingData && timingData.clips) || []).forEach(c => clipWords.set(c.id, { end: c.end, words: timingData.words.slice(at, (at += c.count)) }));
+          lastSubIdx = -2;
+          lastActiveWord = null;
+          subContainer.textContent = '';
+          transcriptContent.textContent = timingData ? '' : labels.noTranscript;
+          if (!timingData) return;
+          const p = document.createElement('p');
+          timingData.words.forEach((w) => {
+            const span = document.createElement('span');
+            span.className = 'word';
+            span.dataset.start = w.start;
+            span.dataset.end = w.end;
+            span.textContent = w.word + (w.word.endsWith("'") || w.word.endsWith("’") ? '' : ' ');
+            span.onclick = async () => {
+              player.seek(w.start);
+              try { await player.play(); } catch (e) { console.log('Autoplay blocked:', e); }
+            };
+            p.appendChild(span);
+          });
+          transcriptContent.appendChild(p);
+        }
+
+        // timing.json transcribes demo.mp3, so it only fits that narration.
+        let demoTiming;
+        async function loadDemoTiming() {
+          if (demoTiming === undefined) {
+            demoTiming = window.__EMBEDDED_PROJECT__ ? null
+              : await fetch('timing.json').then(r => r.ok ? r.json() : null).catch(() => null);
+          }
+          return demoTiming;
+        }
+
+        const hasWords = (timing) => !!(timing && Array.isArray(timing.words));
+        const narrationOf = (tracks) => (Array.isArray(tracks) && tracks[0] && tracks[0].src) || 'demo.mp3';
+        const loadExtraTracks = (tracks) => {
+          mainAudioTrack = (tracks || [])[0] || null;
+          const extra = (tracks || []).slice(1).map(tr => ({ ...tr, el: null }));
+          attachAudio(extra, assetUrl);
+          return extra;
+        };
+
+        async function init() {
+          try {
+            const normalizeKf = (k) => ({
+              time: k.time ?? 0,
+              x: k.x ?? 50,
+              y: k.y ?? 50,
+              zoom: k.zoom ?? 1,
+              radius: k.radius ?? 5,
+              type: k.type ?? 'circle',
+              color: k.color ?? '#ffd700',
+              alpha: k.alpha ?? 1,
+              thickness: k.thickness ?? 2,
+              effect: k.effect ?? 'none',
+              easing: k.easing ?? 'linear',
+              points: Array.isArray(k.points) ? k.points : [],
+              cameraOrbit: k.cameraOrbit || '',
+              cameraTarget: k.cameraTarget || '',
+              home: k.home
+            });
+
+            let projectData = window.__EMBEDDED_PROJECT__ || null;
+            const packed = projectData ? null : window.location.hash.match(/^#(guide|project)=(.*)/); // project= is the older, uncompressed kind
+            if (packed) {
+              try {
+                const bin = atob(packed[2].replace(/-/g, '+').replace(/_/g, '/'));
+                const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+                const plain = packed[1] === 'project' ? bytes
+                  : await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+                projectData = JSON.parse(new TextDecoder().decode(plain));
+              } catch (err) { console.error('Invalid guide in the link:', err); }
+            }
+            if (!projectData) {
+              const projectUrl = new URLSearchParams(window.location.search).get('project') || 'audioguide.json';
+              const pRes = await fetch(projectUrl).catch(() => ({ ok: false }));
+              if (pRes.ok) projectData = await pRes.json();
+            }
+            if (projectData) {
+              if (projectData.metadata) {
+                const m = projectData.metadata;
+                if (m.title) {
+                  document.getElementById('artwork-title').textContent = m.title;
+                  document.title = `${m.title} | E-MUSE`;
+                }
+                if (m.artist) {
+                  document.getElementById('artwork-artist').textContent = m.artist;
+                }
+                player.setMeta({ title: m.title, artist: m.artist });
+                if (m.language) setPageLanguage(m.language);
+                if (m.description) {
+                  const infoBtn = document.getElementById('toggle-info');
+                  const infoDrawer = document.getElementById('info-drawer');
+                  infoDrawer.textContent = m.description;
+                  infoBtn.classList.remove('hidden');
+                  infoBtn.onclick = () => infoDrawer.classList.toggle('hidden');
+                }
+              }
+              if (projectData.languages && typeof projectData.languages === 'object') {
+                const langSel = document.getElementById('lang-select');
+                const codes = Object.keys(projectData.languages);
+                if (codes.length > 0) {
+                  langSel.innerHTML = '';
+                  codes.forEach(code => {
+                    const opt = document.createElement('option');
+                    opt.value = code;
+                    opt.textContent = projectData.languages[code].label || code.toUpperCase();
+                    if (code === (projectData.metadata?.language || codes[0])) opt.selected = true;
+                    langSel.appendChild(opt);
+                  });
+                  langSel.classList.remove('hidden');
+                  const mainLang = projectData.metadata?.language || codes[0];
+                  let shownLang = mainLang;
+                  langSel.onchange = async () => {
+                    const L = projectData.languages[langSel.value];
+                    if (!L) return;
+                    // Pictures and effects go with the sentences, which come at other times in this language.
+                    const inThisLanguage = (item) => ({ ...item, ...timesIn(item, langSel.value, mainLang, projectData.languages) });
+                    if (Array.isArray(projectData.mediaCues)) mediaCues = projectData.mediaCues.map(inThisLanguage);
+                    if (Array.isArray(projectData.annotations)) {
+                      annotations = projectData.annotations.map(anno => ({ ...anno, keyframes: (anno.keyframes || []).map(normalizeKf).map(inThisLanguage).sort((a, b) => a.time - b.time) }));
+                      window.annotations = annotations;
+                    }
+                    const at = mapTime(player.currentTime, sentencesOf(projectData.languages, shownLang), sentencesOf(projectData.languages, langSel.value));
+                    shownLang = langSel.value;
+                    if (L.title) {
+                      document.getElementById('artwork-title').textContent = L.title;
+                      document.title = `${L.title} | E-MUSE`;
+                    }
+                    if (L.artist) document.getElementById('artwork-artist').textContent = L.artist;
+                    player.setMeta({ title: L.title, artist: L.artist });
+                    setPageLanguage(langSel.value);
+                    if (L.description) document.getElementById('info-drawer').textContent = L.description;
+                    // Whatever a language does not define comes from the project itself.
+                    textCues = Array.isArray(L.textCues) ? L.textCues : (projectData.textCues || []);
+                    const tracks = Array.isArray(L.audioTracks) && L.audioTracks.length > 0 ? L.audioTracks : projectData.audioTracks;
+                    const narration = narrationOf(tracks);
+                    extraAudioTracks = loadExtraTracks(tracks);
+                    player.setSource(assetUrl(narration));
+                    if (Math.abs(at - player.currentTime) > 0.05) player.seek(at); // go on from the same sentence
+                    player.setVolume(tracks?.[0]?.volume);
+                    let timing = null;
+                    if (hasWords(L.timing)) timing = L.timing;
+                    else if (hasWords(projectData.timing) && !isSilence(narration) && narration === narrationOf(projectData.audioTracks)) timing = projectData.timing;
+                    else if (narration === 'demo.mp3') timing = await loadDemoTiming();
+                    if (projectData.languages[langSel.value] === L) setTiming(timing);
+                  };
+                }
+              }
+              if (Array.isArray(projectData.mediaCues)) {
+                mediaCues = projectData.mediaCues;
+              }
+              if (Array.isArray(projectData.textCues)) {
+                textCues = projectData.textCues;
+              }
+              player.setSource(assetUrl(narrationOf(projectData.audioTracks)));
+              player.setVolume(projectData.audioTracks?.[0]?.volume);
+              extraAudioTracks = loadExtraTracks(projectData.audioTracks);
+              if (Array.isArray(projectData.annotations)) {
+                annotations = projectData.annotations.map(anno => ({ ...anno, keyframes: (anno.keyframes || []).map(normalizeKf) }));
+                window.annotations = annotations;
+              }
+            }
+
+            if (!projectData || !Array.isArray(projectData.annotations)) {
+              console.log('Fetching annotations.json...');
+              const aRes = await fetch('annotations.json');
+              if (aRes.ok) {
+                const data = await aRes.json();
+                if (Array.isArray(data) && data.length > 0 && data[0].time !== undefined) {
+                  annotations = [{ keyframes: data.map(normalizeKf) }];
+                } else if (Array.isArray(data)) {
+                  annotations = data.map(anno => ({ ...anno, keyframes: (anno.keyframes || []).map(normalizeKf) }));
+                }
+                console.log('Annotations loaded & normalized:', annotations.length);
+                window.annotations = annotations;
+              }
+            }
+
+            if (projectData && hasWords(projectData.timing)) setTiming(projectData.timing);
+            else setTiming(narrationOf(projectData && projectData.audioTracks) === 'demo.mp3' ? await loadDemoTiming() : null);
+
+            if (!(mediaCues && mediaCues.length) && !window.__EMBEDDED_PROJECT__) {
+              const videoUrl = 'artwork.mp4';
+              const checkVid = await fetch(videoUrl, { method: 'HEAD' }).catch(() => ({ ok: false }));
+              if (checkVid.ok) mediaCues = [{ type: 'video', src: videoUrl, start: 0 }];
+              // Without a list of pictures these are the annotations of the sample painting.
+              else if (!mediaCues) mediaCues = [{ type: 'image', label: 'Il Giardino Ducale', src: 'carmignano.png', start: 0 }];
+            }
+          } catch (e) { console.error('Init Error:', e); }
+        }
+
+        player.on('canplay', () => { 
+            console.log('Player can play');
+            window.player = player; 
+        });
+        window.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) || '';
+          const isTyping = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag) || (e.target && e.target.isContentEditable);
+          if (e.code === 'Space' && !isTyping) {
+            e.preventDefault();
+            if (player.audio) {
+              if (player.audio.paused) player.play();
+              else player.pause();
+            }
+          }
+        });
+        init();
+      });
+    </script>
+  </body>
+</html>

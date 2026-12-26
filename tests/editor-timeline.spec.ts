@@ -70,7 +70,7 @@ test('speech cannot become the main narration', async ({ page }) => {
 });
 
 test('the player uses the main track volume', async ({ page }) => {
-  await page.goto('/#project=' + Buffer.from(JSON.stringify(project)).toString('base64url'));
+  await page.goto('/player.html#project=' + Buffer.from(JSON.stringify(project)).toString('base64url'));
   await expect.poll(() => mainAudio(page)).toEqual(['demo.mp3', 0.4]);
 });
 

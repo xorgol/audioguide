@@ -80,8 +80,11 @@ test('guides become one website with a welcome page, short addresses and QR labe
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   // A corrected guide takes the place of the old one, at the same address.
-  page.once('dialog', (d) => d.accept());
+  const asked: string[] = [];
+  page.on('dialog', (d) => { asked.push(d.message()); d.accept(); });
   await addFromEditor(page, project('The Garden', 'Il giardino ducale'));
+  expect(asked).toHaveLength(1); // another file with the same title: is it the same guide?
+  expect(asked[0]).toContain('new version');
   await expect(page.locator('#stops li')).toHaveCount(2);
 
   const folder = await downloadSite(page, info.outputPath()), site = await host(folder);
@@ -152,4 +155,29 @@ test('linked pictures are copied in, and those that cannot be are pointed out', 
   await expect(page.locator('#stops li').nth(1)).toContainText('Needs a connection');
   await page.setInputFiles('#files', { name: 'x.html', mimeType: 'text/html', buffer: Buffer.from('<p>no</p>') });
   await expect(page.locator('#status')).toContainText('“x.html” is not a guide');
+});
+
+test('a guide opened from the tour and published in another language takes its own place, in the original language', async ({ page }) => {
+  page.on('dialog', (d) => { throw new Error('unexpected question: ' + d.message()); });
+  await addFromEditor(page, project('The Garden', 'Il giardino'));
+  await page.click('text=Make another guide');
+  await expect(page.locator('#simple-title')).toHaveValue('');
+  await expect(page).toHaveURL(/editor\.html$/);
+  await page.goto('/tour.html');
+  await page.click('#stops .edit');
+  await expect(page.locator('#simple-title')).toHaveValue('The Garden');
+  await page.click('#lang-chip-it');
+  await page.fill('#simple-title', 'Il giardino nuovo');
+  await page.click('#publish');
+  await page.click('#publish-tour');
+  await expect(page.locator('#status')).toContainText('is in the tour');
+  await expect(page.locator('#stops .title')).toHaveText(['1. The Garden']);
+  expect(await page.locator('.slug').inputValue()).toBe('the-garden');
+  const [main, italian] = await page.evaluate(async () => {
+    const { stored, pageParts } = await import('/tour.js' as any);
+    const { project } = pageParts(await (await stored.get('guide:the-garden')).text());
+    return [project.metadata, project.languages.it.title];
+  });
+  expect(main).toMatchObject({ title: 'The Garden', language: 'en' });
+  expect(italian).toBe('Il giardino nuovo');
 });

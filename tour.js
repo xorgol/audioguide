@@ -4,27 +4,37 @@ import { normalizeMediaUrl } from "./player.js";
 export const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toJs = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 
-// What a downloaded guide says about itself. Null for any other file.
-export function readGuide(html) {
+// The project and files inside a downloaded guide. Null for any other file. `replaceAssets` gives the page with other files.
+export function pageParts(html) {
   const start = "window.__EMBEDDED_PROJECT__ = ", middle = ";\nwindow.__EMBEDDED_ASSETS__ = ";
   const a = html.indexOf(start), b = html.indexOf(middle, a), c = html.indexOf(";</script>", b);
   if (a < 0 || b < 0 || c < 0) return null;
   try {
-    const project = JSON.parse(html.slice(a + start.length, b)), assets = JSON.parse(html.slice(b + middle.length, c));
+    return {
+      project: JSON.parse(html.slice(a + start.length, b)), assets: JSON.parse(html.slice(b + middle.length, c)),
+      replaceAssets: (assets) => html.slice(0, b + middle.length) + toJs(assets) + html.slice(c),
+    };
+  } catch { return null; }
+}
+
+// What a downloaded guide says about itself.
+export function readGuide(html) {
+  const parts = pageParts(html);
+  if (!parts) return null;
+  try {
+    const { project, assets } = parts;
     const meta = project.metadata || {}, main = meta.language || Object.keys(project.languages || {})[0] || "en";
     const titles = { [main]: meta.title || "" }, labels = {};
     for (const [code, L] of Object.entries(project.languages || {})) { titles[code] = (L && L.title) || titles[main]; labels[code] = (L && L.label) || code.toUpperCase(); }
     const picture = (project.mediaCues || []).find((m) => m.type === "image" && m.src);
-    return { title: titles[main] || "Untitled", main, titles, labels, has3d: (project.mediaCues || []).some((m) => m.type === "model3d"), artist: meta.artist || "", picture: picture ? assets[picture.src] || assets[normalizeMediaUrl(picture.src)] || picture.src : "" };
+    return { id: project.id || "", title: titles[main] || "Untitled", main, titles, labels, has3d: (project.mediaCues || []).some((m) => m.type === "model3d"), artist: meta.artist || "", picture: picture ? assets[picture.src] || assets[normalizeMediaUrl(picture.src)] || picture.src : "" };
   } catch { return null; }
 }
 
 // Pictures, films and sounds that a guide only links to are copied into it, so that it also opens without a connection.
 // `fetchMedia(src, isPicture)` gives a data URL, or null. The page comes back with the links that could not be copied.
 export async function copyLinksIn(html, fetchMedia) {
-  const start = "window.__EMBEDDED_PROJECT__ = ", middle = ";\nwindow.__EMBEDDED_ASSETS__ = ";
-  const a = html.indexOf(start), b = html.indexOf(middle, a), c = html.indexOf(";</script>", b);
-  const project = JSON.parse(html.slice(a + start.length, b)), assets = JSON.parse(html.slice(b + middle.length, c));
+  const { project, assets, replaceAssets } = pageParts(html);
   const links = new Map(); // the player looks pictures up by their direct address, and sounds by what was written
   for (const m of project.mediaCues || []) if (m.src) links.set(normalizeMediaUrl(m.src), m.type === "image");
   for (const t of [project, ...Object.values(project.languages || {})].flatMap((L) => (L && L.audioTracks) || [])) if (t.src) links.set(t.src, false);
@@ -34,7 +44,16 @@ export async function copyLinksIn(html, fetchMedia) {
     const data = await fetchMedia(src, isPicture).catch(() => null);
     if (data) assets[src] = data; else missing.push(src);
   }
-  return { html: html.slice(0, b + middle.length) + toJs(assets) + html.slice(c), missing };
+  return { html: replaceAssets(assets), missing };
+}
+
+// The stop that a guide is a version of: the same guide for certain, or one with the same title in some language.
+export function findSame(stops, guide) {
+  const sure = guide.id && stops.find((s) => s.id === guide.id);
+  if (sure) return { stop: sure, sure: true };
+  const names = (g) => Object.values(g.titles).filter(Boolean).map((t) => t.trim().toLowerCase());
+  const stop = stops.find((s) => names(s).some((t) => names(guide).includes(t)));
+  return stop ? { stop, sure: false } : null;
 }
 
 // A short address made from a title, different from the ones in use.
@@ -194,7 +213,7 @@ const wordsFor = (code) => {
   const base = code.toLowerCase().split("-")[0], w = Object.hasOwn(WORDS, base) ? WORDS[base] : WORDS.en;
   return { save: w[0], saving: w[1], saved: w[2], update: w[3], failed: w[4] };
 };
-const MODEL_VIEWER = "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"; // what index.html loads for 3D models
+const MODEL_VIEWER = "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"; // what player.html loads for 3D models
 
 // The service worker of a tour, only there once a visitor has downloaded it. Online it first asks whether the tour has
 // changed: the downloaded pages are for when it has not, or when there is no answer.

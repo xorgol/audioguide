@@ -48,7 +48,7 @@ async function hearAt(page: Page, time: number) {
   await page.waitForTimeout(700);
   return loudness(page);
 }
-async function openPlayer(page: Page, data: unknown, url = '/') {
+async function openPlayer(page: Page, data: unknown, url = '/player.html') {
   await listenIn(page);
   await page.addInitScript((p) => { (window as any).__EMBEDDED_PROJECT__ = p; }, data as any);
   await page.goto(url);

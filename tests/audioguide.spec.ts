@@ -4,7 +4,7 @@ test.describe('Audioguide Functional Tests', () => {
   test.beforeEach(async ({ page }) => {
     page.on('console', msg => console.log(`BROWSER CONSOLE: ${msg.text()}`));
     page.on('pageerror', err => console.log(`BROWSER ERROR: ${err.message}`));
-    await page.goto('/');
+    await page.goto('/player.html');
   });
 
   test('should display the correct metadata', async ({ page }) => {

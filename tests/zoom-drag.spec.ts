@@ -37,7 +37,7 @@ const keyframes = async (page: Page) => {
 const stageBox = async (page: Page) => (await page.locator('#artwork-stage').boundingBox())!;
 
 test('player centres the zoom on the focus point', async ({ page }) => {
-  await page.goto('/#project=' + Buffer.from(JSON.stringify(project({ zoom: 6 }))).toString('base64url'));
+  await page.goto('/player.html#project=' + Buffer.from(JSON.stringify(project({ zoom: 6 }))).toString('base64url'));
   await expect.poll(() => page.locator('#artwork-image-bg').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await expectCentred(page);
 });
@@ -72,7 +72,7 @@ for (const [where, view] of [['player', '#image-container'], ['editor', '#viewpo
     const open = async (p: unknown) => {
       if (where === 'editor') return openEditor(page, p);
       await page.goto('about:blank');
-      await page.goto('/#project=' + Buffer.from(JSON.stringify(p)).toString('base64url'));
+      await page.goto('/player.html#project=' + Buffer.from(JSON.stringify(p)).toString('base64url'));
     };
     await open(corner);
     await expect(page.locator('#artwork-image-bg')).toHaveAttribute('style', /scale\(3\)/);

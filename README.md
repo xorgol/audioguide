@@ -7,7 +7,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 
 ## Features
 
-### Player (`index.html` + `player.js`)
+### Player (`player.html` + `player.js`)
 - **Synced Visual Storytelling:** Animates zoom, pan, blur/grayscale focus effects, and multiple simultaneous SVG annotations (circles, pointers, polygons) in sync with audio playback.
 - **Multi-Media Timeline:** Switches seamlessly between background images, synced videos, and interactive 3D models (`.glb` / `.gltf` via `<model-viewer>`, including camera-orbit keyframes).
 - **Subtitles & Interactive Transcript:** Displays word-level synced subtitles or a clickable transcript (`timing.json` / `.vtt`), plus timed text overlays (`textCues`).
@@ -88,13 +88,15 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 
 ## Exporting & Publishing
 
+`My guides` keeps every guide made in the browser: start a new one, or open an earlier one, without losing the others. It also opens downloaded `.html` guides and exported projects. Whatever language is open in the editor, what is published starts in the original one.
+
 `Publish` holds the two ways to give a guide to visitors; the rest is under `Save, move or open a project`.
 
 - **Export Project (`audioguide.json`):** Saves metadata, media cues, audio tracks, text cues, timing data, languages, and all annotation layers. Uploaded files are included as Base64 data URLs.
   - To continue on another device, open that file there with `Import Project`. On phones, `Export Project` opens the share sheet.
 - **Copy Edit Link:** Packs the project into a link that opens in the editor on another device. It holds the project as it was when copied, and has no room for uploaded files, recordings or natural voices: use `Export Project` for those.
 - **Export Annotations (`annotations.json`):** Exports only the annotation keyframes.
-- **Publish › Copy and open the link:** Compresses the project into `index.html#guide=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
+- **Publish › Copy and open the link:** Compresses the project into `player.html#guide=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
 - **Publish › Download the guide:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.
 
 ## Making a Tour
@@ -110,7 +112,8 @@ The tour is kept in the browser it is made in.
 
 ## Project Structure
 
-- `index.html` — Audioguide player
+- `index.html` — Welcome page. Links to guides made when the player was at this address are sent on to it
+- `player.html` — Audioguide player
 - `editor.html` — Multitrack Audioguide Studio editor
 - `player.js` — Accessible, zero-dependency audio player module
 - `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels

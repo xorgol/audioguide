@@ -209,6 +209,12 @@
         #publish-bar, .flow-nav { border-top: 1px solid #e2e2e2; z-index: 5; }
         #publish-bar button { flex: 1; min-height: 44px; }
         #publish { background: #0f766e; }
+        #guide-list { list-style: none; margin: 0; padding: 0; }
+        #guide-list li { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #d5d5d5; border-radius: 8px; padding: 8px; margin-bottom: 8px; font-size: 0.85rem; }
+        #guide-list .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; background: #ddd; flex: none; }
+        #guide-list .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        #guide-list small { display: block; color: #555; margin-top: 2px; }
+        #guide-list .g-delete { background: none; color: #b91c1c; }
         #publish-notes { margin: 12px 0; padding-left: 20px; font-size: 0.82rem; line-height: 1.5; color: #92400e; }
         #publish-notes:empty { display: none; }
         #project-tools { margin-bottom: 0; }
@@ -324,7 +330,7 @@
                 <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Undo</button>
                 <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="background:#555; padding:4px 8px; min-height:30px; font-size:0.72rem;">Redo</button>
                 <button id="view-toggle" type="button" style="background:#4b6b88; padding:4px 8px; min-height:30px; font-size:0.72rem;">Advanced</button>
-                <button id="new-project" type="button" title="Clear autosave & start fresh" style="background:#666; padding:4px 8px; min-height:30px; font-size:0.72rem;">New</button>
+                <button id="my-guides" type="button" title="Open another guide, or start a new one" style="background:#666; padding:4px 8px; min-height:30px; font-size:0.72rem; white-space:nowrap;">My guides</button>
             </div>
         </div>
 
@@ -402,6 +408,14 @@
                 <button id="simple-add" type="button">Add</button>
             </section>
         </div>
+
+        <section id="guides-panel" class="hidden" aria-labelledby="guides-title">
+            <div class="flow-head"><h3 id="guides-title" tabindex="-1">My guides</h3><button id="guides-close" type="button">Back</button></div>
+            <p class="out-note">All your guides stay here, in this browser. For a copy elsewhere, open one and use “Save, move or open a project”.</p>
+            <button id="new-project" type="button" class="primary" style="width:100%; margin-bottom:12px;">Start a new guide</button>
+            <ul id="guide-list"></ul>
+            <button id="guides-file" type="button" style="background:#4b6b88">Open a guide from a file</button>
+        </section>
 
         <section id="publish-panel" class="hidden" aria-labelledby="publish-title">
             <div class="flow-head"><h3 id="publish-title" tabindex="-1">Publish</h3><button id="publish-close" type="button">Back</button></div>
@@ -587,7 +601,7 @@
                 <button id="import-json" type="button" style="background:#555">Import Project</button>
             </div>
             <p class="out-title">Load a demo</p>
-            <p class="out-note">Replaces the guide you are editing. Undo brings it back.</p>
+            <p class="out-note">The guide you are editing stays in “My guides”.</p>
             <div class="out-row">
                 <button id="load-default-json" type="button" style="background:#555">The Ducal Garden</button>
                 <button id="load-shepherds" type="button" style="background:#555">Adoration of the Shepherds</button>
@@ -601,7 +615,7 @@
             <button id="simple-listen" type="button">Listen from the start</button>
             <button id="publish" type="button">Publish</button>
         </div>
-        <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+        <input type="file" id="import-file" accept=".json,.html,.htm,application/json,text/html" style="display:none">
     </div>
 
     <script type="module">
@@ -1621,6 +1635,30 @@
             return url;
         }
 
+        // Every guide made here, by its identity: { id, snap, title, langs, savedAt }. The one being edited is also in the autosave.
+        let shelfPromise = null, shelved = Promise.resolve(true);
+        function shelfRun(mode, action) {
+            shelfPromise ||= new Promise((resolve, reject) => {
+                const req = indexedDB.open('emuse_audioguide_guides', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('guides', { keyPath: 'id' });
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return shelfPromise.then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction('guides', mode), req = action(tx.objectStore('guides'));
+                tx.oncomplete = () => resolve(req && req.result);
+                tx.onerror = tx.onabort = () => reject(tx.error);
+            }));
+        }
+        const isDemo = (id) => id.startsWith('demo-');
+        function shelve(snap) {
+            const p = JSON.parse(snap);
+            if (isDemo(p.id) || !(hasContent() || (p.metadata.title || '').trim())) return;
+            const langs = p.languages ? Object.keys(p.languages) : [p.metadata.language];
+            const keep = shelfRun('readwrite', store => store.put({ id: p.id, snap, title: originalOf(p).title || '', langs, savedAt: Date.now() }));
+            shelved = keep.then(() => true, () => false);
+        }
+
         // Copy of a project with every media/audio src passed through fn.
         function mapSources(project, fn) {
             const mapList = (items) => Array.isArray(items) ? items.map(x => x && x.src ? { ...x, src: fn(x.src, x) } : x) : items;
@@ -1657,6 +1695,10 @@
                 fileUrlById.set(id, url);
             }
             if (missing) setSaveProblem('file', `${missing} uploaded file(s) could not be restored. Please add them again.`);
+            // The files of the other guides stay. If they cannot be known, nothing is deleted.
+            let others;
+            try { others = await shelfRun('readonly', store => store.getAll()); } catch (_) { return; }
+            others.forEach(g => mapSources(JSON.parse(g.snap), src => { if (src.startsWith(STORED_PREFIX)) ids.add(src.slice(STORED_PREFIX.length)); return src; }));
             const cutoff = Date.now() - 24 * 3600 * 1000;
             fileDbRun('readwrite', store => {
                 const req = store.openCursor();
@@ -1766,6 +1808,37 @@
             if (e.target.id === 'lang-remove') removeLanguage();
         };
 
+        // Give a picture or keyframe its times in another language, remembering the ones it was set at.
+        function moveTimes(item, code, before, languages) {
+            const home = item.home || { lang: before, ...Object.fromEntries(TIME_KEYS.filter(k => typeof item[k] === 'number').map(k => [k, item[k]])) };
+            Object.assign(item, timesIn({ ...item, home }, code, before, languages));
+            if (home.lang === code) delete item.home; else item.home = home;
+            return item;
+        }
+        function originalLanguage(languages, code) {
+            for (let hops = 0; hops < 30 && languages[code]?.from && languages[languages[code].from]; hops++) code = languages[code].from;
+            return code;
+        }
+        function originalOf(p) {
+            const code = p.languages && originalLanguage(p.languages, p.metadata.language);
+            return (code && p.languages[code]) || p.metadata;
+        }
+        // What visitors get starts in the original language, whichever one is open here.
+        function publishedProject() {
+            const p = buildProject(), from = activeLang, to = from && originalLanguage(p.languages, from);
+            if (!from || to === from) return p;
+            const L = p.languages[to], moved = (items) => cloneJson(items).map(item => moveTimes(item, to, from, p.languages));
+            return {
+                ...p,
+                metadata: { title: L.title || '', artist: L.artist || '', language: to, description: L.description || '' },
+                audioTracks: L.audioTracks?.length ? L.audioTracks : p.audioTracks,
+                textCues: L.textCues || p.textCues,
+                timing: L.timing || (L.audioTracks?.length && L.audioTracks[0].src !== p.audioTracks[0]?.src ? null : p.timing),
+                mediaCues: moved(p.mediaCues),
+                annotations: p.annotations.map(a => ({ ...a, keyframes: moved(a.keyframes).sort((x, y) => x.time - y.time) }))
+            };
+        }
+
         function openLanguage(code) {
             const L = projectLanguages && projectLanguages[code];
             if (!L) return;
@@ -1775,11 +1848,7 @@
                 settleTimes();
                 projectLanguages[before] = currentVariant();
                 at = mapTime(at, sentencesOf(languages, before), sentencesOf(languages, code));
-                sharedItems().forEach(item => {
-                    const home = item.home || { lang: before, ...Object.fromEntries(TIME_KEYS.filter(k => typeof item[k] === 'number').map(k => [k, item[k]])) };
-                    Object.assign(item, timesIn({ ...item, home }, code, before, languages));
-                    if (home.lang === code) delete item.home; else item.home = home;
-                });
+                sharedItems().forEach(item => moveTimes(item, code, before, languages));
                 sortKeyframes();
                 activeCueKey = '';
             }
@@ -1829,6 +1898,7 @@
         function loadAnnotationsData(data) {
             stopPointing();
             if (data && !Array.isArray(data) && typeof data === 'object') {
+                guideId = typeof data.id === 'string' && data.id ? data.id : newGuideId();
                 if (data.metadata) {
                     document.getElementById('meta-title').value = data.metadata.title || '';
                     document.getElementById('meta-artist').value = data.metadata.artist || '';
@@ -1868,10 +1938,15 @@
             render();
         }
 
+        // Every guide has an identity, which it keeps in files, links and tours. The demos have fixed ones until they are changed.
+        const newGuideId = () => `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        let guideId = newGuideId();
+
         function buildProject() {
             settleTimes();
             return {
                 version: 1,
+                id: guideId,
                 metadata: {
                     title: document.getElementById('meta-title').value,
                     artist: document.getElementById('meta-artist').value,
@@ -1891,6 +1966,7 @@
         let saveTimer = null;
 
         function writeAutosave(snap) {
+            shelve(snap);
             try {
                 localStorage.setItem(AUTOSAVE_KEY, snap);
                 setSaveProblem('autosave', '');
@@ -1904,8 +1980,12 @@
             saveTimer = null;
             if (!autosaveReady || isRestoringHistory) return;
             fitSilence();
-            const snap = serializeProject();
+            let snap = serializeProject();
             if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
+            if (isDemo(guideId) && historyIdx >= 0 && historyStack[historyIdx].startsWith(`{"version":1,"id":"${guideId}"`)) { // changed: now it is the user's own
+                guideId = newGuideId();
+                snap = serializeProject();
+            }
             writeAutosave(snap);
             renderLanguages();
             historyStack = historyStack.slice(0, historyIdx + 1);
@@ -1946,12 +2026,43 @@
         }
         document.getElementById('undo-action').onclick = undoAction;
         document.getElementById('redo-action').onclick = redoAction;
-        document.getElementById('new-project').onclick = () => {
-            if (!confirm('Clear current project and autosave?')) return;
+        async function newGuide() {
+            saveSnapshot();
+            if (hasContent() && !await shelved && !confirm('This browser cannot keep more than one guide. Export this one first, or it is lost. Start a new one anyway?')) return;
             startBlank();
-        };
+            saveSnapshot();
+            closeGuides();
+        }
+        document.getElementById('new-project').onclick = newGuide;
+        async function openGuide(id) {
+            saveSnapshot();
+            const rec = await shelfRun('readonly', store => store.get(id));
+            if (!rec) return false;
+            if (hasContent() && !await shelved && !confirm('This browser could not keep the guide you are editing. Export it first, or it is lost. Open the other one anyway?')) return true;
+            setSaveProblem('file', '');
+            await restoreStoredFiles(rec.snap);
+            showGuide(parseSnapshot(rec.snap));
+            historyStack = []; historyIdx = -1; // Undo does not go back into another guide
+            saveSnapshot();
+            return true;
+        }
+        function showGuide(project) {
+            loadAnnotationsData(project);
+            Object.assign(seen, { listen: false, publish: false });
+            player.seek(0);
+        }
+        // A guide from a file, a link or a tour. If it is one of those kept here, ask before replacing it.
+        async function bringIn(project) {
+            const mine = project.id && await shelfRun('readonly', store => store.get(project.id)).catch(() => null);
+            if (mine && !confirm(`“${mine.title || 'Untitled'}” is already in My guides, last changed here on ${new Date(mine.savedAt).toLocaleString()}. Replace it with this version?`)) return;
+            saveSnapshot();
+            await shelved;
+            showGuide(await adoptDataUrls(project));
+            saveSnapshot();
+        }
         function startBlank() {
             clearTimeout(saveTimer);
+            guideId = newGuideId();
             localStorage.removeItem(AUTOSAVE_KEY);
             localStorage.setItem(BLANK_KEY, '1');
             clips = []; selectedClip = null; stopPointing();
@@ -2030,7 +2141,6 @@
                 alert('Edit link copied. Open it on the other device to continue there. It holds the project as it is now: changes made later need a new link.');
             } catch (_) { prompt('Copy this link:', url.href); }
         };
-        let hadWork = false; // something was saved in this browser before
         const hasContent = () => mediaCues.length + textCues.length + clips.length + activeKeyframes.length > 0;
         async function openEditLink() {
             if (!location.hash.startsWith('#edit=')) return;
@@ -2039,9 +2149,24 @@
             let project;
             try { project = await unpackProject(packed); if (!project || typeof project !== 'object') throw new Error(); }
             catch (_) { return alert('This edit link is damaged or incomplete. Copy it again on the other device.'); }
-            if ((hadWork || historyStack.length > 1) && hasContent() && !confirm('Open the guide in this link? It replaces the one in this browser (Undo brings it back).')) return;
-            loadAnnotationsData(project);
-            saveSnapshot();
+            await bringIn(project);
+        }
+        // From the tour page: #new starts a guide, #stop=… opens one that is in the tour.
+        async function openFromTour() {
+            const stop = location.hash.match(/^#stop=(.+)/);
+            if (location.hash !== '#new' && !stop) return;
+            history.replaceState(null, '', location.pathname + location.search);
+            if (!stop) return newGuide();
+            try {
+                const { stored, pageParts } = await import('./tour.js');
+                const project = projectInPage(pageParts(await (await stored.get(`guide:${decodeURIComponent(stop[1])}`)).text()));
+                if (project.id === guideId || (project.id && await openGuide(project.id))) return;
+                await bringIn(project);
+            } catch (_) { alert('This guide could not be opened from the tour.'); }
+        }
+        // The project inside a downloaded guide, with the files it carries. What was a link stays a link.
+        function projectInPage({ project, assets }) {
+            return mapSources(project, src => (!/^https?:/i.test(src) && Object.hasOwn(assets, src) ? assets[src] : src));
         }
 
         // Read files as data URLs. Returns { src: dataUrl } and the ones that could not be read.
@@ -2095,7 +2220,7 @@
             try {
                 const res = await fetch('shepherds/audioguide.json');
                 if (!res.ok) throw new Error();
-                loadAnnotationsData(await res.json());
+                loadAnnotationsData({ ...await res.json(), id: 'demo-shepherds' });
                 Object.assign(seen, { listen: true, publish: false });
                 saveSnapshot();
             } catch (_) { alert('Could not load the Shepherds demo.'); }
@@ -2105,7 +2230,8 @@
             if (!res.ok) res = await fetch('annotations.json');
             if (res.ok) {
                 const data = await res.json();
-                if (Array.isArray(data)) { // only annotations: they belong to the sample painting
+                if (!Array.isArray(data)) data.id = 'demo-garden';
+                else { // only annotations: they belong to the sample painting
                     mediaCues = [{ id: 'cue-1', type: 'image', label: 'Default Artwork', src: 'carmignano.png', start: 0, end: 120, muted: true, autoRotate: true }];
                     renderMediaCues();
                 }
@@ -2128,20 +2254,32 @@
         importInput.onchange = async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            try { loadAnnotationsData(await adoptDataUrls(JSON.parse(await file.text()))); }
-            catch (err) { alert('Invalid JSON file'); }
+            try {
+                const text = await file.text();
+                if (/\.html?$/i.test(file.name)) {
+                    const parts = (await import('./tour.js')).pageParts(text);
+                    if (!parts) throw new Error();
+                    await bringIn(projectInPage(parts));
+                } else {
+                    const data = JSON.parse(text);
+                    if (Array.isArray(data)) loadAnnotationsData(data); // only annotations: for the guide being edited
+                    else if (data && typeof data === 'object') await bringIn(data);
+                    else throw new Error();
+                }
+                closeGuides();
+            } catch (err) { alert('This file is not a guide. Choose a guide you downloaded (.html) or an exported project (.json).'); }
             importInput.value = '';
         };
 
         let lastLink = {};
         async function guideLink(project) {
-            const url = new URL('index.html', location.href), json = JSON.stringify(project);
+            const url = new URL('player.html', location.href), json = JSON.stringify(project);
             url.hash = `guide=${await packProject(project)}`;
             lastLink = { json, href: url.href };
             return url.href;
         }
         document.getElementById('publish-link').onclick = async () => {
-            const proj = buildProject();
+            const proj = publishedProject();
             const hasBlobs = JSON.stringify(proj).includes('"blob:');
             if (hasBlobs) alert('Note: Locally uploaded files (blob: URLs) only work on this browser session. Use "Publish HTML Page" for a self-contained file.');
             // Made when the panel opened: Safari only copies and opens right after the click.
@@ -2157,9 +2295,9 @@
                     if (!res.ok) throw new Error(`could not fetch ${path}`);
                     return res.text();
                 };
-                let html = await fetchText('index.html');
+                let html = await fetchText('player.html');
                 const playerSource = (await fetchText('player.js')).replace(/^export /gm, '');
-                const project = buildProject();
+                const project = publishedProject();
 
                 // Embed uploads and files served next to the editor; other sites' URLs stay links.
                 const isBundled = (src) => {
@@ -2178,7 +2316,7 @@
                 const toJs = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
                 const inject = `<script>window.__EMBEDDED_PROJECT__ = ${toJs(project)};\nwindow.__EMBEDDED_ASSETS__ = ${toJs(data)};<\/script>`;
                 const importLine = /import \{[^}]*\} from "\.\/player\.js";/;
-                if (!importLine.test(html)) throw new Error('index.html has an unexpected player import');
+                if (!importLine.test(html)) throw new Error('player.html has an unexpected player import');
                 html = html.replace('<head>', () => `<head>\n${inject}`)
                     .replace(importLine, () => playerSource);
                 const slug = (project.metadata.title || 'audioguide').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audioguide';
@@ -3342,7 +3480,7 @@
             ].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
             el('publish-link').disabled = uploads > 0;
             el('publish-link-note').textContent = uploads ? 'Not possible for this guide: a link has no room for uploaded files, recordings or natural voices.' : 'The guide travels inside the link itself. Nothing to download or upload.';
-            if (!uploads) guideLink(buildProject()).then(({ length }) => {
+            if (!uploads) guideLink(publishedProject()).then(({ length }) => {
                 if (length > 2000) el('publish-link-note').textContent += ` That makes it long, ${length.toLocaleString('en')} characters: some messaging apps cut it, and it does not fit in a QR code. For those, make a tour, even of one guide.`;
             });
             pane.classList.add('in-publish');
@@ -3351,6 +3489,45 @@
             el('publish-title').focus({ preventScroll: true });
         }
         const closePublish = () => { pane.classList.remove('in-publish'); el('publish-panel').classList.add('hidden'); renderSimple(); };
+        el('my-guides').onclick = async () => {
+            if (flow) { el('flow-close').click(); if (flow) return; }
+            closePublish();
+            stopPointing();
+            player.pause();
+            saveSnapshot();
+            await shelved;
+            await renderGuides();
+            pane.classList.add('in-publish');
+            el('guides-panel').classList.remove('hidden');
+            pane.scrollTop = 0;
+            el('guides-title').focus({ preventScroll: true });
+        };
+        function closeGuides() { pane.classList.remove('in-publish'); el('guides-panel').classList.add('hidden'); renderSimple(); pane.scrollTop = 0; }
+        el('guides-close').onclick = closeGuides;
+        el('guides-file').onclick = () => el('import-file').click();
+        async function renderGuides() {
+            let guides = [];
+            try { guides = (await shelfRun('readonly', store => store.getAll())).sort((a, b) => b.savedAt - a.savedAt); } catch (_) { /* nothing can be kept here */ }
+            el('guide-list').innerHTML = guides.map(g => `<li data-id="${esc(g.id)}"><img class="thumb" alt=""><div class="what"><b>${esc(g.title || 'Untitled')}</b><small>${esc(g.langs.map(c => LANGUAGE_NAMES[c] || c).join(', '))} · ${esc(new Date(g.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }))}</small></div>${g.id === guideId ? '<b>Open now</b>' : `<button type="button" class="g-open" aria-label="Open ${esc(g.title || 'Untitled')}">Open</button>`}<button type="button" class="g-delete" aria-label="Delete ${esc(g.title || 'Untitled')}">Delete</button></li>`).join('');
+            guides.forEach(async (g, i) => {
+                const src = JSON.parse(g.snap).mediaCues?.find(m => m.type === 'image' && m.src)?.src, img = el('guide-list').children[i].querySelector('img');
+                if (!src) return;
+                const stored = src.startsWith(STORED_PREFIX) && await fileDbRun('readonly', store => store.get(src.slice(STORED_PREFIX.length))).catch(() => null);
+                if (stored) { img.src = URL.createObjectURL(stored.blob); img.onload = () => URL.revokeObjectURL(img.src); } else if (!src.startsWith(STORED_PREFIX)) img.src = normalizeMediaUrl(src);
+            });
+        }
+        el('guide-list').onclick = async (e) => {
+            const button = e.target.closest('button'), id = e.target.closest('li')?.dataset.id;
+            if (!button) return;
+            if (button.classList.contains('g-open')) { if (await openGuide(id)) closeGuides(); return; }
+            const title = button.closest('li').querySelector('b').textContent;
+            if (!confirm(`Delete “${title}” with its recordings and languages? This cannot be undone. Guides you have downloaded or put in a tour stay as they are.`)) return;
+            if (id === guideId) { startBlank(); historyStack = []; historyIdx = -1; saveSnapshot(); }
+            await shelved;
+            await shelfRun('readwrite', store => store.delete(id));
+            await renderGuides();
+            el('guides-title').focus();
+        };
         el('publish').onclick = openPublish;
         el('publish-close').onclick = closePublish;
         ['publish-html', 'publish-link', 'publish-tour'].forEach(id => el(id).addEventListener('click', () => { seen.publish = true; }));
@@ -3379,7 +3556,6 @@
 
         try {
             const saved = localStorage.getItem(AUTOSAVE_KEY);
-            hadWork = !!saved;
             if (saved && (localStorage.getItem(BLANK_KEY) || !isUntouched(parseSnapshot(saved)))) {
                 await restoreStoredFiles(saved);
                 applySnapshot(saved);
@@ -3391,7 +3567,8 @@
         renderSimple();
         findStudio();
         await openEditLink();
-        window.addEventListener('hashchange', openEditLink);
+        await openFromTour();
+        window.addEventListener('hashchange', () => { openEditLink(); openFromTour(); });
 
         // Multi-Track Timeline Logic
 

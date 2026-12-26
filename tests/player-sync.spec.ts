@@ -10,7 +10,7 @@ const project = (extra = {}) => ({
 });
 
 async function openPlayer(page: Page, data: unknown) {
-  await page.goto('/#project=' + Buffer.from(JSON.stringify(data)).toString('base64url'));
+  await page.goto('/player.html#project=' + Buffer.from(JSON.stringify(data)).toString('base64url'));
   await expect(page.locator('#artwork-title')).toHaveText('T');
   await expect(page.locator('#transcript-content')).not.toHaveText('…');
   await expect.poll(() => page.evaluate(() => (window as any).player.duration)).toBeGreaterThan(0);
@@ -332,7 +332,7 @@ test('a video is loaded before its turn, and starts again when it is shorter tha
 });
 
 test('a device voice that says nothing is replaced by the next one', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/player.html');
   const said = await page.evaluate(async () => {
     const { speakText } = await import('/player.js' as any);
     const voice = (name: string, localService = true) => ({ name, lang: 'fr-FR', voiceURI: name, default: false, localService });
@@ -359,7 +359,7 @@ test('a device voice that says nothing is replaced by the next one', async ({ pa
 });
 
 test('the controls speak the language of the guide', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/player.html');
   const name = (sel: string) => page.locator(sel).getAttribute('aria-label');
   await expect(page.locator('#toggle-display')).toHaveText('Mostra trascrizione');
   await page.selectOption('#lang-select', 'fr');
@@ -384,7 +384,7 @@ test('the controls speak the language of the guide', async ({ page }) => {
 
 test('the buttons fit a small phone in every language', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
-  await page.goto('/index.html');
+  await page.goto('/player.html');
   await expect(page.locator('#toggle-info')).toBeVisible();
   expect(await page.evaluate(async () => {
     const { labelsFor } = await import('/player.js' as any), wide: string[] = [];

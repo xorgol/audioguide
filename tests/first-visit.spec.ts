@@ -48,7 +48,7 @@ test('an untouched project of an earlier version gives way to the start, saved w
 });
 
 test('the leftover service worker cleans up after itself', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/player.html');
   await page.evaluate(async () => {
     const old = await caches.open('pwa-cache');
     await old.put('/demo.mp3', new Response('old narration'));

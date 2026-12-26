@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Axe Accessibility Tests', () => {
   test('page should be accessible - no violations', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/player.html');
 
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -13,7 +13,7 @@ test.describe('Axe Accessibility Tests', () => {
   });
 
   test('should verify all buttons have accessible names', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/player.html');
 
     const results = await new AxeBuilder({ page })
       .include('button')
@@ -24,7 +24,7 @@ test.describe('Axe Accessibility Tests', () => {
   });
 
   test('should verify images have alt text', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/player.html');
 
     const results = await new AxeBuilder({ page })
       .include('img')
@@ -35,7 +35,7 @@ test.describe('Axe Accessibility Tests', () => {
   });
 
   test('should verify color contrast ratios', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/player.html');
 
     const results = await new AxeBuilder({ page })
       .withRules(['color-contrast'])
@@ -45,7 +45,7 @@ test.describe('Axe Accessibility Tests', () => {
   });
 
   test('should verify link names are descriptive', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/player.html');
 
     // Includes links inside web components such as <model-viewer>.
     const results = await new AxeBuilder({ page })
@@ -56,7 +56,7 @@ test.describe('Axe Accessibility Tests', () => {
   });
 
   test('should verify headings are properly structured', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/player.html');
 
     const results = await new AxeBuilder({ page })
       .withRules(['heading-order'])

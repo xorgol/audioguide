@@ -130,6 +130,7 @@ test('an exported project with an upload can be imported again', async ({ page }
   expect(exported.mediaCues[0].src).toMatch(/^data:image\/png;base64,/);
   expect(exported.languages.en.title).toBe('One');
 
+  page.once('dialog', (d) => { expect(d.message()).toContain('already in My guides'); d.accept(); });
   await importProject(page, { ...exported, metadata: { ...exported.metadata, title: 'Reimportato' } });
   await expect(page.locator('#meta-title')).toHaveValue('Reimportato');
   await expect.poll(async () => (await saved(page)).mediaCues[0].src).toMatch(/^stored-file:/);

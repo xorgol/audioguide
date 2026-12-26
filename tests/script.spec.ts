@@ -36,6 +36,7 @@ const saved = async (page: Page) => {
 async function newProject(page: Page) {
   await openEditor(page);
   page.on('dialog', (d) => d.accept());
+  await page.click('#my-guides');
   await page.click('#new-project');
 }
 const clip = (page: Page, n: number) => page.locator('.tl-clip.type-voice').nth(n);
@@ -78,7 +79,7 @@ test('written narration becomes clips that are spoken and subtitled in order', a
   const player = await context.newPage();
   await player.addInitScript(fakeSpeech);
   await player.addInitScript((proj) => { (window as any).__EMBEDDED_PROJECT__ = proj; }, p);
-  await player.goto('/');
+  await player.goto('/player.html');
   await expect.poll(() => player.evaluate(() => (window as any).player.duration)).toBeGreaterThan(clips[2].end);
   await player.evaluate((t) => { (window as any).player.seek(t); (window as any).player.play(); }, clips[1].start - 0.4);
   await expect.poll(() => player.evaluate(() => (window as any).spoken)).toContain('Questo è il grande vaso\u00a0!');
@@ -114,7 +115,7 @@ test('Voice Synth adds its subtitles along with the voice', async ({ page, conte
 
   const player = await context.newPage();
   await player.addInitScript((proj) => { (window as any).__EMBEDDED_PROJECT__ = proj; }, after);
-  await player.goto('/');
+  await player.goto('/player.html');
   await expect(player.locator('#subtitle-container')).toContainText('Questi sono i risultati');
 });
 
