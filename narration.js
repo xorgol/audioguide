@@ -115,9 +115,11 @@ export function pushes(clips, moved) {
 }
 
 // Cut a clip in two at a time. Returns the new second half and where the cut falls, or null.
-export function splitClip(clip, time) {
-  const k = clip.words.findIndex((w) => (w.start + w.end) / 2 >= time);
-  if (k < 1) return null;
+export const splitClip = (clip, time) => splitClipAt(clip, clip.words.findIndex((w) => (w.start + w.end) / 2 >= time));
+
+// The same before a word, given by its number.
+export function splitClipAt(clip, k) {
+  if (k < 1 || k >= clip.words.length) return null;
   const cut = round((clip.words[k - 1].end + clip.words[k].start) / 2);
   const second = { id: newClipId(), part: clip.part || clip.id, start: clip.words[k].start, end: clip.end, words: clip.words.slice(k) };
   clip.words = clip.words.slice(0, k);

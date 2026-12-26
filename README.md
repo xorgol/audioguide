@@ -1,9 +1,21 @@
 # E-MUSE Audioguide & Studio
 
-An interactive, browser-based multimedia audioguide player and multitrack timeline editor built with zero-build static HTML/JS.
+Make audioguides for artworks in the browser, and give them to visitors as a file, a link, or a tour with QR codes. There is no account and nothing to install, and guides stay in your browser until you publish them. It is static HTML and JavaScript, with no build step.
 
-- **Live Player:** https://xorgol.github.io/audioguide/
-- **Live Studio Editor:** https://xorgol.github.io/audioguide/editor.html
+- **Start here:** https://xorgol.github.io/audioguide/
+- **Editor:** https://xorgol.github.io/audioguide/editor.html
+- **Tour maker:** https://xorgol.github.io/audioguide/tour.html
+- **Example guides:** [a tour of the features](https://xorgol.github.io/audioguide/player.html) and the [*Adoration of the Shepherds*](https://xorgol.github.io/audioguide/player.html?project=shepherds/audioguide.json)
+
+## Your First Guide
+
+1. Open the editor and add a **picture** of the artwork.
+2. **Write** what you would say in front of it. Each paragraph becomes a part, read by a voice of the visitor's device unless you choose another or record your own.
+3. Press **Point at it** on a part, then tap what it is about on the picture.
+4. **Listen**, and correct what does not sound right.
+5. **Publish**: download the guide as one file, copy a link to it, or add it to a tour.
+
+`My guides` keeps every guide you make in that browser. Clearing the browser's data deletes them, so keep a downloaded copy of anything important.
 
 ## Features
 
@@ -12,16 +24,17 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - **Multi-Media Timeline:** Switches seamlessly between background images, synced videos, and interactive 3D models (`.glb` / `.gltf` via `<model-viewer>`, including camera-orbit keyframes).
 - **Subtitles & Interactive Transcript:** Displays word-level synced subtitles or a clickable transcript (`timing.json` / `.vtt`), plus timed text overlays (`textCues`).
 - **Accessible Audio Controls (`player.js`):** Lightweight, dependency-free player with play/pause, `-10s` / `+10s`, playback speed (`0.75x`–`2x`), seek slider, and `Space` play/pause shortcut.
-- **Flexible Loading:** Loads `audioguide.json` (or `?project=<url>`, `#project=<base64>`, or embedded `window.__EMBEDDED_PROJECT__`), and falls back to `annotations.json` + `timing.json` + `carmignano.png` + `demo.mp3`. `timing.json` is only used with the `demo.mp3` narration; for other recordings, import captions in the editor.
+- **Languages:** The visitor can switch between the languages of a guide. The player's own controls are translated too.
+- **Flexible Loading:** Loads `audioguide.json` (or `?project=<url>`, a `#guide=` link made by the editor, an older `#project=` link, or embedded `window.__EMBEDDED_PROJECT__`), and falls back to `annotations.json` + `timing.json` + `carmignano.png` + `demo.mp3`. `timing.json` is only used with the `demo.mp3` narration; for other recordings, import captions in the editor.
 
 ### Audioguide Studio (`editor.html`)
 Write what you would say in front of the artwork, point at what you mean, and publish it in several languages.
 
 - **Five steps:** `Picture`, `Write`, `Point`, `Listen`, `Publish`. The strip at the top shows what is done and what comes next.
 - **Picture:** upload one or paste a link. With more than one, choose the part each is shown from.
-- **What you say:** each paragraph becomes a part, with its own subtitles. One menu chooses who reads the whole guide; any part can also be recorded.
-- **Point at it:** press it on a part, then tap the picture. Drag outwards for a larger circle, choose how close to go, and whether the rest is blurred or grey. It stays with that part when parts are moved, rewritten or translated.
-- **Publish:** downloads the guide as one file, or copies a link to it.
+- **What you say:** each paragraph becomes a part, with its own subtitles. One menu chooses who reads the whole guide; any part can also be recorded. The menu lists a few good voices of the device, with the others under `More voices…`; `Try it` reads the first sentence. To cut a part in two, click in its text and press `Split here`: both halves point at the same thing until you change one.
+- **Point at it:** press it on a part, then tap the picture. Drag outwards for a larger circle, choose how close to go, and whether the rest is blurred or grey. It stays with that part when parts are moved, rewritten or translated. With the keyboard, the arrow keys move the circle, `+` and `-` change its size, and `Enter` finishes.
+- **Publish:** downloads the guide as one file, copies a link to it, or adds it to a tour.
 - **Languages** and **examples** work the same way in both views, and a guide can go back and forth between them. The view is remembered.
 
 `Advanced` shows the timeline and every control:
@@ -55,7 +68,7 @@ Write what you would say in front of the artwork, point at what you mean, and pu
   - Text read by the device voice only takes the volume it starts with. Files on sites that do not allow processing can only get quieter; upload them instead.
 - **Text Tab:** Add timed text overlays such as titles.
 - **Phones and tablets:** the picture stays on top. In the advanced view the tabs sit at the bottom of the screen, and the timeline folds away.
-- **Examples:** The first visit starts with an empty guide and offers two finished ones. `Load a demo`, under `Save, move or open a project`, opens the feature tour at any time, or the *Adoration of the Shepherds* (`shepherds/`), with natural voices in three languages. `New` starts empty.
+- **Examples:** The first visit starts with an empty guide and offers two finished ones. `Load a demo`, under `Save, move or open a project`, opens the feature tour at any time, or the *Adoration of the Shepherds* (`shepherds/`), with natural voices in three languages. `My guides › Start a new guide` starts empty.
 - **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
 
 ## Natural Voices and Translation (`studio.py`)
@@ -85,12 +98,15 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 | `Ctrl/Cmd + V` | Paste keyframe at playhead |
 | `Alt + Drag` (keyframe on timeline) | Duplicate and move keyframe |
 | `Shift + Drag` (on timeline) | Disable timeline snapping |
+| Arrow keys (while pointing) | Move the circle; with `Shift`, in larger steps |
+| `+` / `-` (while pointing) | Change the size of the circle |
+| `Enter` / `Escape` (while pointing) | Finish / stop pointing |
 
 ## Exporting & Publishing
 
 `My guides` keeps every guide made in the browser: start a new one, or open an earlier one, without losing the others. It also opens downloaded `.html` guides and exported projects. Whatever language is open in the editor, what is published starts in the original one.
 
-`Publish` holds the two ways to give a guide to visitors; the rest is under `Save, move or open a project`.
+`Publish` holds the ways to give a guide to visitors; the rest is under `Save, move or open a project`.
 
 - **Export Project (`audioguide.json`):** Saves metadata, media cues, audio tracks, text cues, timing data, languages, and all annotation layers. Uploaded files are included as Base64 data URLs.
   - To continue on another device, open that file there with `Import Project`. On phones, `Export Project` opens the share sheet.
@@ -108,7 +124,7 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 - **QR labels:** write the address of the tour, then print a label for each artwork. The codes are made on the device (`qr.js`).
 - **For visitors:** the welcome page and the guides open in the language of their device and keep the one they choose. `Download the whole tour` saves all the guides on the phone, to use them without a connection. When there is one, the tour checks `version.txt` first, so a corrected tour is never hidden by a saved one.
 
-The tour is kept in the browser it is made in.
+The tour is kept in the browser it is made in. `Edit` opens one of its guides in the editor; publishing it to the tour again updates it in place, and `Make another guide` starts the next one.
 
 ## Project Structure
 
@@ -118,12 +134,15 @@ The tour is kept in the browser it is made in.
 - `player.js` — Accessible, zero-dependency audio player module
 - `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels
 - `narration.js` — Narration clip logic used by the editor
+- `studio.py` / `voices/` — Local server for natural voices and translation, and the voice samples it follows
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing
 - `audioguide.json` — Demo project: a guided tour of the features in Italian, English and French
+- `shepherds/` — Second example, *Adoration of the Shepherds*, in English, Italian and French; `adoration-of-the-shepherds.html` is the same artwork as a published one-file guide
+- `annotations-example.json` / `captions-example.vtt` — Sample files for the imports in the editor
 - `demo.mp3` / `demo-en.mp3` / `demo-fr.mp3` — Demo narrations (AI-generated voice); `reference_script.txt` and `demo.vtt` hold the Italian text and captions
 - `service-worker.js` — Removes the service worker an earlier version installed, which kept serving old files
 - `park-ambience.mp3` — Synthesised wind and birdsong for the demo's extra audio track
-- `generate_captions.py` — Helper script for generating captions/timing
+- `generate_captions.py` — Makes captions and word timing from an Italian recording, with [Whisper](https://github.com/openai/whisper) (`pip install openai-whisper`)
 - `tests/` — Playwright functional and accessibility (`@axe-core/playwright`) tests
 
 ## Local Development & Testing
@@ -134,11 +153,14 @@ Serve the directory with any static HTTP server (required for ES modules and `fe
 npx http-server . -p 8181
 ```
 
-Then open `http://127.0.0.1:8181/` or `http://127.0.0.1:8181/editor.html`.
+Then open `http://127.0.0.1:8181/`.
 
 To run the Playwright test suite:
 
 ```bash
 npm install
+npx playwright install chromium
 npm test
 ```
+
+The tests start their own server on port 8181, so stop one already running there. The live site is served by GitHub Pages from the `annotation` branch: pushing to it publishes the change.

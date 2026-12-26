@@ -202,6 +202,11 @@
         .p-aim { background: #fffbe6; border: 1px solid #e6d27a; border-radius: 6px; padding: 10px; margin-top: 8px; font-size: 0.8rem; }
         .p-aim p { margin: 0 0 8px; }
         .p-aim input[type="range"] { padding: 0; }
+        .part-head .p-split { font-size: 0.75rem; text-decoration: underline; }
+        .p-note { margin: 0 0 8px; font-size: 0.8rem; color: #1e4e79; }
+        .voice-pick { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 10px; }
+        .voice-pick select { flex: 1; min-width: 0; margin-bottom: 0; }
+        .voice-pick button { flex: none; background: #4b6b88; }
         #simple-add { width: 100%; background: var(--primary); }
         #publish-bar { display: flex; gap: 8px; margin-top: auto; position: sticky; bottom: -20px; padding: 10px 0; background: var(--panel); }
         /* What gets the focus scrolls clear of the bars that stay at the bottom. */
@@ -401,7 +406,7 @@
 
             <section class="section" id="part-script" aria-labelledby="h-script">
                 <h3 id="h-script">What you say</h3>
-                <div id="simple-voice-row"><label for="simple-voice">Read by</label><select id="simple-voice"></select></div>
+                <div id="simple-voice-row"><label for="simple-voice">Read by</label><div class="voice-pick"><select id="simple-voice"></select><button type="button" id="voice-try">Try it</button></div></div>
                 <div id="part-list"></div>
                 <label for="simple-text" id="simple-text-label"></label>
                 <textarea id="simple-text" rows="4" placeholder="For example: Look at the shepherd on the right. He is raising his hat."></textarea>
@@ -619,8 +624,8 @@
     </div>
 
     <script type="module">
-        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, speakText } from "./player.js";
-        import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, pushes, splitClip } from "./narration.js";
+        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js";
+        import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1975,7 +1980,14 @@
             }
         }
 
+        // Several changes that are one step to undo: nothing is saved until the last of them is made.
+        let holding = 0;
+        function oneStep(change) {
+            holding++;
+            try { return change(); } finally { if (--holding === 0) saveSnapshot(); }
+        }
         function saveSnapshot() {
+            if (holding) return;
             clearTimeout(saveTimer);
             saveTimer = null;
             if (!autosaveReady || isRestoringHistory) return;
@@ -2591,7 +2603,7 @@
         function voiceClips(list, value, keepPauses) {
             seen.listen = false;
             if (list.some(c => voiceOf(c) === 'main') && !cutRecording()) { renderClips(); return voicing; }
-            if (!value.startsWith('natural:')) { list.forEach(c => setClipVoice(c, value, keepPauses)); renderClips(); saveSnapshot(); return voicing; }
+            if (!value.startsWith('natural:')) { oneStep(() => { list.forEach(c => setClipVoice(c, value, keepPauses)); renderClips(); }); return voicing; }
             voicingCount++;
             langBusy = true; renderLanguages();
             voicing = voicing.then(async () => {
@@ -2979,19 +2991,64 @@
             const t = player.currentTime || 0, clip = clips.find(c => t > c.start && t < c.end), tr = clip && trackOf(clip);
             const cut = clip && splitClip(clip, t);
             if (!cut) return alert('Move the playhead between two words of a clip first.');
+            shareVoice(clip, cut, tr);
+            selectedClip = cut.second;
+            renderAudioTracks(); renderClips();
+        };
+        // After a cut: each half gets its own piece of the voice.
+        function shareVoice(clip, cut, tr) {
             clips.push(cut.second);
             if (tr && tr.type === 'tts') {
                 speakClip(clip, tr.voiceURI);
                 speakClip(cut.second, tr.voiceURI, tr.rate);
             } else if (tr) {
                 const into = cut.cut - tr.start;
-                audioTracks.push({ ...tr, id: `voice-${cut.second.id}`, clip: cut.second.id, start: cut.cut, trimStart: parseFloat((tr.trimStart + into).toFixed(2)), duration: parseFloat((tr.duration - into).toFixed(2)) });
+                audioTracks.push({ ...tr, ...(tr.keyframes && { keyframes: cloneJson(tr.keyframes) }), id: `voice-${cut.second.id}`, clip: cut.second.id, start: cut.cut, trimStart: parseFloat((tr.trimStart + into).toFixed(2)), duration: parseFloat((tr.duration - into).toFixed(2)) });
                 tr.duration = parseFloat(into.toFixed(2));
                 if (tr.natural) { tr.spoken = clipText(clip); trackOf(cut.second).spoken = clipText(cut.second); }
             }
-            selectedClip = cut.second;
-            renderAudioTracks(); renderClips();
-        };
+        }
+        // The quietest moment of a recording near a time (seconds in the file), so that no word is cut in two. Null if it cannot be read.
+        async function quietNear(src, time, from, to) {
+            try {
+                const sound = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(src)).arrayBuffer());
+                const data = sound.getChannelData(0), step = Math.round(sound.sampleRate * 0.05), found = [];
+                for (let t = Math.max(from, time - 1.5); t <= Math.min(to, time + 1.5); t += 0.05) {
+                    const at = Math.round((t - 0.025) * sound.sampleRate);
+                    let sum = 0;
+                    for (let i = Math.max(0, at); i < at + step && i < data.length; i++) sum += data[i] * data[i];
+                    found.push({ t, loud: Math.sqrt(sum / step) });
+                }
+                const top = Math.max(...found.map(f => f.loud)), cost = (f) => f.loud + top * 0.05 * Math.abs(f.t - time); // when equally quiet, the nearest
+                return found.length ? found.reduce((a, b) => (cost(b) < cost(a) ? b : a)).t : null;
+            } catch { return null; }
+        }
+        // Simple view: cut a part in two before a word. Both halves point at the same thing, until one is changed.
+        async function splitPart(clip, k) {
+            const voice = voiceOf(clip), tr = trackOf(clip), text = clipText(clip), again = canMakeVoice(voice);
+            let quiet = null;
+            if (tr && tr.type !== 'tts' && !again) {
+                const inFile = (t) => t - tr.start + (tr.trimStart || 0), near = (clip.words[k - 1].end + clip.words[k].start) / 2;
+                quiet = await quietNear(tr.el?.src || tr.src, inFile(near), inFile(clip.start) + 0.3, inFile(clip.end) - 0.3);
+                if (quiet !== null) quiet = parseFloat((quiet - inFile(0)).toFixed(2));
+                if (!clips.includes(clip) || trackOf(clip) !== tr || clipText(clip) !== text) return; // changed in the meantime
+            }
+            oneStep(() => {
+                const cut = splitClipAt(clip, k), { second } = cut;
+                if (quiet !== null) {
+                    const end = second.end;
+                    setClipEnd(clip, quiet);
+                    shiftClip(second, quiet - second.start);
+                    setClipEnd(second, end);
+                    cut.cut = quiet;
+                }
+                shareVoice(clip, cut, tr);
+                if (voice === 'none' || voice.startsWith('device:')) [clip, second].forEach(c => fitClip(c, spokenSeconds(c)));
+                selectedClip = second;
+                renderAudioTracks(); renderClips();
+            });
+            if (again) voiceClips([clip, selectedClip], voice); // read again, since cutting the sound could cut a word
+        }
 
         // Without a main recording, the silent clock lasts as long as what is on the timeline.
         function fitSilence() {
@@ -3275,8 +3332,8 @@
         function makePartCard(clip) {
             const card = document.createElement('div');
             card.className = 'part';
-            card.innerHTML = `<div class="part-head"><b class="p-name"></b><span class="p-tools"><button type="button" class="p-up">↑</button><button type="button" class="p-down">↓</button><button type="button" class="p-del">×</button></span></div>
-                <textarea class="p-text"></textarea>
+            card.innerHTML = `<div class="part-head"><b class="p-name"></b><span class="p-tools"><button type="button" class="p-split">Split here</button><button type="button" class="p-up">↑</button><button type="button" class="p-down">↓</button><button type="button" class="p-del">×</button></span></div>
+                <textarea class="p-text"></textarea><p class="p-note hidden" role="status"></p>
                 <div class="part-actions"><button type="button" class="p-point"></button><button type="button" class="p-play">Play</button><button type="button" class="p-rec">Record</button></div>
                 <div class="p-aim hidden"><p class="p-aim-hint"></p>
                     <div class="p-aim-set"><label>Show<select class="p-look"><option value="circle none">A circle around it</option><option value="circle blur">A circle, the rest blurred</option><option value="circle grayscale">A circle, the rest in grey</option><option value="none none">Only move closer</option></select></label>
@@ -3291,15 +3348,29 @@
                 syncSubtitles(player.currentTime || 0);
             };
             text.onchange = () => finishText(clip);
-            q('.p-up').onclick = () => { const order = inOrder(); swapWithNext(order[order.indexOf(clip) - 1]); };
-            q('.p-down').onclick = () => swapWithNext(clip);
+            const note = (words) => { q('.p-note').textContent = words; q('.p-note').classList.toggle('hidden', !words); };
+            q('.p-split').onmousedown = (e) => e.preventDefault(); // keeps the cursor in the text
+            q('.p-split').onclick = async () => {
+                const at = text.selectionStart, inWord = /\S/.test(text.value[at - 1] || '') && /\S/.test(text.value[at] || '');
+                const k = wordsOf(text.value.slice(0, at)).length - (inWord ? 1 : 0); // a word is never cut: it goes with the second part
+                if (k < 1 || k >= clip.words.length) { text.focus(); return note('Click in the text where the next part should begin, then press “Split here”.'); }
+                note('');
+                stopPointing();
+                await splitPart(clip, k);
+                text.value = clipText(clip);
+                renderSimple();
+            };
+            q('.p-up').onclick = () => { const order = inOrder(); oneStep(() => swapWithNext(order[order.indexOf(clip) - 1])); };
+            q('.p-down').onclick = () => oneStep(() => swapWithNext(clip));
             q('.p-del').onclick = () => {
                 if (voiceOf(clip) === 'main' && !cutRecording()) return;
                 stopPointing();
-                if (focusOf(clip)) setFocus(clip, null);
-                dropVoice(clip);
-                clips = clips.filter(c => c !== clip);
-                renderAudioTracks(); renderClips();
+                oneStep(() => {
+                    if (focusOf(clip)) setFocus(clip, null);
+                    dropVoice(clip);
+                    clips = clips.filter(c => c !== clip);
+                    renderAudioTracks(); renderClips();
+                });
             };
             q('.p-point').onclick = () => { if (pointing === clip) return stopPointing(); startPointing(clip); keysToPicture(); };
             q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
@@ -3310,6 +3381,57 @@
             q('.p-clear').onclick = () => { aim = null; commitAim(); stopPointing(); };
             q('.p-done').onclick = () => playPart(clip);
             return card;
+        }
+
+        // The voices of this device for a language: a few good ones from different places, the others on request.
+        let moreVoices = false;
+        function voicesFor(lang, chosen) {
+            const all = 'speechSynthesis' in window ? rankVoices(window.speechSynthesis.getVoices(), lang) : [];
+            const region = (v) => String(v.lang).split(/[-_]/).slice(1).find(p => /^([a-z]{2}|\d{3})$/i.test(p))?.toUpperCase() || '';
+            const label = (v) => {
+                let place = region(v);
+                try { if (place) place = new Intl.DisplayNames(['en'], { type: 'region' }).of(place); } catch { /* the code will do */ }
+                return [`device:${v.voiceURI}`, place && !v.name.includes('(') ? `${v.name} (${place})` : v.name];
+            };
+            let shown = all;
+            if (!moreVoices && all.length > 6) {
+                const good = all.filter(v => !isOddVoice(v)), pool = good.length ? good : all;
+                const firsts = pool.filter((v, i) => pool.findIndex(o => region(o) === region(v)) === i);
+                const few = [...firsts, ...pool.filter(v => !firsts.includes(v))].slice(0, 5);
+                shown = all.filter(v => few.includes(v) || `device:${v.voiceURI}` === chosen);
+            }
+            return { shown: shown.map(label), more: all.length - shown.length };
+        }
+        // Hear a voice say the first sentence, without changing anything else.
+        let trying = null; // { stop }
+        function stopTrying() {
+            const now = trying;
+            trying = null;
+            now?.stop?.();
+            el('voice-try').textContent = 'Try it';
+        }
+        async function tryVoice() {
+            if (trying) return stopTrying();
+            const voice = el('simple-voice').value, part = clips.includes(selectedClip) ? selectedClip : inOrder()[0];
+            const words = (part && clipText(part)) || el('simple-text').value.trim() || el('simple-title').value.trim();
+            if (!words) return alert('Write something first, then try the voice on it.');
+            const text = (/^[\s\S]{12,}?[.!?…](?=\s|$)/.exec(words) || [words])[0].slice(0, 200);
+            player.pause();
+            const me = trying = {}, done = () => { if (trying === me) stopTrying(); };
+            el('voice-try').textContent = 'Stop';
+            if (voice.startsWith('device:')) {
+                if (!('speechSynthesis' in window)) { done(); return alert('This browser has no voice of its own.'); }
+                me.stop = () => window.speechSynthesis.cancel();
+                return speakText(text, { lang: guideLang(), voiceURI: voice.slice(7), onutterance: (u) => trying === me, onend: done });
+            }
+            try {
+                const url = URL.createObjectURL(await (await askStudio('speak', { text: text.replace(/\u00a0/g, ' '), voice: voice.slice(8), lang: guideLang() })).blob());
+                if (trying !== me) return URL.revokeObjectURL(url);
+                const sound = new Audio(url);
+                me.stop = () => { sound.pause(); URL.revokeObjectURL(url); };
+                sound.onended = sound.onerror = done;
+                await sound.play();
+            } catch (err) { if (trying === me) { done(); setStudioStatus(`The voice could not be tried: ${err.message}.`); } }
         }
 
         const STEPS = [
@@ -3340,12 +3462,14 @@
 
             // Who reads it: natural voices, and those of this device that speak the language
             const lang = guideLang(), spoken = new Set(order.map(voiceOf));
-            const voices = [...naturalVoices(), ...deviceVoices().filter(([v, name]) => v === 'device:' || new RegExp(`\\(${lang}\\b`, 'i').test(name)).map(([v, name]) => [v, v === 'device:' ? 'Voice of the visitor’s device' : name]), ['none', 'Nobody yet (subtitles only)']];
             let voice = spoken.size === 1 ? [...spoken][0] : spoken.size ? 'mixed' : scriptVoice.value;
+            const own = voicesFor(lang, voice);
+            const voices = [...naturalVoices(), ['device:', 'Voice of the visitor’s device'], ...own.shown, ['none', 'Nobody yet (subtitles only)'], ...(own.more ? [['more', `More voices (${own.more})…`]] : [])];
             if (!voices.some(([v]) => v === voice)) voices.unshift([voice, { main: 'The recording', recording: 'Your recordings', mixed: 'Different voices' }[voice] || (voice.startsWith('natural:') ? 'Natural voice (already made)' : 'A device voice')]);
             setHtml(el('simple-voice'), optionList(voices, voice));
             el('simple-voice').value = voice;
             el('simple-voice').disabled = langBusy;
+            el('voice-try').disabled = langBusy || !/^(device|natural):/.test(voice) || (voice.startsWith('natural:') && !canMakeVoice(voice));
 
             // The parts
             const list = el('part-list');
@@ -3361,7 +3485,7 @@
                 if (document.activeElement !== text && text.value !== clipText(clip)) text.value = clipText(clip);
                 text.rows = Math.min(8, Math.max(2, Math.ceil(text.value.length / 46)));
                 text.setAttribute('aria-label', `Text of part ${n}`);
-                [['.p-up', 'Move part up', i === 0], ['.p-down', 'Move part down', i === order.length - 1], ['.p-del', 'Delete part', false]].forEach(([c, label, off]) => { q(c).setAttribute('aria-label', `${label} (${n})`); q(c).title = label; q(c).disabled = off; });
+                [['.p-split', 'Split part at the cursor', langBusy || clip.words.length < 2], ['.p-up', 'Move part up', i === 0], ['.p-down', 'Move part down', i === order.length - 1], ['.p-del', 'Delete part', false]].forEach(([c, label, off]) => { q(c).setAttribute('aria-label', `${label} (${n})`); q(c).title = label; q(c).disabled = off; });
                 q('.p-point').textContent = aiming ? 'Stop pointing' : view ? '✓ Points at it' : 'Point at it';
                 q('.p-point').classList.toggle('on', !!view || aiming);
                 q('.p-play').disabled = langBusy;
@@ -3395,7 +3519,16 @@
         ['play', 'pause'].forEach(ev => player.on(ev, () => { if (ev === 'play' && pointing) stopPointing(); el('simple-listen').textContent = player.paused ? 'Listen from the start' : 'Pause'; partCards.forEach(card => { card.querySelector('.p-play').textContent = !player.paused && card.clip === selectedClip && playUntil !== null ? 'Pause' : 'Play'; }); }));
         [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist']].forEach(([mine, real]) => { el(mine).oninput = () => { el(real).value = el(mine).value; syncPlayerMetadata(); }; });
         el('simple-lang').onchange = (e) => { el('meta-lang').value = e.target.value; el('meta-lang').dispatchEvent(new Event('change')); };
+        el('voice-try').onclick = tryVoice;
+        player.on('play', () => { if (trying) stopTrying(); });
         el('simple-voice').onchange = (e) => {
+            stopTrying();
+            if (e.target.value === 'more') {
+                moreVoices = true;
+                renderSimple();
+                try { e.target.showPicker(); } catch { /* it opens with the next click */ }
+                return;
+            }
             const value = e.target.value, recorded = clips.some(c => voiceOf(c) === 'recording');
             if (['main', 'recording', 'mixed'].includes(value)) return;
             if ([...scriptVoice.options].some(o => o.value === value)) scriptVoice.value = value;

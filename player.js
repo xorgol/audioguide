@@ -317,12 +317,21 @@ export class ShapeNodes {
 export function pickVoice(voices, voiceURI, lang) {
   voices = voices.filter((v) => !silentVoices.has(v.voiceURI));
   const chosen = voiceURI && voices.find((v) => v.voiceURI === voiceURI);
-  if (chosen || !lang) return chosen || undefined;
+  return chosen || (lang ? rankVoices(voices, lang)[0] : undefined);
+}
+
+// Apple's robotic voices, and the ones made for fun (they sing, whisper or bubble).
+const ROBOTIC = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|fred|junior|kathy|ralph)\b/i;
+const FUNNY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+export const isOddVoice = (v) => ROBOTIC.test(v.name) || FUNNY.test(v.name);
+
+// The voices that speak a language, the best ones first.
+export function rankVoices(voices, lang) {
   const tag = (l) => String(l).toLowerCase().replace(/_/g, "-"), want = tag(lang), base = want.split("-")[0];
   const score = (v) => (v.default ? 8 : 0) + (tag(v.lang) === want ? 4 : 0) + (/premium|enhanced|natural|siri|google/i.test(v.name) ? 2 : 0)
-    - (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name) ? 6 : 0) // the robotic ones of Apple
+    - (FUNNY.test(v.name) ? 20 : ROBOTIC.test(v.name) ? 6 : 0)
     - (/\(.+\)/.test(v.name) ? 1 : 0); // "Daniel (French (France))": on some Macs it is listed but says nothing
-  return voices.filter((v) => tag(v.lang).split("-")[0] === base).sort((a, b) => score(b) - score(a))[0];
+  return voices.filter((v) => tag(v.lang).split("-")[0] === base).sort((a, b) => score(b) - score(a));
 }
 
 // Voices that turned out to say nothing: listed without being installed, or online ones without a network.
