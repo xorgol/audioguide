@@ -32,7 +32,7 @@ Write what you would say in front of the artwork, point at what you mean, and pu
 
 - **Five steps:** `Picture`, `Write`, `Point`, `Listen`, `Publish`. The strip at the top shows what is done and what comes next.
 - **Picture:** upload one or paste a link. With more than one, choose the part each is shown from.
-- **What you say:** each paragraph becomes a part, with its own subtitles. One menu chooses who reads the whole guide; any part can also be recorded. The menu lists a few good voices of the device, with the others under `More voices…`; `Try it` reads the first sentence. To cut a part in two, click in its text and press `Split here`: both halves point at the same thing until you change one.
+- **What you say:** each paragraph becomes a part, with its own subtitles. One menu chooses who reads the whole guide; any part can also be recorded. `Recorded in a studio, or by someone else?` downloads a numbered script to read from, then takes all the finished files at once: each goes to its part by the number in its name (`03.wav`, or `it-03.wav` in a guide in several languages), without the silence around it, and the subtitles and effects follow. The numbers keep their part, even if you move, add or delete some after downloading the script. The menu lists a few good voices of the device, with the others under `More voices…`; `Try it` reads the first sentence. To cut a part in two, click in its text and press `Split here`: both halves point at the same thing until you change one. A natural voice can only be made again through `studio.py`: elsewhere, a part whose text has changed says that its voice still reads the old one, and so does `Publish`.
 - **Point at it:** press it on a part, then tap the picture. Drag outwards for a larger circle, choose how close to go, and whether the rest is blurred or grey. It stays with that part when parts are moved, rewritten or translated. With the keyboard, the arrow keys move the circle, `+` and `-` change its size, and `Enter` finishes.
 - **Publish:** downloads the guide as one file, copies a link to it, or adds it to a tour.
 - **Languages** and **examples** work the same way in both views, and a guide can go back and forth between them. The view is remembered.
@@ -134,6 +134,7 @@ The tour is kept in the browser it is made in. `Edit` opens one of its guides in
 - `player.js` — Accessible, zero-dependency audio player module
 - `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels
 - `narration.js` — Narration clip logic used by the editor
+- `recordings.js` — The recording script, and matching recorded files to their parts
 - `stamp.js` — Run `npm run stamp` after changing a script: the pages ask for each script by a stamp of its content, so that browsers never mix old and new files after an update
 - `studio.py` / `voices/` — Local server for natural voices and translation, and the voice samples it follows
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing

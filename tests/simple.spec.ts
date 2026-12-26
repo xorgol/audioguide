@@ -233,6 +233,45 @@ test('the buttons at the top fit on narrow phones, in both views', async ({ page
   }
 });
 
+test('a part says so when its natural voice still reads the old text', async ({ page }) => {
+  await page.goto('/editor.html');
+  const old = page.locator('.old-voice:visible'), notes = page.locator('#publish-notes');
+  for (const [demo, first] of [['#example-garden', false], ['#example-shepherds', true]] as const) {
+    if (!first) { await page.click(demo); await expect(parts(page).first()).toBeVisible(); await expect(old).toHaveCount(0); await page.click('#my-guides'); await page.click('#new-project'); continue; }
+    await page.click(demo);
+  }
+  await expect(page.locator('#simple-voice')).toHaveValue(/^natural:/);
+  await expect(old).toHaveCount(0);
+  const text = parts(page).nth(1).locator('textarea'), was = await text.inputValue();
+  await text.fill('Something else, in two sentences. This is the other one.');
+  await expect(old).toHaveText('The voice still says the old text. Record this part, or choose another voice for the guide.');
+  await text.fill(was); // as it was: nothing to say
+  await expect(old).toHaveCount(0);
+  await text.fill('Something else, in two sentences. This is the other one.');
+  await text.blur();
+
+  // In another language it is still counted when publishing, and both halves of a split part keep the note.
+  await page.click('#lang-chip-it');
+  await expect(old).toHaveCount(0);
+  await page.click('#publish');
+  await expect(notes).toContainText('English: 1 part where the voice still says the old text.');
+  await page.click('#publish-close');
+  await page.click('#lang-chip-en');
+  await text.evaluate((t: HTMLTextAreaElement) => { t.focus(); const at = t.value.indexOf('This'); t.setSelectionRange(at, at); });
+  await parts(page).nth(1).locator('.p-split').click();
+  await expect(old).toHaveCount(2);
+  await page.click('#view-toggle');
+  await page.click('#tabbtn-script');
+  await expect(old).toHaveCount(2);
+  await expect(old.first()).toContainText('Record this clip');
+  await page.click('#view-toggle');
+
+  await page.selectOption('#simple-voice', 'device:');
+  await expect(old).toHaveCount(0);
+  await page.click('#publish');
+  await expect(notes).not.toContainText('old text');
+});
+
 test('a natural voice made elsewhere is kept, and never asked for again', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => { if (r.url().includes('api/speak')) asked.push(r.url()); });

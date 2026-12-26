@@ -208,6 +208,8 @@
         .p-aim p { margin: 0 0 8px; }
         .p-aim input[type="range"] { padding: 0; }
         .part-head .p-split { font-size: 0.75rem; text-decoration: underline; }
+        .old-voice { margin: 0 0 8px; font-size: 0.8rem; font-weight: bold; color: #8a3b00; }
+        .old-voice:empty { display: none; }
         .p-note { margin: 0 0 8px; font-size: 0.8rem; color: #1e4e79; }
         .voice-pick { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 10px; }
         .voice-pick select { flex: 1; min-width: 0; margin-bottom: 0; }
@@ -225,6 +227,18 @@
         #guide-list .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         #guide-list small { display: block; color: #555; margin-top: 2px; }
         #guide-list .g-delete { background: none; color: #b91c1c; }
+        .rec-open { width: 100%; background: none; color: #1f4e79; text-decoration: underline; min-height: 32px; padding: 4px; font-size: 0.8rem; margin-bottom: 8px; }
+        #rec-drop { border: 2px dashed #b9aea6; border-radius: 8px; padding: 14px; text-align: center; }
+        #rec-drop.over { border-color: var(--primary); background: #fff7f5; }
+        .rec-row { border-top: 1px solid #ddd; padding: 8px 0; font-size: 0.8rem; }
+        .rec-row p { margin: 0 0 4px; line-height: 1.35; }
+        .rec-row div { display: flex; gap: 6px; }
+        .rec-row select { flex: 1; min-width: 0; margin: 0; }
+        .rec-row button { flex: none; background: #4b6b88; }
+        .rec-row .rec-warn { color: #8a3b00; font-weight: bold; margin: 4px 0 0; }
+        .rec-row .rec-warn:empty { display: none; }
+        #rec-status { font-size: 0.82rem; line-height: 1.4; font-weight: bold; color: #1f4e79; margin: 10px 0 0; }
+        #rec-status:empty { display: none; }
         #publish-notes { margin: 12px 0; padding-left: 20px; font-size: 0.82rem; line-height: 1.5; color: #92400e; }
         #publish-notes:empty { display: none; }
         #project-tools { margin-bottom: 0; }
@@ -411,7 +425,8 @@
 
             <section class="section" id="part-script" aria-labelledby="h-script">
                 <h3 id="h-script">What you say</h3>
-                <div id="simple-voice-row"><label for="simple-voice">Read by</label><div class="voice-pick"><select id="simple-voice"></select><button type="button" id="voice-try">Try it</button></div></div>
+                <div id="simple-voice-row"><label for="simple-voice">Read by</label><div class="voice-pick"><select id="simple-voice"></select><button type="button" id="voice-try">Try it</button></div>
+                    <button type="button" class="rec-open">Recorded in a studio, or by someone else?</button></div>
                 <div id="part-list"></div>
                 <label for="simple-text" id="simple-text-label"></label>
                 <textarea id="simple-text" rows="4" placeholder="For example: Look at the shepherd on the right. He is raising his hat."></textarea>
@@ -425,6 +440,27 @@
             <button id="new-project" type="button" class="primary" style="width:100%; margin-bottom:12px;">Start a new guide</button>
             <ul id="guide-list"></ul>
             <button id="guides-file" type="button" style="background:#4b6b88">Open a guide from a file</button>
+        </section>
+
+        <section id="rec-panel" class="hidden" aria-labelledby="rec-title">
+            <div class="flow-head"><h3 id="rec-title" tabindex="-1">Studio recordings</h3><button id="rec-close" type="button">Back</button></div>
+            <div class="section" style="margin-top:12px">
+                <p class="out-title">1. Send the script</p>
+                <p class="out-note">All the parts, numbered, in every language of the guide. Print it, or send it to whoever reads.</p>
+                <button id="rec-script" type="button" class="primary">Download the recording script</button>
+            </div>
+            <div class="section">
+                <p class="out-title">2. Add the recordings</p>
+                <p class="out-note">One file for each part, named with its number, as in the script. Add them all together, or only the ones you have.</p>
+                <div id="rec-drop"><button id="rec-choose" type="button">Choose the files</button><p class="out-note" style="margin:8px 0 0">or drop them here, folders too</p></div>
+                <input type="file" id="rec-files" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg" multiple style="display:none">
+                <p id="rec-status" role="status"></p>
+            </div>
+            <div id="rec-check" class="section hidden">
+                <p class="out-title">3. Check and add</p>
+                <div id="rec-rows"></div>
+                <button id="rec-apply" type="button" class="primary" style="margin-top:8px; width:100%"></button>
+            </div>
         </section>
 
         <section id="publish-panel" class="hidden" aria-labelledby="publish-title">
@@ -539,6 +575,7 @@
                     <button id="script-insert" type="button" style="background:#4b6b88">Insert at Playhead</button>
                 </div>
                 <button id="script-voice-all" type="button" style="background:#555; width:100%; margin-top:8px;">Give Every Clip This Voice</button>
+                <button type="button" class="rec-open" style="margin:8px 0 0">Recorded in a studio, or by someone else?</button>
                 <p id="natural-hint" class="hint" style="margin-top:8px;">For natural voices, run the editor on your computer: <code>uv run studio.py</code> in the project folder.</p>
             </div>
             <div class="section">
@@ -631,6 +668,7 @@
     <script type="module">
         import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=fd8c7279";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
+        import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=886a808f";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1836,6 +1874,7 @@
         // What visitors get starts in the original language, whichever one is open here.
         function publishedProject() {
             const p = buildProject(), from = activeLang, to = from && originalLanguage(p.languages, from);
+            delete p.script; // only of use while making the guide
             if (!from || to === from) return p;
             const L = p.languages[to], moved = (items) => cloneJson(items).map(item => moveTimes(item, to, from, p.languages));
             return {
@@ -1909,6 +1948,7 @@
             stopPointing();
             if (data && !Array.isArray(data) && typeof data === 'object') {
                 guideId = typeof data.id === 'string' && data.id ? data.id : newGuideId();
+                scriptNumbers = data.script && typeof data.script === 'object' ? data.script : null;
                 if (data.metadata) {
                     document.getElementById('meta-title').value = data.metadata.title || '';
                     document.getElementById('meta-artist').value = data.metadata.artist || '';
@@ -1951,6 +1991,8 @@
         // Every guide has an identity, which it keeps in files, links and tours. The demos have fixed ones until they are changed.
         const newGuideId = () => `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
         let guideId = newGuideId();
+        // The parts as they were numbered in the last recording script: { language: [[clip id, text], …] }
+        let scriptNumbers = null;
 
         function buildProject() {
             settleTimes();
@@ -1964,6 +2006,7 @@
                     description: document.getElementById('meta-desc').value
                 },
                 audioTracks: audioTracks.map(stripTrack),
+                ...(scriptNumbers && { script: scriptNumbers }),
                 mediaCues,
                 textCues,
                 timing: timingFromClips(clips),
@@ -2080,6 +2123,7 @@
         function startBlank() {
             clearTimeout(saveTimer);
             guideId = newGuideId();
+            scriptNumbers = null;
             localStorage.removeItem(AUTOSAVE_KEY);
             localStorage.setItem(BLANK_KEY, '1');
             clips = []; selectedClip = null; stopPointing();
@@ -2464,6 +2508,9 @@
             if (tr) return tr.type === 'tts' ? `device:${tr.voiceURI || ''}` : tr.natural ? `natural:${tr.natural}` : 'recording';
             return isSilence(mainSrc()) ? 'none' : 'main';
         }
+        // A natural voice made on another computer cannot be made again here: after a change it still says the old text.
+        const OLD_VOICE = 'The voice still says the old text.';
+        const saysOldText = (clip, tr = trackOf(clip)) => !!(tr && tr.natural && tr.spoken && tr.spoken !== clipText(clip) && !canMakeVoice(`natural:${tr.natural}`));
         function dropVoice(clip) {
             const i = audioTracks.findIndex(t => t.clip === clip.id);
             if (i === -1) return;
@@ -3011,7 +3058,7 @@
                 const into = cut.cut - tr.start;
                 audioTracks.push({ ...tr, ...(tr.keyframes && { keyframes: cloneJson(tr.keyframes) }), id: `voice-${cut.second.id}`, clip: cut.second.id, start: cut.cut, trimStart: parseFloat((tr.trimStart + into).toFixed(2)), duration: parseFloat((tr.duration - into).toFixed(2)) });
                 tr.duration = parseFloat(into.toFixed(2));
-                if (tr.natural) { tr.spoken = clipText(clip); trackOf(cut.second).spoken = clipText(cut.second); }
+                if (tr.natural && tr.spoken === `${clipText(clip)} ${clipText(cut.second)}`) { tr.spoken = clipText(clip); trackOf(cut.second).spoken = clipText(cut.second); }
             }
         }
         // The quietest moment of a recording near a time (seconds in the file), so that no word is cut in two. Null if it cannot be read.
@@ -3100,13 +3147,17 @@
                         </div>
                     </div>
                     <textarea rows="2" class="sc-text" aria-label="Text of clip ${i + 1}">${esc(clipText(clip))}</textarea>
+                    <p class="sc-old old-voice" role="status"></p>
                     <div class="cue-grid">
                         <div><label>Start (s)</label><input type="number" step="0.1" min="0" class="sc-start" value="${clip.start}"></div>
                         <div><label>Spoken by</label><select class="sc-voice">${optionList(voices, voice)}</select></div>
                     </div>
                 `;
+                const showOld = () => { card.querySelector('.sc-old').textContent = saysOldText(clip) ? `${OLD_VOICE} Record this clip, or choose another voice.` : ''; };
+                showOld();
                 card.querySelector('.sc-text').oninput = e => {
                     setClipText(clip, e.target.value);
+                    showOld();
                     const tr = trackOf(clip);
                     if (tr && tr.type === 'tts') tr.ttsText = clipText(clip);
                     syncSubtitles(player.currentTime || 0);
@@ -3340,7 +3391,7 @@
             const card = document.createElement('div');
             card.className = 'part';
             card.innerHTML = `<div class="part-head"><b class="p-name"></b><span class="p-tools"><button type="button" class="p-split">Split here</button><button type="button" class="p-up">↑</button><button type="button" class="p-down">↓</button><button type="button" class="p-del">×</button></span></div>
-                <textarea class="p-text"></textarea><p class="p-note hidden" role="status"></p>
+                <textarea class="p-text"></textarea><p class="p-old old-voice" role="status"></p><p class="p-note hidden" role="status"></p>
                 <div class="part-actions"><button type="button" class="p-point"></button><button type="button" class="p-play">Play</button><button type="button" class="p-rec">Record</button></div>
                 <div class="p-aim hidden"><p class="p-aim-hint"></p>
                     <div class="p-aim-set"><label>Show<select class="p-look"><option value="circle none">A circle around it</option><option value="circle blur">A circle, the rest blurred</option><option value="circle grayscale">A circle, the rest in grey</option><option value="none none">Only move closer</option></select></label>
@@ -3352,8 +3403,10 @@
                 setClipText(clip, text.value);
                 const tr = trackOf(clip);
                 if (tr && tr.type === 'tts') tr.ttsText = clipText(clip);
+                card.showOld();
                 syncSubtitles(player.currentTime || 0);
             };
+            card.showOld = () => { q('.p-old').textContent = saysOldText(clip) ? `${OLD_VOICE} Record this part, or choose another voice for the guide.` : ''; };
             text.onchange = () => finishText(clip);
             const note = (words) => { q('.p-note').textContent = words; q('.p-note').classList.toggle('hidden', !words); };
             q('.p-split').onmousedown = (e) => e.preventDefault(); // keeps the cursor in the text
@@ -3493,6 +3546,7 @@
                 if (document.activeElement !== text && text.value !== clipText(clip)) text.value = clipText(clip);
                 text.rows = Math.min(8, Math.max(2, Math.ceil(text.value.length / 46)));
                 text.setAttribute('aria-label', `Text of part ${n}`);
+                card.showOld();
                 [['.p-split', 'Split part at the cursor', langBusy || clip.words.length < 2], ['.p-up', 'Move part up', i === 0], ['.p-down', 'Move part down', i === order.length - 1], ['.p-del', 'Delete part', false]].forEach(([c, label, off]) => { q(c).setAttribute('aria-label', `${label} (${n})`); q(c).title = label; q(c).disabled = off; });
                 q('.p-point').textContent = aiming ? 'Stop pointing' : view ? '✓ Points at it' : 'Point at it';
                 q('.p-point').classList.toggle('on', !!view || aiming);
@@ -3612,10 +3666,15 @@
             const order = inOrder(), silent = order.filter(c => voiceOf(c) === 'none').length, device = order.filter(c => voiceOf(c).startsWith('device:')).length;
             const uploads = collectSources(buildProject(), src => isLocalUpload(src) || src.startsWith('data:')).found.length;
             const old = projectLanguages ? Object.keys(projectLanguages).filter(c => changesFor(c).length) : [];
+            const oldVoices = Object.entries(liveLanguages()).map(([c, L]) => {
+                const tracks = c === activeLang || !projectLanguages ? audioTracks : L.audioTracks || [];
+                return [c, clipsFromTiming(L.timing).filter(clip => saysOldText(clip, tracks.find(t => t.clip === clip.id))).length];
+            }).filter(([, n]) => n);
             el('publish-notes').innerHTML = [
                 !mediaCues.some(c => c.src) && 'There is no picture yet.',
                 !el('meta-title').value.trim() && 'The guide has no title yet.',
                 silent && `${count(silent, 'part')} without a voice: visitors only read ${silent === 1 ? 'it' : 'them'}.`,
+                ...oldVoices.map(([c, n]) => `${projectLanguages ? `${languageName(c)}: ` : ''}${count(n, 'part')} where the voice still says the old text.`),
                 device && 'It is read by the voice of each visitor’s device, which differs from one to another.',
                 ...old.map(c => `${languageName(c)} is not up to date with the original.`)
             ].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
@@ -3629,7 +3688,190 @@
             pane.scrollTop = 0;
             el('publish-title').focus({ preventScroll: true });
         }
-        const closePublish = () => { pane.classList.remove('in-publish'); el('publish-panel').classList.add('hidden'); renderSimple(); };
+        const closePublish = () => { pane.classList.remove('in-publish'); ['publish-panel', 'rec-panel'].forEach(id => el(id).classList.add('hidden')); hush(); renderSimple(); };
+
+        // Recordings made elsewhere: a numbered script to download, then all the files at once, each to its part.
+        let recordings = [], recHeard = null; // [{ path, blob, trimStart, seconds, problem }], and the one being listened to
+        const recChoice = new Map(); // clip id -> index in `recordings`
+        function hush() {
+            recHeard?.sound.pause();
+            if (recHeard) recHeard.button.textContent = 'Listen';
+            recHeard = null;
+        }
+        const partsIn = () => {
+            const languages = projectLanguages ? liveLanguages() : { [guideLang()]: { timing: timingFromClips(clips) } };
+            return Object.entries(languages).map(([code, L]) => ({ code, name: languageName(code), clips: clipsFromTiming(L.timing).sort((a, b) => a.start - b.start) })).filter(l => l.clips.length);
+        };
+        function openRecordings() {
+            if (!clips.length) return alert('Write the text first. Then you can download it as a script for the recording.');
+            stopPointing();
+            player.pause();
+            recordings = []; recChoice.clear();
+            el('rec-check').classList.add('hidden');
+            el('rec-status').textContent = '';
+            pane.classList.add('in-publish');
+            el('rec-panel').classList.remove('hidden');
+            pane.scrollTop = 0;
+            el('rec-title').focus({ preventScroll: true });
+        }
+        document.querySelectorAll('.rec-open').forEach(b => { b.onclick = openRecordings; });
+        el('rec-close').onclick = closePublish;
+        el('rec-script').onclick = () => {
+            const languages = partsIn();
+            scriptNumbers = Object.fromEntries(languages.map(l => [l.code, l.clips.map(c => [c.id, clipText(c)])]));
+            saveSnapshot();
+            const title = el('meta-title').value.trim() || 'Audioguide';
+            const page = scriptPage(title, languages.map(l => ({ code: l.code, name: l.name, parts: l.clips.map(c => ({ text: clipText(c), seconds: speechSeconds(clipText(c)) })) })));
+            downloadBlob(new Blob([page], { type: 'text/html' }), `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audioguide'}-recording-script.html`);
+        };
+        // The clips as numbered in the script, or in today's order when there is none.
+        const numbered = ({ code, clips: list }) => (scriptNumbers?.[code]?.length ? scriptNumbers[code].map(([id, text]) => ({ clip: list.find(c => c.id === id), text })) : list.map(clip => ({ clip, text: null })));
+
+        // Reads a file: how long it speaks, without the silence around it. Studio files are large, so they are made smaller.
+        async function readRecording({ path, file }) {
+            try {
+                const sound = await new OfflineAudioContext(1, 1, 32000).decodeAudioData(await file.arrayBuffer());
+                const all = [...Array(sound.numberOfChannels).keys()].map(c => sound.getChannelData(c)), mono = new Float32Array(sound.length);
+                for (let i = 0; i < mono.length; i++) { let sum = 0; for (const one of all) sum += one[i]; mono[i] = sum / all.length; }
+                const speech = speechIn(mono, sound.sampleRate) || (all.length > 1 && speechIn(all[0], sound.sampleRate));
+                if (!speech) return { path, problem: 'there is only silence in it' };
+                const seconds = parseFloat((speech.end - speech.start).toFixed(2)), from = Math.round(speech.start * sound.sampleRate), length = Math.max(1, Math.round((speech.end - speech.start) * sound.sampleRate));
+                if (file.size <= length * 2) return { path, blob: file, trimStart: parseFloat(speech.start.toFixed(2)), seconds };
+                const small = new AudioBuffer({ numberOfChannels: 1, length, sampleRate: sound.sampleRate });
+                small.copyToChannel(mono.subarray(from, from + length), 0);
+                return { path, blob: encodeWav(small), trimStart: 0, seconds };
+            } catch (_) { return { path, problem: 'it could not be read. Ask for WAV or MP3' }; }
+        }
+        let recReading = false;
+        async function addRecordings(files) {
+            if (recReading || !files.length) return;
+            recReading = true;
+            ['rec-choose', 'rec-apply'].forEach(id => { el(id).disabled = true; });
+            hush();
+            const read = [];
+            for (const [i, f] of files.entries()) {
+                el('rec-status').textContent = `Reading ${i + 1} of ${files.length}…`;
+                read.push(await readRecording(f));
+            }
+            // A file added again replaces the one with the same name.
+            recordings = [...recordings.filter(r => !read.some(n => n.path === r.path)), ...read].sort((a, b) => inOrderOfName(a.path, b.path));
+            recReading = false;
+            ['rec-choose', 'rec-apply'].forEach(id => { el(id).disabled = false; });
+            const languages = partsIn(), good = recordings.filter(r => !r.problem);
+            const matches = matchNames(good.map(r => r.path), languages.map(l => ({ code: l.code, name: l.name, count: numbered(l).length })), activeLang || languages[0].code);
+            recChoice.clear();
+            matches.forEach(({ lang, n }, i) => { // of two files for one part, the later take
+                const clip = n && numbered(languages.find(l => l.code === lang) || { clips: [] })[n - 1]?.clip;
+                if (clip) recChoice.set(clip.id, recordings.indexOf(good[i]));
+            });
+            renderRecordings();
+        }
+        function renderRecordings() {
+            const rows = el('rec-rows'), languages = partsIn(), several = languages.length > 1;
+            const options = recordings.map((r, i) => (r.problem ? null : [String(i), r.path.split('/').slice(-2).join('/')])).filter(Boolean);
+            const used = new Set(recChoice.values()), broken = recordings.filter(r => r.problem), spare = recordings.filter((r, i) => !r.problem && !used.has(i));
+            el('rec-status').textContent = [
+                `${used.size} of ${count(recordings.length, 'file')} matched.`,
+                ...broken.map(r => `${r.path}: ${r.problem}.`),
+                spare.length && `Not used: ${spare.map(r => r.path).join(', ')}.`
+            ].filter(Boolean).join(' ');
+            hush();
+            rows.innerHTML = '';
+            languages.forEach(l => {
+                const numbers = numbered(l), order = l.clips.map(clip => ({ clip, at: numbers.findIndex(x => x.clip?.id === clip.id) }));
+                if (several) rows.insertAdjacentHTML('beforeend', `<h3 style="margin:12px 0 4px">${esc(l.name)}</h3>`);
+                order.forEach(({ clip, at }, i) => {
+                    const text = clipText(clip), was = numbers[at]?.text, row = document.createElement('div'), chosen = recChoice.get(clip.id);
+                    const name = `Part ${i + 1}${several ? `, ${l.name}` : ''}`;
+                    row.className = 'rec-row';
+                    row.innerHTML = `<p><b>Part ${i + 1}</b>${at >= 0 && at !== i ? ` (${recordingName(at + 1, l.code, several)} in the script)` : ''} ${esc(text.length > 70 ? `${text.slice(0, 67)}…` : text)}</p>
+                        <div><select aria-label="Recording for ${esc(name)}">${optionList([['', 'No recording: stays as it is'], ...options], chosen === undefined ? '' : String(chosen))}</select><button type="button" aria-label="Listen to the recording for ${esc(name)}">Listen</button></div><p class="rec-warn"></p>`;
+                    const pick = row.querySelector('select'), listen = row.querySelector('button'), file = recordings[chosen];
+                    pick.onchange = () => { if (pick.value === '') recChoice.delete(clip.id); else recChoice.set(clip.id, +pick.value); const at = pane.scrollTop; renderRecordings(); pane.scrollTop = at; rows.querySelector(`[aria-label="Recording for ${name}"]`)?.focus({ preventScroll: true }); };
+                    listen.disabled = !file;
+                    listen.onclick = () => {
+                        const same = recHeard?.button === listen;
+                        hush();
+                        if (same) return;
+                        const sound = new Audio(URL.createObjectURL(file.blob));
+                        sound.onended = hush;
+                        sound.currentTime = file.trimStart;
+                        recHeard = { sound, button: listen };
+                        listen.textContent = 'Stop';
+                        sound.play().catch(hush);
+                    };
+                    if (file) {
+                        const usual = speechSeconds(text), twice = [...recChoice.values()].filter(v => v === chosen).length > 1;
+                        row.querySelector('.rec-warn').textContent = [
+                            twice && 'This file is used for more than one part.',
+                            file.seconds < usual * 0.45 && `Only ${Math.round(file.seconds)} s for a text of about ${Math.round(usual)} s: is it the right file?`,
+                            file.seconds > usual * 2.2 + 1 && `${Math.round(file.seconds)} s for a text of about ${Math.round(usual)} s: is it the right file?`,
+                            was && was !== text && 'You changed this text after downloading the script: check that it matches.'
+                        ].filter(Boolean).join(' ');
+                    }
+                    rows.appendChild(row);
+                });
+            });
+            el('rec-check').classList.toggle('hidden', !options.length);
+            el('rec-apply').textContent = `Add ${count(recChoice.size, 'recording')} to the guide`;
+            el('rec-apply').disabled = !recChoice.size;
+        }
+        el('rec-apply').onclick = () => {
+            hush();
+            const back = activeLang, urls = new Map();
+            let added = 0, refused = false;
+            oneStep(() => {
+                for (const { code, clips: list } of partsIn()) {
+                    const mine = list.filter(c => recChoice.has(c.id));
+                    if (!mine.length) continue;
+                    if (projectLanguages && activeLang !== code) openLanguage(code);
+                    if (clips.some(c => voiceOf(c) === 'main') && !cutRecording()) { refused = true; continue; }
+                    mine.forEach(({ id }) => {
+                        const clip = clips.find(c => c.id === id), rec = recordings[recChoice.get(id)];
+                        if (!urls.has(rec)) urls.set(rec, registerFile(rec.blob));
+                        dropVoice(clip);
+                        audioTracks.push({ id: `voice-${id}`, clip: id, name: 'Narration', src: urls.get(rec), start: clip.start, trimStart: rec.trimStart, duration: rec.seconds, volume: audioTracks[0].volume ?? 1, el: null });
+                        fitClip(clip, rec.seconds, true);
+                        added++;
+                    });
+                    renderAudioTracks(); renderClips();
+                }
+                if (projectLanguages && activeLang !== back) openLanguage(back);
+                if (added) seen.listen = false;
+            });
+            const silent = partsIn().flatMap(l => l.clips.filter(c => !recChoice.has(c.id))).length;
+            recordings = []; recChoice.clear();
+            el('rec-check').classList.add('hidden');
+            el('rec-status').textContent = `${count(added, 'recording')} added. The subtitles and what each part points at follow the new voice.${silent ? ` ${count(silent, 'part')} kept the voice ${silent === 1 ? 'it' : 'they'} had.` : ''}${refused ? ' Some were left out, because the long recording was not cut.' : ''} Press “Back” and listen to it from the start.`;
+            el('rec-status').scrollIntoView({ block: 'center' });
+        };
+        const isSound = (f) => /^audio\//.test(f.type) || /\.(wav|mp3|m4a|aac|flac|ogg|opus|aiff?)$/i.test(f.name);
+        el('rec-choose').onclick = () => el('rec-files').click();
+        el('rec-files').onchange = async (e) => {
+            const files = [...e.target.files].map(file => ({ path: file.name, file }));
+            e.target.value = '';
+            await addRecordings(files);
+        };
+        const recDrop = el('rec-drop');
+        recDrop.ondragover = (e) => { e.preventDefault(); recDrop.classList.add('over'); };
+        recDrop.ondragleave = () => recDrop.classList.remove('over');
+        recDrop.ondrop = async (e) => {
+            e.preventDefault();
+            recDrop.classList.remove('over');
+            const files = [], plain = [...e.dataTransfer.files], entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
+            const walk = async (entry) => {
+                if (entry.isFile) { const file = await new Promise((ok, no) => entry.file(ok, no)); if (isSound(file) && !file.name.startsWith('.')) files.push({ path: entry.fullPath.replace(/^\//, ''), file }); return; }
+                const reader = entry.createReader();
+                for (;;) { // a folder is listed a hundred files at a time
+                    const some = await new Promise((ok, no) => reader.readEntries(ok, no));
+                    if (!some.length) return;
+                    for (const one of some) await walk(one);
+                }
+            };
+            if (entries.length) for (const entry of entries) await walk(entry); else plain.filter(isSound).forEach(file => files.push({ path: file.name, file }));
+            if (!files.length) { el('rec-status').textContent = 'There are no sound files in it.'; return; }
+            await addRecordings(files);
+        };
         el('my-guides').onclick = async () => {
             if (flow) { el('flow-close').click(); if (flow) return; }
             closePublish();
