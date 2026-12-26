@@ -13,8 +13,8 @@ export const newClipId = () => `clip-${Date.now().toString(36)}-${(++count).toSt
 export const wordsOf = (text) => text.replace(/[ \t]+([!?:;»…]+)(?=\s|$)/g, '\u00a0$1').split(/[ \t\r\n]+/).filter(Boolean);
 export const clipText = (clip) => clip.words.map((w) => w.word).join(' ');
 
-// Rough time a speech voice needs, on the long side so sentences are not cut off.
-export const speechSeconds = (text) => round(Math.max(1.2, text.length / 13 + 0.5));
+// Rough time a speech voice needs, a little on the long side (voices say 15 to 18 characters a second).
+export const speechSeconds = (text) => round(Math.max(1.2, text.length / 16 + 0.5));
 
 // Spread words over a stretch of time, longer words getting more of it.
 function spread(tokens, start, end) {

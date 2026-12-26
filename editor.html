@@ -121,8 +121,8 @@
     <div id="preview-pane">
         <div id="viewport-container">
             <div id="artwork-stage">
-                <img id="artwork-image-bg" class="artwork-layer" src="carmignano.png" alt="">
-                <img id="artwork-image-fg" class="artwork-layer" src="carmignano.png" alt="">
+                <img id="artwork-image-bg" class="artwork-layer hidden" alt="">
+                <img id="artwork-image-fg" class="artwork-layer hidden" alt="">
                 <video id="artwork-video-bg" class="artwork-layer hidden" muted loop playsinline></video>
                 <video id="artwork-video-fg" class="artwork-layer hidden" muted loop playsinline></video>
                 <model-viewer id="artwork-model-3d" class="artwork-layer hidden" camera-controls auto-rotate shadow-intensity="1"></model-viewer>
@@ -130,7 +130,8 @@
             </div>
             <div id="text-cue-overlay" class="pos-bottom hidden"></div>
             <div id="subtitle-preview" class="hidden"></div>
-            <div id="media-error-banner" class="hidden" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(185,28,28,0.92);color:#fff;padding:8px 14px;border-radius:6px;font-size:0.78rem;max-width:90%;z-index:50;text-align:center;"></div>
+            <div id="empty-hint" class="hidden" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;color:#e4e4e7;font-size:0.95rem;text-align:center;pointer-events:none;">No picture yet. Add one in the Media tab.</div>
+            <div id="media-error-banner" role="status" class="hidden" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(185,28,28,0.92);color:#fff;padding:8px 14px;border-radius:6px;font-size:0.78rem;max-width:90%;z-index:50;text-align:center;"></div>
         </div>
         <div id="timeline-pane">
             <div id="timeline-toolbar">
@@ -168,6 +169,7 @@
         </div>
 
         <p id="save-status" class="hint hidden" role="status" style="color:#b91c1c; font-style:normal; font-weight:bold;"></p>
+        <p id="studio-status" class="hint hidden" role="status" style="color:#1f4e79; font-style:normal; font-weight:bold;"></p>
 
         <div class="tabs" role="tablist" aria-label="Editor sections">
             <button class="tab-btn active" type="button" role="tab" id="tabbtn-annotate" aria-controls="tab-annotate" aria-selected="true" tabindex="0" data-tab="annotate">Annotate</button>
@@ -252,6 +254,23 @@
                 <label for="meta-desc">Description</label>
                 <textarea id="meta-desc" rows="4" placeholder="Audioguide description or notes..."></textarea>
             </div>
+            <div class="section">
+                <label for="tr-lang">Translate this guide into</label>
+                <select id="tr-lang"></select>
+                <button id="tr-start" type="button" class="primary">Translate</button>
+                <p class="hint" style="margin-top:8px;">Adds a language to the guide. Pictures, zooms and effects are shared, and stay in step with the narration.</p>
+                <button id="lang-remove" type="button" class="hidden" style="background:#c62828; width:100%;">Remove the Active Language</button>
+                <div id="tr-panel" class="hidden">
+                    <p class="hint">Check the translation, change what you like, then create the new version.</p>
+                    <div id="tr-rows"></div>
+                    <label for="tr-voice">Spoken by</label>
+                    <select id="tr-voice"></select>
+                    <div class="btn-row">
+                        <button id="tr-create" type="button" style="background:var(--primary)">Create Version</button>
+                        <button id="tr-cancel" type="button">Cancel</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div id="tab-script" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-script">
@@ -264,6 +283,8 @@
                     <button id="script-add-end" type="button" style="background:var(--primary)">+ Add at End</button>
                     <button id="script-insert" type="button" style="background:#4b6b88">Insert at Playhead</button>
                 </div>
+                <button id="script-voice-all" type="button" style="background:#555; width:100%; margin-top:8px;">Give Every Clip This Voice</button>
+                <p id="natural-hint" class="hint" style="margin-top:8px;">For natural voices, run the editor on your computer: <code>uv run studio.py</code> in the project folder.</p>
             </div>
             <div class="section">
                 <label>Narration clips</label>
@@ -280,7 +301,7 @@
 
         <div id="tab-media" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-media">
             <div class="section">
-                <p class="hint">Add background images, videos, or 3D models (.glb/.gltf) along the timeline.</p>
+                <p class="hint">Add background images, videos, or 3D models (.glb/.gltf) along the timeline. The last one stays on screen until another starts. Wikipedia file pages work as addresses.</p>
                 <div id="media-cue-list"></div>
                 <div class="btn-row">
                     <button id="add-media-img" style="background:var(--primary)">+ Image</button>
@@ -338,7 +359,7 @@
     </div>
 
     <script type="module">
-        import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, resolveSource } from "./player.js";
+        import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView } from "./player.js";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, pushes, splitClip } from "./narration.js";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
@@ -354,9 +375,7 @@
         let dragView = '';      // view transform held while dragging on the artwork
         let dragOrigin = null;  // pointer position at the start, until it has really moved
         let lastHandlePress = null; // { kf, idx, at } of the last polygon handle pressed without dragging
-        let mediaCues = [
-            { id: 'cue-1', type: 'image', label: 'Default Artwork', src: 'carmignano.png', start: 0, end: 120, muted: true, autoRotate: true }
-        ];
+        let mediaCues = [];
         let audioTracks = [
             { id: 'track-1', name: 'Main Narration', src: 'demo.mp3', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }
         ];
@@ -398,6 +417,7 @@
         }
         new ResizeObserver(fitStage).observe(viewport);
         bg.addEventListener('load', fitStage);
+        [bg, fg].forEach(img => ['load', 'error'].forEach(ev => img.addEventListener(ev, () => { img.style.visibility = ''; })));
         bgVid.addEventListener('loadedmetadata', fitStage);
         fitStage();
 
@@ -709,10 +729,8 @@
                 if (primary.cameraOrbit) model3d.setAttribute('camera-orbit', primary.cameraOrbit);
                 if (primary.cameraTarget) model3d.setAttribute('camera-target', primary.cameraTarget);
             }
-            // translate() runs before scale(), so the offset is already multiplied by the zoom.
-            const mx = 50 - primary.x, my = 50 - primary.y;
             // Moving a marker re-centres the view on it. Hold the view during a drag, or the artwork slides away under the pointer.
-            const view = isDragging ? dragView : `scale(${primary.zoom}) translate(${mx}%, ${my}%)`;
+            const view = isDragging ? dragView : focusView(primary, stage, viewport);
             [bg, fg, bgVid, fgVid, svg].forEach(layer => { layer.style.transform = view; });
             const effState = states.find(st => st.effect && st.effect !== 'none') || primary;
             bg.style.filter = bgVid.style.filter = effState.effect === 'blur' ? 'blur(8px) brightness(0.8)' : effState.effect === 'grayscale' ? 'grayscale(1) opacity(0.7)' : 'none';
@@ -841,23 +859,36 @@
         const lerp = (a, b, t) => a + (b - a) * t;
         const ease = (t, type) => (type === 'ease-in') ? t*t : (type === 'ease-out') ? t*(2-t) : t;
 
+        const emptyHint = document.getElementById('empty-hint');
         const mediaErrBanner = document.getElementById('media-error-banner');
-        model3d.addEventListener('load', () => { mediaErrBanner.classList.add('hidden'); });
-        model3d.addEventListener('error', () => {
-            mediaErrBanner.textContent = '3D model failed to load. The host may block CORS — use raw.githubusercontent.com, a CORS-enabled host, or upload the .glb file locally.';
-            mediaErrBanner.classList.remove('hidden');
+        const mediaProblems = { // shown while a file that did not load is on screen
+            image: 'This picture did not load. Paste the address of the image file itself (often ending in .jpg or .png), a Wikipedia file page, or use the File button to upload it.',
+            video: 'This video did not load. Paste the address of the video file itself (often ending in .mp4), or use the File button to upload it.',
+            model3d: '3D model failed to load. The host may block CORS — use raw.githubusercontent.com, a CORS-enabled host, or upload the .glb file locally.'
+        };
+        const mediaEls = { image: bg, video: bgVid, model3d };
+        const brokenMedia = { image: null, video: null, model3d: null }; // the src that failed, per type
+        function showMediaProblem() {
+            const failed = brokenMedia[activeMediaType];
+            const broken = !!failed && mediaEls[activeMediaType].getAttribute('src') === failed;
+            if (broken) mediaErrBanner.textContent = mediaProblems[activeMediaType];
+            mediaErrBanner.classList.toggle('hidden', !broken);
+        }
+        Object.entries(mediaEls).forEach(([type, el]) => {
+            const settle = (failed) => { brokenMedia[type] = failed ? el.getAttribute('src') : null; showMediaProblem(); };
+            el.addEventListener(type === 'video' ? 'loadedmetadata' : 'load', () => settle(false));
+            el.addEventListener('error', () => settle(true));
         });
 
         function syncMediaAtTime(t, isPaused) {
-            const matches = mediaCues.filter(c => t >= (c.start ?? 0) && t <= (c.end ?? Infinity));
-            const cue = matches.length > 0 ? matches[0] : null;
-            const key = cue ? `${cue.type}:${cue.src}:${cue.start}` : 'default';
+            const cue = cueAt(mediaCues, t);
+            const key = cue ? `${cue.type}:${cue.src}:${cue.start}` : 'none';
             if (key !== activeCueKey) {
                 activeCueKey = key;
-                mediaErrBanner.classList.add('hidden');
-                const type = cue ? cue.type : 'image';
-                const src = normalizeMediaUrl(cue ? cue.src : 'carmignano.png');
+                const type = cue ? cue.type : 'none';
+                const src = cue && normalizeMediaUrl(cue.src);
                 activeMediaType = type;
+                emptyHint.classList.toggle('hidden', !!cue);
                 bg.classList.toggle('hidden', type !== 'image');
                 fg.classList.toggle('hidden', type !== 'image');
                 bgVid.classList.toggle('hidden', type !== 'video');
@@ -865,7 +896,7 @@
                 model3d.classList.toggle('hidden', type !== 'model3d');
                 svg.classList.toggle('hidden', type === 'model3d');
                 if (type === 'image' && src && bg.getAttribute('src') !== src) {
-                    bg.src = fg.src = src;
+                    [bg, fg].forEach(img => { img.style.visibility = 'hidden'; img.src = src; }); // not the old one while it loads
                 } else if (type === 'video' && src && bgVid.getAttribute('src') !== src) {
                     bgVid.src = fgVid.src = src;
                     bgVid.muted = cue.muted !== false;
@@ -879,12 +910,14 @@
                     else model3d.setAttribute('auto-rotate', '');
                 }
                 fitStage();
+                showMediaProblem();
             }
             if (activeMediaType === 'video') {
                 bgVid.playbackRate = fgVid.playbackRate = player.audio.playbackRate;
-                const vidTime = cue ? Math.max(0, t - (cue.start ?? 0)) : t;
+                const end = cue.end ?? Infinity; // after it the last frame stays
+                const vidTime = Math.max(0, Math.min(t, end) - (cue.start ?? 0));
                 if (Math.abs(bgVid.currentTime - vidTime) > 0.3) bgVid.currentTime = fgVid.currentTime = vidTime;
-                if (isPaused) { bgVid.pause(); fgVid.pause(); } else { bgVid.play().catch(()=>{}); fgVid.play().catch(()=>{}); }
+                if (isPaused || t > end) { bgVid.pause(); fgVid.pause(); } else { bgVid.play().catch(()=>{}); fgVid.play().catch(()=>{}); }
             }
         }
 
@@ -907,7 +940,8 @@
 
         const subtitleEl = document.getElementById('subtitle-preview');
         // Same few words around the current one that the player shows.
-        function syncSubtitles(t) {
+        function syncSubtitles(time) {
+            const t = mixer.voiceTime(time, id => clips.find(c => c.id === id));
             const words = clips.flatMap(c => c.words);
             let i = words.findIndex(w => t >= w.start && t <= w.end);
             const speaking = i !== -1;
@@ -936,9 +970,11 @@
             textOverlay.textContent = cue.text;
         }
 
-        let lastPlayheadRenderT = -1;
+        let lastPlayheadRenderT = -1, lastPlayheadRenderSize = '';
         function renderAtPlayhead(t, force) {
-            if (!force && Math.abs(t - lastPlayheadRenderT) < 0.001) return;
+            const size = [stage.clientWidth, stage.clientHeight, viewport.clientWidth, viewport.clientHeight].join(); // the view depends on it
+            if (!force && Math.abs(t - lastPlayheadRenderT) < 0.001 && size === lastPlayheadRenderSize) return;
+            lastPlayheadRenderSize = size;
             lastPlayheadRenderT = t;
             const selKf = (selectedIdx !== -1 && activeKeyframes[selectedIdx]) ? activeKeyframes[selectedIdx] : null;
             const showHandles = !!(selKf && Math.abs(t - selKf.time) <= 0.1);
@@ -1287,6 +1323,10 @@
         const cloneJson = (v) => JSON.parse(JSON.stringify(v));
         const stripTrack = ({ el, _spoken, ...rest }) => rest;
 
+        const LANGUAGE_NAMES = { en: 'English', it: 'Italiano', fr: 'Français', de: 'Deutsch', es: 'Español', pt: 'Português', ru: 'Русский', zh: '中文', ja: '日本語', ko: '한국어',
+            nl: 'Nederlands', pl: 'Polski', uk: 'Українська', ro: 'Română', cs: 'Čeština', el: 'Ελληνικά', sv: 'Svenska', da: 'Dansk', fi: 'Suomi', hu: 'Magyar', tr: 'Türkçe' };
+        const guideLang = () => (activeLang || document.getElementById('meta-lang').value || 'it').trim().toLowerCase().split('-')[0];
+
         // The active variant with the edits currently in the form and on the timeline.
         function currentVariant() {
             return {
@@ -1312,11 +1352,18 @@
             });
             sel.selectedIndex = codes.indexOf(activeLang);
             document.getElementById('editor-lang-wrap').classList.toggle('hidden', codes.length === 0);
+            document.getElementById('lang-remove').classList.toggle('hidden', codes.length < 2);
+            const target = document.getElementById('tr-lang'), before = target.value;
+            const here = guideLang();
+            target.innerHTML = Object.keys(LANGUAGE_NAMES).filter(c => c !== here && !codes.includes(c))
+                .map(c => `<option value="${c}">${esc(LANGUAGE_NAMES[c])}</option>`).join('');
+            if ([...target.options].some(o => o.value === before)) target.value = before;
         }
 
         document.getElementById('editor-lang-select').onchange = (e) => {
             const L = projectLanguages && projectLanguages[e.target.value];
             if (!L) return;
+            closeTranslation();
             if (activeLang) projectLanguages[activeLang] = currentVariant();
             const oldNarration = audioTracks[0]?.src;
             activeLang = e.target.value;
@@ -1337,6 +1384,7 @@
             syncPlayerMetadata();
         };
 
+        document.getElementById('meta-lang').addEventListener('change', () => { closeTranslation(); renderLanguageSelect(); renderClips(); });
         // Editing the ISO code of a variant renames that variant.
         document.getElementById('meta-lang').onchange = (e) => {
             if (!activeLang) return;
@@ -1480,7 +1528,7 @@
             ['meta-title', 'meta-artist', 'meta-lang', 'meta-desc'].forEach(id => { const f = document.getElementById(id); f.value = f.defaultValue; });
             syncPlayerMetadata();
             setMainAudio('silence:30');
-            mediaCues = [{ id: 'cue-1', type: 'image', label: 'Default Artwork', src: 'carmignano.png', start: 0, end: 120, muted: true, autoRotate: true }];
+            mediaCues = []; activeCueKey = '';
             audioTracks = [{ id: 'track-1', name: 'Main Narration', src: 'silence:30', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }];
             textCues = [];
             annotationTracks = [{ id: 'anno-1', name: 'Annotation 1', keyframes: [] }];
@@ -1558,7 +1606,14 @@
         async function loadDemo() {
             let res = await fetch('audioguide.json');
             if (!res.ok) res = await fetch('annotations.json');
-            if (res.ok) loadAnnotationsData(await res.json());
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data)) { // only annotations: they belong to the sample painting
+                    mediaCues = [{ id: 'cue-1', type: 'image', label: 'Default Artwork', src: 'carmignano.png', start: 0, end: 120, muted: true, autoRotate: true }];
+                    renderMediaCues();
+                }
+                loadAnnotationsData(data);
+            }
             return res.ok;
         }
         // The empty project the editor starts with, saved without anything having been added to it.
@@ -1566,7 +1621,7 @@
             const media = p.mediaCues || [], audio = p.audioTracks || [], meta = p.metadata || {};
             return !p.languages && !p.timing && !(p.textCues || []).length
                 && !(p.annotations || []).some(a => (a.keyframes || []).length)
-                && media.length === 1 && media[0].src === 'carmignano.png' && media[0].start === 0 && media[0].end === 120
+                && (media.length === 0 || (media.length === 1 && media[0].src === 'carmignano.png' && media[0].start === 0 && media[0].end === 120))
                 && audio.length === 1 && audio[0].src === 'demo.mp3' && (audio[0].volume ?? 1) === 1
                 && [['title', 'meta-title'], ['artist', 'meta-artist'], ['language', 'meta-lang'], ['description', 'meta-desc']]
                     .every(([key, id]) => (meta[key] || '') === document.getElementById(id).defaultValue);
@@ -1584,7 +1639,7 @@
 
         document.getElementById('publish-link').onclick = async () => {
             const proj = buildProject();
-            const hasBlobs = [...(proj.mediaCues || []), ...(proj.audioTracks || [])].some(x => x.src && x.src.startsWith('blob:'));
+            const hasBlobs = JSON.stringify(proj).includes('"blob:');
             if (hasBlobs) alert('Note: Locally uploaded files (blob: URLs) only work on this browser session. Use "Publish HTML Page" for a self-contained file.');
             const json = JSON.stringify(proj);
             const bytes = new TextEncoder().encode(json);
@@ -1615,7 +1670,6 @@
                     try { return new URL(src, document.baseURI).origin === window.location.origin; } catch (_) { return false; }
                 };
                 const { found, names } = collectSources(project, isBundled);
-                found.push('carmignano.png'); // shown by the player when no media cue is active
                 const mainSrc = project.audioTracks[0]?.src;
                 if (!mainSrc) found.push('demo.mp3');
                 const { data, failed } = await readSources(found);
@@ -1629,8 +1683,7 @@
                 const importLine = /import \{[^}]*\} from "\.\/player\.js";/;
                 if (!importLine.test(html)) throw new Error('index.html has an unexpected player import');
                 html = html.replace('<head>', () => `<head>\n${inject}`)
-                    .replace(importLine, () => playerSource)
-                    .replaceAll(' src="carmignano.png"', '');
+                    .replace(importLine, () => playerSource);
                 const slug = (project.metadata.title || 'audioguide').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audioguide';
                 downloadBlob(new Blob([html], { type: 'text/html' }), `${slug}.html`);
                 warnMissing(failed, names);
@@ -1749,7 +1802,7 @@
         const trackOf = (clip) => audioTracks.find(t => t.clip === clip.id);
         function voiceOf(clip) {
             const tr = trackOf(clip);
-            if (tr) return tr.type === 'tts' ? `device:${tr.voiceURI || ''}` : 'recording';
+            if (tr) return tr.type === 'tts' ? `device:${tr.voiceURI || ''}` : tr.natural ? `natural:${tr.natural}` : 'recording';
             return isSilence(mainSrc()) ? 'none' : 'main';
         }
         function dropVoice(clip) {
@@ -1802,6 +1855,213 @@
             if (tr && tr.type === 'tts') tr.duration = parseFloat((clip.end - clip.start).toFixed(2));
             renderAudioTracks();
         }
+        // Open a gap in everything on the timeline from a time on, in every language: they share the pictures and effects.
+        const isMovable = (tracks) => !tracks || !tracks[0] || isSilence(tracks[0].src);
+        const canStretch = () => isMovable(audioTracks) && Object.entries(projectLanguages || {}).every(([code, L]) => code === activeLang || isMovable(L.audioTracks));
+        function insertTime(at, by) {
+            const move = (item, ...keys) => keys.forEach(k => { if (item[k] >= at) item[k] = parseFloat((item[k] + by).toFixed(2)); });
+            annotationTracks.forEach(a => a.keyframes.forEach(k => move(k, 'time')));
+            mediaCues.forEach(c => move(c, 'start', 'end'));
+            const moveNarration = (list, tracks, cues) => {
+                list.filter(c => c.start >= at).forEach(c => shiftClip(c, by));
+                (tracks || []).slice(1).forEach(t => move(t, 'start'));
+                (cues || []).forEach(c => move(c, 'start', 'end'));
+            };
+            moveNarration(clips, audioTracks, textCues);
+            Object.entries(projectLanguages || {}).forEach(([code, L]) => {
+                if (code === activeLang) return;
+                const list = clipsFromTiming(L.timing);
+                moveNarration(list, L.audioTracks, L.textCues);
+                if (list.length) L.timing = timingFromClips(list);
+                const main = L.audioTracks && L.audioTracks[0];
+                if (main) main.src = `silence:${Math.ceil(parseFloat(main.src.slice(8)) + by)}`;
+            });
+        }
+        // Give a clip its length. If the next one is in the way, everything after it waits, effects included.
+        function fitClip(clip, seconds) {
+            const next = clips.filter(c => c !== clip && c.start >= clip.start).sort((a, b) => a.start - b.start)[0];
+            const over = next ? clip.start + seconds + 0.3 - next.start : 0;
+            // From just before the end of the clip, so that an effect ending with it lasts as long as it does.
+            if (over > 0 && canStretch()) insertTime(Math.min(next.start, Math.max(clip.start + 0.3, clip.end - 0.5)), over);
+            resizeClip(clip, clip.start + seconds);
+            render();
+        }
+
+        // Natural voices and translation come from studio.py, when the editor is opened through it.
+        const studio = { voices: [], translator: null };
+        const studioStatus = document.getElementById('studio-status');
+        function setStudioStatus(text) {
+            studioStatus.textContent = text;
+            studioStatus.classList.toggle('hidden', !text);
+        }
+        async function askStudio(path, body) {
+            const res = await fetch(`api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'studio.py does not answer');
+            return res;
+        }
+        const naturalVoices = (lang = guideLang()) => studio.voices.filter(v => v.lang === lang).map(v => [`natural:${v.id}`, `Natural voice: ${v.label}`]);
+        const canMakeVoice = (value) => studio.voices.some(v => `natural:${v.id}` === value);
+        async function makeVoice(clip, id) {
+            const text = clipText(clip);
+            const blob = await (await askStudio('speak', { text: text.replace(/\u00a0/g, ' '), voice: id, lang: guideLang() })).blob();
+            if (!clips.includes(clip) || clipText(clip) !== text) return; // changed or gone in the meantime
+            const url = registerFile(blob), probe = new Audio(url);
+            const seconds = await new Promise((resolve, reject) => { probe.onloadedmetadata = () => resolve(probe.duration); probe.onerror = () => reject(new Error('the voice could not be read')); });
+            if (!clips.includes(clip)) return;
+            dropVoice(clip);
+            audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, name: 'Narration', src: url, natural: id, spoken: text, start: clip.start, trimStart: 0, duration: parseFloat(seconds.toFixed(2)), volume: audioTracks[0].volume ?? 1, el: null });
+            fitClip(clip, seconds);
+        }
+        // Give clips a voice. Natural voices take a few seconds per clip: one after the other, in the order they are heard.
+        let voicing = Promise.resolve(), voicingCount = 0;
+        const langControls = ['editor-lang-select', 'meta-lang', 'tr-start', 'tr-create', 'lang-remove'].map(id => document.getElementById(id));
+        function voiceClips(list, value) {
+            if (list.some(c => voiceOf(c) === 'main') && !cutRecording()) { renderClips(); return voicing; }
+            if (!value.startsWith('natural:')) { list.forEach(c => setClipVoice(c, value)); renderClips(); saveSnapshot(); return voicing; }
+            voicingCount++;
+            langControls.forEach(el => { el.disabled = true; });
+            voicing = voicing.then(async () => {
+                let problem = '';
+                try {
+                    for (const [i, clip] of list.entries()) {
+                        setStudioStatus(`Making the voice: clip ${i + 1} of ${list.length}…`);
+                        if (clips.includes(clip)) await makeVoice(clip, value.slice(8));
+                    }
+                } catch (err) { problem = `The voice could not be made: ${err.message}. Is studio.py still running?`; }
+                if (--voicingCount === 0) langControls.forEach(el => { el.disabled = false; });
+                setStudioStatus(problem);
+                renderAudioTracks(); renderClips(); saveSnapshot();
+            });
+            return voicing;
+        }
+        document.getElementById('script-voice-all').onclick = () => {
+            if (clips.length === 0) return alert('Write some narration first.');
+            if (clips.some(c => voiceOf(c) === 'recording') && !confirm('This also replaces the voice you recorded for some clips. Continue?')) return;
+            voiceClips([...clips].sort((a, b) => a.start - b.start), scriptVoice.value);
+        };
+        async function findStudio() {
+            if (!['localhost', '127.0.0.1'].includes(location.hostname)) return;
+            const found = await fetch('api/studio').then(r => r.ok ? r.json() : null).catch(() => null);
+            if (!found) return;
+            Object.assign(studio, found);
+            document.getElementById('natural-hint').classList.add('hidden');
+            renderClips();
+            scriptVoice.selectedIndex = 0;
+        }
+
+        // Translation: the texts of the guide side by side with their translation, then a new language made from them.
+        const trPanel = document.getElementById('tr-panel'), trRows = document.getElementById('tr-rows');
+        let translation = null; // { from, to, items }
+        const metaField = (id) => document.getElementById(id).value;
+        function guideTexts() {
+            return [
+                { what: 'Title', key: 'title', text: metaField('meta-title') },
+                { what: 'Artist / Author', key: 'artist', text: metaField('meta-artist') },
+                { what: 'Description', key: 'description', text: metaField('meta-desc') },
+                ...textCues.map(c => ({ what: 'Text on screen', cue: c, text: c.text || '' })),
+                ...audioTracks.filter(t => t.type === 'tts' && !t.clip).map(t => ({ what: 'Voice synth', track: t, text: t.ttsText || '' })),
+                ...[...clips].sort((a, b) => a.start - b.start).map((c, i) => ({ what: `Clip ${i + 1}`, clip: c, text: clipText(c) })),
+            ].filter(item => item.text.trim());
+        }
+        function closeTranslation() {
+            translation = null;
+            trPanel.classList.add('hidden');
+            trRows.innerHTML = '';
+        }
+        // Translate with the local model behind studio.py, else with the browser's own translator (Chrome). Null if there is neither.
+        async function autoTranslate(texts, from, to) {
+            if (studio.translator) {
+                const out = [];
+                for (let i = 0; i < texts.length; i += 40) {
+                    setStudioStatus(`Translating${texts.length > 40 ? ` ${i} of ${texts.length}` : ''}… This can take a minute.`);
+                    out.push(...(await (await askStudio('translate', { texts: texts.slice(i, i + 40), from, to })).json()).texts);
+                }
+                return out;
+            }
+            const pair = { sourceLanguage: from, targetLanguage: to };
+            if (!('Translator' in self) || await Translator.availability(pair) === 'unavailable') return null;
+            setStudioStatus('Preparing the translator of this browser…');
+            const engine = await Translator.create(pair);
+            const out = [];
+            for (const [i, text] of texts.entries()) {
+                setStudioStatus(`Translating ${i + 1} of ${texts.length}…`);
+                out.push(await engine.translate(text));
+            }
+            engine.destroy();
+            return out;
+        }
+        document.getElementById('tr-start').onclick = async (e) => {
+            const button = e.target, from = guideLang(), to = document.getElementById('tr-lang').value, items = guideTexts();
+            if (items.length === 0) return alert('There is nothing to translate yet.');
+            closeTranslation();
+            const mine = translation = { from, to, items };
+            button.disabled = true;
+            let texts = null, note = '';
+            try {
+                texts = await autoTranslate(items.map(i => i.text.replace(/\u00a0/g, ' ')), from, to);
+                if (!texts) note = 'This browser cannot translate by itself. Type or paste the translation below, or open the editor with studio.py or Chrome.';
+            } catch (err) { note = `Automatic translation failed: ${err.message}. You can type or paste the translation below.`; }
+            button.disabled = voicingCount > 0;
+            setStudioStatus(note);
+            if (translation !== mine) return setStudioStatus('');
+            trRows.innerHTML = '';
+            items.forEach((item, i) => {
+                const row = document.createElement('div');
+                row.className = 'cue-card';
+                row.innerHTML = `<label for="tr-text-${i}">${esc(item.what)}</label><p class="hint">${esc(item.text)}</p>
+                    <textarea id="tr-text-${i}" class="tr-text" lang="${to}" rows="${item.text.length > 60 ? 3 : 1}">${esc(texts ? texts[i] : '')}</textarea>`;
+                trRows.appendChild(row);
+            });
+            const system = 'speechSynthesis' in window ? window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(to)) : null;
+            document.getElementById('tr-voice').innerHTML = optionList([...naturalVoices(to), [`device:${system ? system.voiceURI : ''}`, `Device voice${system ? `: ${system.name}` : ''}`], ['none', 'Nobody yet (subtitles only)']]);
+            trPanel.classList.remove('hidden');
+        };
+        document.getElementById('tr-cancel').onclick = () => { closeTranslation(); setStudioStatus(''); };
+        document.getElementById('tr-create').onclick = () => {
+            const { from, to, items } = translation;
+            const texts = [...trRows.querySelectorAll('.tr-text')].map(t => t.value.trim());
+            if (texts.some(t => !t)) return alert('Some texts are not translated yet.');
+            const textOf = (match) => { const i = items.findIndex(match); return i === -1 ? '' : texts[i]; };
+            const voice = document.getElementById('tr-voice').value;
+            // Clips keep the times of the original, so that they go with the same pictures and effects.
+            const list = clips.filter(c => items.some(i => i.clip === c)).map(c => makeClip(textOf(i => i.clip === c), c.start, c.end - c.start));
+            const main = stripTrack(audioTracks[0]);
+            if (list.length) Object.assign(main, { src: isSilence(main.src) ? main.src : `silence:${Math.ceil(player.duration || 30)}`, name: 'Main Narration' });
+            const others = audioTracks.slice(1).filter(t => !t.clip).map(t => {
+                const copy = { ...stripTrack(t), id: `${t.id}-${to}` };
+                return t.type === 'tts' ? { ...copy, ttsText: textOf(i => i.track === t), lang: to, voiceURI: '' } : copy;
+            });
+            if (!projectLanguages) {
+                activeLang = from;
+                projectLanguages = { [from]: { label: LANGUAGE_NAMES[from] || from.toUpperCase() } };
+            }
+            projectLanguages[to] = {
+                label: LANGUAGE_NAMES[to] || to.toUpperCase(),
+                title: textOf(i => i.key === 'title'), artist: textOf(i => i.key === 'artist'), description: textOf(i => i.key === 'description'),
+                textCues: textCues.map(c => ({ ...c, id: `${c.id}-${to}`, text: textOf(i => i.cue === c) })),
+                audioTracks: [main, ...others],
+                timing: timingFromClips(list) || undefined
+            };
+            setStudioStatus('');
+            renderLanguageSelect();
+            const select = document.getElementById('editor-lang-select');
+            select.value = to;
+            select.onchange({ target: select }); // open it, which also closes the panel
+            renderLanguageSelect();
+            saveSnapshot();
+            if (voice !== 'none') voiceClips([...clips], voice);
+        };
+        document.getElementById('lang-remove').onclick = () => {
+            const code = activeLang, rest = Object.keys(projectLanguages).filter(c => c !== code);
+            if (!confirm(`Remove ${projectLanguages[code].label || code} from this guide?`)) return;
+            const select = document.getElementById('editor-lang-select');
+            select.value = rest[0];
+            select.onchange({ target: select });
+            delete projectLanguages[code];
+            renderLanguageSelect();
+            saveSnapshot();
+        };
+
         function speakClip(clip, voiceURI) {
             dropVoice(clip);
             const voice = 'speechSynthesis' in window && window.speechSynthesis.getVoices().find(v => v.voiceURI === voiceURI);
@@ -1811,7 +2071,7 @@
             if (voiceOf(clip) === 'main' && !cutRecording()) return;
             if (value.startsWith('device:')) {
                 speakClip(clip, value.slice(7));
-                resizeClip(clip, clip.start + speechSeconds(clipText(clip)));
+                fitClip(clip, speechSeconds(clipText(clip)));
             } else if (value === 'none') dropVoice(clip);
             renderAudioTracks();
         }
@@ -1826,7 +2086,7 @@
             for (const text of parts) {
                 const clip = makeClip(text, at);
                 clips.push(clip); added.push(clip);
-                if (scriptVoice.value !== 'none') speakClip(clip, scriptVoice.value.slice(7));
+                if (scriptVoice.value.startsWith('device:')) speakClip(clip, scriptVoice.value.slice(7));
                 if (!makeRoom(clip)) {
                     added.forEach(dropVoice);
                     clips = clips.filter(c => !added.includes(c));
@@ -1837,6 +2097,7 @@
             if (clips.includes(added[0])) { selectedClip = added[0]; box.value = ''; }
             renderAudioTracks(); renderClips();
             saveSnapshot();
+            if (clips.includes(added[0]) && scriptVoice.value.startsWith('natural:')) voiceClips(added, scriptVoice.value);
         }
         document.getElementById('script-add-end').onclick = () => addScript(true);
         document.getElementById('script-insert').onclick = () => addScript(false);
@@ -1852,6 +2113,7 @@
                 const into = cut.cut - tr.start;
                 audioTracks.push({ ...tr, id: `voice-${cut.second.id}`, clip: cut.second.id, start: cut.cut, trimStart: parseFloat((tr.trimStart + into).toFixed(2)), duration: parseFloat((tr.duration - into).toFixed(2)) });
                 tr.duration = parseFloat(into.toFixed(2));
+                if (tr.natural) { tr.spoken = clipText(clip); trackOf(cut.second).spoken = clipText(cut.second); }
             }
             selectedClip = cut.second;
             renderAudioTracks(); renderClips();
@@ -1877,18 +2139,18 @@
         function renderClips() {
             clips.sort((a, b) => a.start - b.start);
             if (!clips.includes(selectedClip)) selectedClip = null;
-            scriptVoice.innerHTML = optionList([...(ttsVoiceSel.options.length ? deviceVoices() : [['device:', 'Device voice']]), ['none', 'Nobody yet (subtitles only)']], scriptVoice.value);
+            scriptVoice.innerHTML = optionList([...naturalVoices(), ...(ttsVoiceSel.options.length ? deviceVoices() : [['device:', 'Device voice']]), ['none', 'Nobody yet (subtitles only)']], scriptVoice.value);
             const words = clips.reduce((n, c) => n + c.words.length, 0);
             document.getElementById('captions-status').textContent = clips.length === 0
                 ? 'No narration text yet. Write some above, or import the subtitles of a recording.'
-                : `${clips.length} clip${clips.length === 1 ? "" : "s"}, ${words} words. ${isSilence(mainSrc()) ? 'Drag them along the timeline to rearrange the narration.' : 'They follow the main recording; moving one cuts the recording into clips.'}${clips.some(c => ['main', 'recording'].includes(voiceOf(c))) ? ' Editing the text of a recorded clip changes its subtitles, not the voice.' : ''}`;
+                : `${clips.length} clip${clips.length === 1 ? "" : "s"}, ${words} words. ${isSilence(mainSrc()) ? 'Drag them along the timeline to rearrange the narration.' : 'They follow the main recording; moving one cuts the recording into clips.'}${clips.some(c => ['main', 'recording'].includes(voiceOf(c)) || (trackOf(c)?.natural && !canMakeVoice(voiceOf(c)))) ? ' Editing the text of a recorded clip changes its subtitles, not the voice.' : ''}`;
             scriptList.innerHTML = '';
             clips.forEach((clip, i) => {
                 const voice = voiceOf(clip);
-                const voices = [['none', 'Nobody yet (subtitles only)'], ...deviceVoices()];
+                const voices = [['none', 'Nobody yet (subtitles only)'], ...naturalVoices(), ...deviceVoices()];
                 if (voice === 'main') voices.unshift(['main', 'Main recording']);
                 if (voice === 'recording') voices.unshift(['recording', 'Its own recording']);
-                if (!voices.some(v => v[0] === voice)) voices.push([voice, 'Device voice (not on this device)']);
+                if (!voices.some(v => v[0] === voice)) voices.push([voice, voice.startsWith('natural:') ? 'Natural voice (already made)' : 'Device voice (not on this device)']);
                 const card = document.createElement('div');
                 card.className = `cue-card ${clip === selectedClip ? 'selected' : ''}`;
                 card.innerHTML = `
@@ -1914,12 +2176,14 @@
                     renderTimeline();
                 };
                 card.querySelector('.sc-text').onchange = () => { // finished: give a device voice the time it needs
-                    if (!voiceOf(clip).startsWith('device:')) return;
-                    resizeClip(clip, clip.start + speechSeconds(clipText(clip)));
+                    const now = voiceOf(clip);
+                    if (canMakeVoice(now) && trackOf(clip).spoken !== clipText(clip)) voiceClips([clip], now);
+                    if (!now.startsWith('device:')) return;
+                    fitClip(clip, speechSeconds(clipText(clip)));
                     renderClips();
                 };
                 card.querySelector('.sc-start').onchange = e => { selectedClip = clip; moveClip(clip, parseFloat(e.target.value) || 0); renderClips(); };
-                card.querySelector('.sc-voice').onchange = e => { selectedClip = clip; setClipVoice(clip, e.target.value); renderClips(); };
+                card.querySelector('.sc-voice').onchange = e => { selectedClip = clip; voiceClips([clip], e.target.value); };
                 card.querySelector('.sc-jump').onclick = () => { selectedClip = clip; player.seek(clip.start); renderClips(); };
                 card.querySelector('.sc-del').onclick = () => {
                     if (voiceOf(clip) === 'main' && !cutRecording()) return;
@@ -2033,6 +2297,8 @@
         } catch (err) { console.error('Could not restore autosave:', err); }
         autosaveReady = true;
         saveSnapshot();
+        renderLanguageSelect();
+        findStudio();
 
         // Multi-Track Timeline Logic
 

@@ -149,10 +149,14 @@ test('3D camera keyframes reach the model', async ({ page }) => {
   await expect(model).toHaveAttribute('camera-target', '0m 2m 0m');
 });
 
-test('Dropbox and GitHub page links become direct links', async ({ page }) => {
+test('Wikipedia, Dropbox and GitHub page links become direct links', async ({ page }) => {
   for (const [link, direct] of [
     ['https://www.dropbox.com/s/abc/a.png?dl=0', 'https://www.dropbox.com/s/abc/a.png?raw=1'],
     ['https://www.dropbox.com/scl/a.png?rlkey=k&dl=0', 'https://www.dropbox.com/scl/a.png?rlkey=k&raw=1'],
+    ['https://en.wikipedia.org/wiki/Main_Page#/media/File:A_-_b.jpg', 'https://en.wikipedia.org/wiki/Special:FilePath/A_-_b.jpg?width=3840'],
+    ['https://it.m.wikipedia.org/wiki/File:C%C3%A8.png?uselang=it', 'https://it.wikipedia.org/wiki/Special:FilePath/C%C3%A8.png?width=3840'],
+    ['https://commons.wikimedia.org/wiki/File:D.svg', 'https://commons.wikimedia.org/wiki/Special:FilePath/D.svg'],
+    ['https://upload.wikimedia.org/wikipedia/commons/2/28/E.jpg', 'https://upload.wikimedia.org/wikipedia/commons/2/28/E.jpg'],
     ['https://github.com/u/r/blob/main/a.png', 'https://raw.githubusercontent.com/u/r/main/a.png'],
   ]) {
     await page.route(direct, (r) => r.fulfill({ path: 'carmignano.png' }));
@@ -160,6 +164,96 @@ test('Dropbox and GitHub page links become direct links', async ({ page }) => {
     await openPlayer(page, project({ mediaCues: [{ type: 'image', src: link, start: 0, end: 60 }] }));
     await expect(page.locator('#artwork-image-bg')).toHaveAttribute('src', direct);
   }
+});
+
+test('the last picture stays when its time is up, and no other painting appears', async ({ page }) => {
+  await page.route('https://example.com/*.png', (r) => r.fulfill({ path: 'carmignano.png' }));
+  const cue = (name: string, start: number, end: number) => ({ type: 'image', label: name, src: `https://example.com/${name}.png`, start, end });
+  const img = page.locator('#artwork-image-bg');
+  await openPlayer(page, project({ mediaCues: [cue('a', 2, 5), cue('b', 20, 25)] }));
+  for (const [time, name] of [[0, 'a'], [4, 'a'], [12, 'a'], [22, 'b'], [60, 'b'], [3, 'a']] as const) {
+    await run(page, 'seek', time);
+    await expect(img).toHaveAttribute('src', `https://example.com/${name}.png`);
+    await expect(img).toHaveAttribute('alt', name);
+  }
+  await page.goto('about:blank');
+  await openPlayer(page, project());
+  await page.waitForTimeout(200);
+  await expect(img).toBeHidden();
+});
+
+test('the previous picture is not left on screen while the next one loads', async ({ page }) => {
+  let deliver = () => {};
+  const held = new Promise<void>((r) => { deliver = r; });
+  await page.route('https://example.com/slow.png', async (r) => { await held; await r.fulfill({ path: 'carmignano.png' }); });
+  await openPlayer(page, project({ mediaCues: [
+    { type: 'image', src: 'carmignano.png', start: 0, end: 5 }, { type: 'image', src: 'https://example.com/slow.png', start: 5, end: 60 }] }));
+  const img = page.locator('#artwork-image-bg');
+  await expect(img).toBeVisible();
+  await run(page, 'seek', 10);
+  await expect(img).toBeHidden();
+  deliver();
+  await expect(img).toBeVisible();
+});
+
+// Two written clips: 'uno due tre quattro' at 1-5 s and 'cinque sei' at 5.5-8 s.
+const clipProject = () => {
+  const w = (word: string, start: number, end: number) => ({ word, start, end });
+  return project({
+    audioTracks: [{ src: 'silence:20' },
+      { clip: 'c1', type: 'tts', ttsText: 'uno due tre quattro', start: 1, duration: 4 },
+      { clip: 'c2', type: 'tts', ttsText: 'cinque sei', start: 5.5, duration: 2.5 }],
+    timing: {
+      words: [w('uno', 1, 2), w('due', 2, 3), w('tre', 3, 4), w('quattro', 4, 5), w('cinque', 5.5, 7), w('sei', 7, 8)],
+      clips: [{ id: 'c1', start: 1, end: 5, count: 4 }, { id: 'c2', start: 5.5, end: 8, count: 2 }],
+    },
+  });
+};
+const highlighted = (page: Page) => page.locator('#subtitle-container .active');
+const fire = (page: Page, event: string, charIndex = 0) => page.evaluate(([e, c]) => {
+  const w = window as any, u = w.utterance;
+  if (e === 'onend') w.utterance = null;
+  u[e]({ charIndex: c });
+}, [event, charIndex] as const);
+
+test('subtitles follow the words of the voice', async ({ page }) => {
+  await stubSpeech(page);
+  await openPlayer(page, clipProject());
+  await run(page, 'seek', 0.9);
+  await run(page, 'play');
+  await expect.poll(() => spoken(page)).toEqual(['uno due tre quattro']);
+  await fire(page, 'onboundary', 8); // much faster than expected
+  await expect(highlighted(page)).toHaveText('tre ');
+  await fire(page, 'onend');
+  await page.waitForTimeout(300);
+  await expect(highlighted(page)).toHaveText('tre '); // no going back to earlier words
+  await expect.poll(() => spoken(page), { timeout: 8000 }).toEqual(['uno due tre quattro', 'cinque sei']);
+});
+
+test('a slow voice finishes before the next clip starts', async ({ page }) => {
+  await stubSpeech(page);
+  await openPlayer(page, clipProject());
+  await run(page, 'seek', 4.9);
+  await run(page, 'play');
+  await expect.poll(() => spoken(page)).toEqual(['quattro']);
+  await fire(page, 'onboundary', 0);
+  await expect.poll(() => page.evaluate(() => (window as any).player.currentTime)).toBeGreaterThan(6);
+  expect(await spoken(page)).toEqual(['quattro']);
+  await expect(highlighted(page)).toHaveText('quattro ');
+  await fire(page, 'onend');
+  await expect.poll(() => spoken(page)).toEqual(['quattro', 'cinque sei']); // and the next one is whole
+});
+
+test('moving into a clip speaks from the word that is due', async ({ page }) => {
+  await stubSpeech(page);
+  await openPlayer(page, clipProject());
+  await run(page, 'seek', 2.6);
+  await run(page, 'play');
+  await expect.poll(() => spoken(page)).toEqual(['due tre quattro']);
+  await run(page, 'seek', 1); // back to the start while it speaks
+  await expect.poll(() => spoken(page)).toEqual(['due tre quattro', '(stop)', 'uno due tre quattro']);
+  await run(page, 'seek', 5.5);
+  await expect.poll(() => spoken(page)).toEqual(['due tre quattro', '(stop)', 'uno due tre quattro', '(stop)', 'cinque sei']);
 });
 
 test('the editor keeps captions with their language', async ({ page }) => {

@@ -19,6 +19,7 @@ async function importProject(page: Page, project: unknown) {
 
 async function uploadArtwork(page: Page) {
   await page.click('.tab-btn[data-tab="media"]');
+  if (await page.locator('.cue-file').count() === 0) await page.click('#add-media-img');
   const chooser = page.waitForEvent('filechooser');
   await page.locator('.cue-file').first().click();
   await (await chooser).setFiles('carmignano.png');
@@ -80,7 +81,7 @@ test('undo and redo cover text edits', async ({ page }) => {
 test('uploaded files are still there in a new tab', async ({ page, context }) => {
   await openEditor(page);
   await uploadArtwork(page);
-  await expect.poll(async () => (await saved(page)).mediaCues[0].src).toMatch(/^stored-file:/);
+  await expect.poll(async () => (await saved(page)).mediaCues[0]?.src).toMatch(/^stored-file:/);
   await page.close();
 
   const next = await context.newPage();

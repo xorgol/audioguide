@@ -1,0 +1,163 @@
+import { test, expect, Page } from '@playwright/test';
+
+// studio.py is faked: a "voice" is a WAV as long as the text asks for, a "translation" is the text in capitals.
+const wav = (seconds: number) => {
+  const size = Math.round(seconds * 8000), b = Buffer.alloc(44 + size, 128);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + size, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28);
+  b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(size, 40);
+  return b;
+};
+const lengths: Record<string, number> = { 'one two three.': 2, 'four five six.': 6, 'seven eight.': 2, 'ONE TWO THREE.': 5, 'FOUR FIVE SIX.': 3, 'SEVEN EIGHT.': 2 };
+type Asked = { voice: string; lang: string; text: string };
+async function fakeStudio(page: Page, translator: string | null = 'model') {
+  const asked: Asked[] = [];
+  await page.route('**/api/studio', (r) => r.fulfill({ json: { translator, voices: [
+    { id: 'en-woman', label: 'woman', lang: 'en' }, { id: 'it-man', label: 'man', lang: 'it' }] } }));
+  await page.route('**/api/speak', (r) => {
+    const body = r.request().postDataJSON();
+    asked.push(body);
+    return r.fulfill({ contentType: 'audio/wav', body: wav(lengths[body.text] ?? 2) });
+  });
+  await page.route('**/api/translate', (r) => r.fulfill({ json: { texts: r.request().postDataJSON().texts.map((t: string) => t.toUpperCase()) } }));
+  return asked;
+}
+
+const w = (text: string, start: number, end: number) => text.split(' ').map((word, i, all) => {
+  const step = (end - start) / all.length;
+  return { word, start: start + i * step, end: start + (i + 1) * step };
+});
+const clip = (id: string, text: string, start: number, end: number) => ({ id, text, start, end });
+const list = [clip('a', 'one two three.', 0, 3), clip('b', 'four five six.', 4, 7), clip('c', 'seven eight.', 8, 10)];
+const kf = (time: number) => ({ time, x: 50, y: 50, zoom: 2, type: 'circle', effect: 'none', points: [] });
+const project = {
+  version: 1,
+  metadata: { title: 'Guide', artist: 'Someone', language: 'en', description: 'About' },
+  audioTracks: [{ id: 'm', name: 'Main', src: 'silence:12', start: 0, volume: 1 },
+    ...list.map((c) => ({ id: `v-${c.id}`, clip: c.id, type: 'tts', ttsText: c.text, start: c.start, duration: c.end - c.start })),
+    { id: 'bg', name: 'Music', src: 'park-ambience.mp3', start: 8, duration: 2 }],
+  mediaCues: [{ id: 'p', type: 'image', label: 'Art', src: 'carmignano.png', start: 0, end: 30 }],
+  textCues: [{ id: 't', text: 'Label', start: 8, end: 9 }],
+  timing: { words: list.flatMap((c) => w(c.text, c.start, c.end)), clips: list.map((c) => ({ id: c.id, start: c.start, end: c.end, count: c.text.split(' ').length })) },
+  annotations: [{ name: 'L', keyframes: [kf(4), kf(6.8), kf(8), kf(10)] }],
+};
+async function openProject(page: Page, data: unknown = project) {
+  await page.goto('/editor.html');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('emuse_audioguide_autosave'))).not.toBeNull();
+  await page.setInputFiles('#import-file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+  await expect(page.locator('#meta-title')).toHaveValue('Guide');
+  await expect(page.locator('#natural-hint')).toHaveClass(/hidden/);
+}
+const saved = async (page: Page) => {
+  await page.waitForTimeout(500);
+  return page.evaluate(() => JSON.parse(localStorage.getItem('emuse_audioguide_autosave')!));
+};
+const done = (page: Page) => expect(page.locator('#tr-start')).toBeEnabled();
+const starts = (p: any) => p.timing.clips.map((c: any) => c.start);
+const times = (p: any) => p.annotations[0].keyframes.map((k: any) => k.time);
+
+test('natural voices replace the device voice, and everything waits for a longer clip', async ({ page }) => {
+  const asked = await fakeStudio(page);
+  await openProject(page);
+  await page.click('.tab-btn[data-tab="script"]');
+  await expect(page.locator('#script-voice')).toHaveValue('natural:en-woman');
+  await page.click('#script-voice-all');
+  await done(page);
+  const p = await saved(page);
+  expect(asked.map((a) => [a.voice, a.lang, a.text])).toEqual(list.map((c) => ['en-woman', 'en', c.text]));
+  const voices = p.audioTracks.filter((t: any) => t.clip);
+  expect(voices.map((t: any) => [t.type, t.natural, t.duration])).toEqual([[undefined, 'en-woman', 2], [undefined, 'en-woman', 6], [undefined, 'en-woman', 2]]);
+  expect(voices[0].src).toMatch(/^stored-file:/);
+  // The second clip is 6 s instead of 3: what follows moves 2.3 s, and the effect on it lasts longer.
+  expect(starts(p)).toEqual([0, 4, 10.3]);
+  expect(times(p)).toEqual([4, 9.1, 10.3, 12.3]);
+  expect([p.textCues[0].start, p.audioTracks.find((t: any) => t.id === 'bg').start]).toEqual([10.3, 10.3]);
+
+  // New text gets a new voice.
+  const box = page.locator('#script-list .cue-card').nth(2).locator('textarea');
+  await box.fill('nine ten.');
+  await box.blur();
+  await done(page);
+  expect(asked.at(-1)!.text).toBe('nine ten.');
+});
+
+test('a guide becomes a guide in two languages that share the effects', async ({ page, context }) => {
+  const asked = await fakeStudio(page);
+  await openProject(page);
+  await page.click('.tab-btn[data-tab="info"]');
+  await page.selectOption('#tr-lang', 'it');
+  await page.click('#tr-start');
+  await expect(page.locator('.tr-text')).toHaveCount(7); // title, artist, description, text on screen, three clips
+  await page.locator('.tr-text').first().fill('Guida');
+  await expect(page.locator('#tr-voice')).toHaveValue('natural:it-man');
+  await page.click('#tr-create');
+  await done(page);
+  await expect(page.locator('#editor-lang-select')).toHaveValue('it');
+  await expect(page.locator('#meta-title')).toHaveValue('Guida');
+  expect(asked.map((a) => [a.voice, a.lang, a.text])).toEqual(list.map((c) => ['it-man', 'it', c.text.toUpperCase()]));
+
+  const p = await saved(page);
+  expect(Object.values(p.languages).map((l: any) => l.label)).toEqual(['English', 'Italiano']);
+  // The first Italian clip is 5 s and had 4: both languages and the effects move by 1.3 s.
+  for (const l of ['it', 'en']) expect(starts(p.languages[l])).toEqual([0, 5.3, 9.3]);
+  expect(times(p)).toEqual([5.3, 8.1, 9.3, 11.3]);
+  expect(p.languages.en.audioTracks.filter((t: any) => t.clip).map((t: any) => [t.ttsText, t.start])).toEqual([['one two three.', 0], ['four five six.', 5.3], ['seven eight.', 9.3]]);
+  expect(p.languages.en.textCues[0]).toMatchObject({ text: 'Label', start: 9.3 });
+  expect(p.languages.it.textCues[0]).toMatchObject({ text: 'LABEL', start: 9.3 });
+  expect(p.languages.it.audioTracks.filter((t: any) => t.src === 'park-ambience.mp3')).toHaveLength(1);
+
+  // The published page has both languages, with the voices inside it.
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#publish-html')]);
+  const path = test.info().outputPath('guide.html');
+  await file.saveAs(path);
+  const visitor = await context.newPage();
+  await visitor.addInitScript(() => {
+    (window as any).heard = [];
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { if (!this.muted) (window as any).heard.push(Math.round(this.duration)); return play.call(this); };
+  });
+  await visitor.goto('file://' + path);
+  await expect(visitor.locator('#artwork-title')).toHaveText('Guida');
+  await expect(visitor.locator('.word').first()).toHaveText('ONE ');
+  await visitor.evaluate(() => (window as any).player.seek(5.3));
+  await visitor.click('.em-play');
+  await expect.poll(() => visitor.evaluate(() => (window as any).heard)).toContain(3);
+  await visitor.selectOption('#lang-select', 'en');
+  await expect(visitor.locator('#artwork-title')).toHaveText('Guide');
+  await expect(visitor.locator('.word').first()).toHaveText('one ');
+
+  // And the language can be taken out again.
+  page.on('dialog', (d) => d.accept());
+  await page.click('#lang-remove');
+  await expect(page.locator('#meta-title')).toHaveValue('Guide');
+  expect(Object.keys((await saved(page)).languages)).toEqual(['en']);
+});
+
+test('without automatic translation the texts can be typed in', async ({ page }) => {
+  await fakeStudio(page, null);
+  await page.addInitScript(() => { delete (window as any).Translator; });
+  await openProject(page);
+  await page.click('.tab-btn[data-tab="info"]');
+  await page.selectOption('#tr-lang', 'pl');
+  await page.click('#tr-start');
+  await expect(page.locator('#studio-status')).toContainText('cannot translate by itself');
+  const boxes = page.locator('.tr-text');
+  for (let i = 0; i < 7; i++) await boxes.nth(i).fill(`tekst ${i}`);
+  await page.selectOption('#tr-voice', { index: 0 }); // the device voice: no natural one speaks Polish
+  await page.click('#tr-create');
+  const p = await saved(page);
+  expect(p.metadata.language).toBe('pl');
+  expect(p.audioTracks.filter((t: any) => t.clip).map((t: any) => [t.type, t.ttsText])).toEqual([['tts', 'tekst 4'], ['tts', 'tekst 5'], ['tts', 'tekst 6']]);
+});
+
+test('a voice that cannot be made says so and leaves the guide as it was', async ({ page }) => {
+  await fakeStudio(page);
+  await page.route('**/api/speak', (r) => r.fulfill({ status: 500, json: { error: 'no model' } }));
+  await openProject(page);
+  const before = await saved(page);
+  await page.click('.tab-btn[data-tab="script"]');
+  await page.click('#script-voice-all');
+  await expect(page.locator('#studio-status')).toContainText('no model');
+  await done(page);
+  expect((await saved(page)).audioTracks).toEqual(before.audioTracks);
+});

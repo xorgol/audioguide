@@ -118,7 +118,7 @@ test('moving a clip of a recording moves its sound and its subtitles', async ({ 
   await page.evaluate(() => {
     (window as any).heard = [];
     const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { (window as any).heard.push(this); return play.call(this); };
+    HTMLMediaElement.prototype.play = function () { if (!this.muted) (window as any).heard.push(this); return play.call(this); };
   });
   await card(page, 2).locator('.sc-jump').click();
   await page.click('.em-play');

@@ -216,11 +216,38 @@ export class TrackMixer {
     this._playing = new Set(); // audio elements started here
     this._speech = new Map(); // tts track -> { active, pos, done, pausedAt }
     this._current = null; // { track, utterance } being spoken
+    this._last = null; // { time, at, paused } of the previous sync
+    this._waiting = null; // clip that is due while the one before is still being spoken
+    this._elements = new Set();
+    this._unlocked = new WeakSet();
+    // Safari only plays an audio element later on if it was started once during a tap or key press.
+    ["click", "keydown"].forEach((ev) => document.addEventListener(ev, () => this._unlock(), true));
+  }
+
+  _unlock() {
+    this._elements.forEach((el) => {
+      if (this._unlocked.has(el) || !el.paused) return;
+      this._unlocked.add(el);
+      el.muted = true;
+      const done = () => { if (!this._playing.has(el)) el.pause(); el.muted = false; };
+      el.play().then(done, done);
+    });
   }
 
   // Call regularly with the extra tracks (everything but the main narration).
   sync(tracks, time, isPaused) {
+    const now = performance.now(), last = this._last;
+    const played = last && !last.paused ? ((now - last.at) / 1000) * this.player.audio.playbackRate : 0;
+    const jumped = !!last && (time < last.time - 0.1 || time > last.time + played + 0.6);
+    this._from = last && !last.paused && !jumped ? last.time : null; // set while simply playing on
+    this._last = { time, at: now, paused: isPaused };
+    if (jumped) {
+      this._waiting = null;
+      if (this._current) { const { track } = this._current; this._stopSpeech(track); this._speech.delete(track); }
+      this._speech.forEach((s, tr) => { if (s.active) this._speech.delete(tr); });
+    }
     const elements = new Set(tracks.map((tr) => tr.el));
+    this._elements = new Set([...elements].filter(Boolean));
     this._playing.forEach((el) => {
       if (!elements.has(el)) { el.pause(); this._playing.delete(el); }
     });
@@ -281,9 +308,14 @@ export class TrackMixer {
       return;
     }
     if (state && state.active) return;
+    // A slow voice finishes its sentence before the next clip starts.
+    if (tr.clip && this._current && this._current.track !== tr && this._current.track.clip) { this._waiting = tr; return; }
     // Carry on where a pause stopped it, unless the listener has moved elsewhere meanwhile.
     const resuming = state && Math.abs(time - state.pausedAt) < 0.5;
-    const next = { active: true, pos: resuming ? state.pos : 0, done: resuming && state.done, pausedAt: -1 };
+    const fromStart = this._waiting === tr || time - start < 0.3 || (this._from !== null && this._from <= start);
+    const pos = resuming ? state.pos : fromStart ? 0 : charAt(tr.ttsText, (time - start) / dur);
+    const next = { active: true, pos, done: resuming && state.done, heard: resuming && state.heard, pausedAt: -1 };
+    if (this._waiting === tr) this._waiting = null;
     this._speech.set(tr, next);
     if (!next.done) this._speak(tr, next);
   }
@@ -298,11 +330,25 @@ export class TrackMixer {
     const voice = tr.voiceURI && synth.getVoices().find((v) => v.voiceURI === tr.voiceURI);
     if (voice) u.voice = voice;
     const isCurrent = () => this._current && this._current.utterance === u;
-    u.onboundary = (e) => { if (isCurrent()) state.pos = from + e.charIndex; };
-    u.onend = () => { if (isCurrent()) { state.done = true; this._current = null; } };
+    u.onboundary = (e) => { if (isCurrent()) { state.pos = from + e.charIndex; state.heard = true; } };
+    u.onend = u.onerror = () => { if (isCurrent()) { state.done = true; this._current = null; } };
     synth.cancel();
     this._current = { track: tr, utterance: u };
     synth.speak(u);
+  }
+
+  // The time to show subtitles for: that of the word being spoken, when the voice reports its words.
+  // `clipOf` gives the { words, end } of a clip id.
+  voiceTime(time, clipOf) {
+    for (const [tr, s] of this._speech) {
+      if (!tr.clip || !s.heard || !(s.active || Math.abs(time - s.pausedAt) < 0.5)) continue;
+      const clip = clipOf(tr.clip);
+      if (!clip) continue;
+      if (s.done) return Math.max(time, clip.end + 0.01);
+      const word = clip.words[tr.ttsText.slice(0, s.pos).split(" ").length - 1];
+      if (word) return (word.start + word.end) / 2;
+    }
+    return time;
   }
 
   _stopSpeech(tr) {
@@ -312,9 +358,50 @@ export class TrackMixer {
   }
 }
 
-// Turn GitHub and Dropbox page links into direct file links.
+// Where the word begins that is due after a share (0 to 1) of the text, longer words taking longer.
+function charAt(text, share) {
+  const words = text.split(" ");
+  const total = words.reduce((n, w) => n + w.length + 2, 0);
+  let at = 0, char = 0;
+  for (const [i, w] of words.entries()) {
+    at += w.length + 2;
+    if (at / total > share || i === words.length - 1) break;
+    char += w.length + 1;
+  }
+  return char;
+}
+
+// The picture, video or model to show at a time. Between two of them the last one stays on screen.
+export function cueAt(cues, time) {
+  const usable = cues.filter((c) => c.src);
+  const due = usable.find((c) => time >= (c.start ?? 0) && time <= (c.end ?? Infinity));
+  if (due) return due;
+  const past = usable.filter((c) => (c.end ?? Infinity) < time);
+  if (past.length) return past.reduce((a, b) => (b.end > a.end ? b : a));
+  return usable.reduce((a, b) => (!a || (b.start ?? 0) < (a.start ?? 0) ? b : a), null);
+}
+
+// Zoom in with x, y (percent) in the middle, but never past the edge of the picture.
+export function focusView({ x, y, zoom }, stage, box) {
+  const shift = (at, size, room) => {
+    const full = size * zoom;
+    const most = full > room ? ((full - room) / (2 * full)) * 100 : 0;
+    return Math.max(-most, Math.min(most, 50 - at));
+  };
+  // translate() runs before scale(), so the offset is already multiplied by the zoom.
+  return `scale(${zoom}) translate(${shift(x, stage.clientWidth, box.clientWidth)}%, ${shift(y, stage.clientHeight, box.clientHeight)}%)`;
+}
+
+// Turn GitHub, Dropbox and Wikipedia page links into direct file links.
 export function normalizeMediaUrl(url) {
   if (!url) return url;
+  // .../wiki/File:Name.jpg, or an article with the picture open: .../wiki/Article#/media/File:Name.jpg
+  const wiki = url.match(/^https?:\/\/([a-z-]+)\.(?:m\.)?(wikipedia|wikimedia)\.org\/wiki\/(?:[^#]*#\/media\/)?[^/:#?]+:([^/#?]+\.([a-z0-9]+))(?:[?#].*)?$/i);
+  if (wiki) {
+    // Scans can be enormous: ask for at most 3840 pixels across.
+    const size = /^(jpe?g|png|tiff?|webp)$/i.test(wiki[4]) ? "?width=3840" : "";
+    return `https://${wiki[1]}.${wiki[2]}.org/wiki/Special:FilePath/${wiki[3]}${size}`;
+  }
   const ghBlob = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
   if (ghBlob) return `https://raw.githubusercontent.com/${ghBlob[1]}/${ghBlob[2]}/${ghBlob[3]}`;
   if (/^https?:\/\/(www\.)?dropbox\.com\//.test(url)) {

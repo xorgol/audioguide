@@ -6,6 +6,7 @@ test.describe('Annotation Editor Functional Tests', () => {
   });
 
   test('should load the artwork and player', async ({ page }) => {
+    await page.click('#load-default-json');
     const artwork = page.locator('#artwork-image-bg');
     await expect(artwork).toBeVisible();
     await page.waitForFunction(() => (window as any).player?.audio);
@@ -53,7 +54,7 @@ test.describe('Annotation Editor Functional Tests', () => {
     await page.fill('#tts-text', 'Welcome to the garden');
     await page.click('#tts-add');
 
-    await expect(page.locator('#tl-lanes .tl-lane')).toHaveCount(6);
+    await expect(page.locator('#tl-lanes .tl-lane')).toHaveCount(5);
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -61,4 +62,38 @@ test.describe('Annotation Editor Functional Tests', () => {
     ]);
     expect(download.suggestedFilename()).toBe('audioguide.json');
   });
+});
+
+test('an empty project shows no painting, and a picture that fails to load says so', async ({ page }) => {
+  await page.route('https://example.com/**', (r) => r.request().url().endsWith('good.png')
+    ? r.fulfill({ path: 'carmignano.png' }) : r.fulfill({ contentType: 'text/html', body: '<p>A page</p>' }));
+  await page.goto('/editor.html');
+  await expect(page.locator('#artwork-image-bg')).toBeHidden();
+  await expect(page.locator('#empty-hint')).toBeVisible();
+  await page.click('.tab-btn[data-tab="media"]');
+  await page.click('#add-media-img');
+  const src = page.locator('.c-src'), banner = page.locator('#media-error-banner');
+  await src.fill('https://example.com/page');
+  await expect(banner).toContainText('This picture did not load');
+  await expect(page.locator('#empty-hint')).toBeHidden();
+  await page.locator('.c-end').fill('20'); // still there after an unrelated change
+  await page.waitForTimeout(200);
+  await expect(banner).toBeVisible();
+  await src.fill('https://example.com/good.png');
+  await expect(banner).toBeHidden();
+  await expect(page.locator('#artwork-image-bg')).toBeVisible();
+});
+
+test('a published page carries only its own pictures', async ({ page }) => {
+  await page.goto('/editor.html');
+  await page.setInputFiles('#import-file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+    metadata: { title: 'Solo', language: 'en' }, audioTracks: [{ src: 'silence:10' }],
+    mediaCues: [{ type: 'image', src: 'https://example.com/a.png', start: 0, end: 5 }], annotations: [],
+  })) });
+  await expect(page.locator('#meta-title')).toHaveValue('Solo');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#publish-html')]);
+  const html = require('fs').readFileSync(await file.path(), 'utf8');
+  expect(html).toContain('https://example.com/a.png');
+  expect(html).not.toContain('data:image');
+  expect(html.length).toBeLessThan(150000);
 });

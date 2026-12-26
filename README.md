@@ -28,15 +28,32 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
   - **3D Camera Keyframes:** Capture `<model-viewer>` camera orbit and target (`Capture 3D Camera Orbit`).
 - **Script Tab (written narration):**
   - Write or paste narration: each paragraph becomes a clip on the timeline with its own subtitles, shown in the preview.
-  - Each clip is spoken by the device voice, by a microphone recording made for it, or by nobody yet (subtitles only). No main recording is needed.
+  - Each clip is spoken by a natural voice (see below), by the device voice, by a microphone recording made for it, or by nobody yet (subtitles only). No main recording is needed.
   - The transcript of a recording (imported `.vtt` / `timing.json`) appears as clips too. Moving, deleting or re-voicing one cuts the recording into clips, after asking.
   - Drag clips to rearrange them; those in the way are pushed along. Split a clip at the playhead.
 - **Info Tab:** Edit `title`, `artist`, `language`, and `description` (synced live to the player).
-- **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (automatically normalizes GitHub `blob` and Dropbox share links).
+  - **Translate this guide:** pick a language, check the translation next to the original, and create the new version. All languages share the pictures and effects; if a sentence takes longer in one of them, everything after it waits, in every language.
+  - Translation is done by `studio.py` (see below) or by the browser's own translator (desktop Chrome); otherwise type or paste it.
+- **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (Wikipedia/Wikimedia Commons file pages, GitHub `blob` and Dropbox share links work as they are). The last picture stays on screen until another one starts.
 - **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), synthesize speech on the timeline (`Voice Synth` via Web Speech API), or mix tracks into a downloadable `.wav` (`Mix WAV`).
 - **Text Tab:** Add timed text overlays such as titles.
 - **Demo Project:** Opens on the first visit; `Load Demo` brings it back at any time, and `New` starts empty.
 - **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
+
+## Natural Voices and Translation (`studio.py`)
+
+Web pages can only use the voices of the visitor's device. To narrate with natural AI voices, run the editor on your own computer:
+
+```bash
+uv run studio.py
+```
+
+It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers natural voices, and **Give Every Clip This Voice** converts a whole guide. The voices are saved as audio in the project, so every visitor of the exported page hears them. Nothing you write leaves the computer.
+
+- **Needs:** a Mac with Apple silicon and [uv](https://docs.astral.sh/uv/). The voice model ([Qwen3-TTS](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16)) is downloaded the first time. With `ffmpeg` installed the voices are saved as MP3, otherwise as much larger WAV files.
+- **Languages:** English, Italian, French, German, Spanish, Portuguese, Russian, Chinese, Japanese and Korean, each with a woman's and a man's voice. The voices are invented, not copies of real people. The samples they follow are in `voices/`; to add one, put a short recording there and describe it in `voices/voices.json`.
+- **Translation:** uses a model installed in [Ollama](https://ollama.com), chosen automatically or with `--translator NAME`.
+- The local editor keeps its own autosave. To continue a guide from the online editor, use `Export Project` there and `Import JSON` here.
 
 ## Keyboard Shortcuts (`editor.html`)
 

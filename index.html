@@ -186,8 +186,8 @@
       <div class="image-container" id="image-container">
         <div id="artwork-stage" class="artwork-stage">
           <!-- Image Layers -->
-          <img id="artwork-image-bg" class="artwork-layer" src="carmignano.png" alt="Il Giardino Ducale - Background layer" />
-          <img id="artwork-image-fg" class="artwork-layer" src="carmignano.png" alt="" />
+          <img id="artwork-image-bg" class="artwork-layer hidden" alt="" />
+          <img id="artwork-image-fg" class="artwork-layer hidden" alt="" />
 
           <!-- Video Layers -->
           <video id="artwork-video-bg" class="artwork-layer hidden" muted loop playsinline aria-label="Video Background"></video>
@@ -216,7 +216,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence } from "./player.js";
+      import { Player, TrackMixer, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView } from "./player.js";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -238,12 +238,13 @@
 
         let displayMode = 'subtitles'; // 'subtitles' or 'transcript'
         let annotations = [];
-        let mediaCues = [];
+        let mediaCues = null; // until a project or the demo is loaded
         let textCues = [];
         let extraAudioTracks = [];
         let activeCueKey = '';
         let activeMediaType = 'image';
         let timingData = null;
+        let clipWords = new Map(); // narration clip id -> its words and end
         let isVideoMode = false;
         let lastActiveWord = null;
         let lastSubIdx = -2;
@@ -272,6 +273,7 @@
 
         new ResizeObserver(fitStage).observe(imageContainer);
         artworkBgImg.addEventListener('load', fitStage);
+        [artworkBgImg, artworkFgImg].forEach(img => ['load', 'error'].forEach(ev => img.addEventListener(ev, () => { img.style.visibility = ''; })));
         artworkBgVid.addEventListener('loadedmetadata', fitStage);
         fitStage();
 
@@ -288,7 +290,6 @@
           }
           return assetUrls.get(src);
         };
-        if (window.__EMBEDDED_PROJECT__) artworkBgImg.src = artworkFgImg.src = assetUrl('carmignano.png');
 
         const player = new Player({
           container: () => document.querySelector("#player"),
@@ -322,10 +323,11 @@
 
           // 1. Sync Subtitles / Transcript
           if (timingData) {
-            const activeIdx = timingData.words.findIndex(w => currentTime >= w.start && currentTime <= w.end);
+            const textTime = mixer.voiceTime(currentTime, id => clipWords.get(id));
+            const activeIdx = timingData.words.findIndex(w => textTime >= w.start && textTime <= w.end);
             
             if (displayMode === 'subtitles') {
-              if (activeIdx === -1 && !timingData.words.some(w => currentTime > w.end && currentTime - w.end < 1.5)) {
+              if (activeIdx === -1 && !timingData.words.some(w => textTime > w.end && textTime - w.end < 1.5)) {
                 // A longer silence, not just a breath between words.
                 if (lastSubIdx !== -2) { lastSubIdx = -2; subContainer.textContent = ''; }
               } else if (activeIdx !== -1 && activeIdx !== lastSubIdx) {
@@ -336,7 +338,7 @@
                 timingData.words.slice(start, end).forEach(w => {
                   const span = document.createElement('span');
                   span.textContent = w.word + (w.word.endsWith("'") || w.word.endsWith("’") ? '' : ' ');
-                  if (currentTime >= w.start && currentTime <= w.end) span.className = 'active';
+                  if (textTime >= w.start && textTime <= w.end) span.className = 'active';
                   subContainer.appendChild(span);
                 });
               }
@@ -357,14 +359,13 @@
 
           // 2. Media Cues & Video/3D Sync
           const isPaused = !!(player.audio && player.audio.paused);
-          if (mediaCues.length > 0) {
-            const matches = mediaCues.filter(c => currentTime >= (c.start ?? 0) && currentTime <= (c.end ?? Infinity));
-            const cue = matches.length > 0 ? matches[0] : null;
-            const key = cue ? `${cue.type}:${cue.src}:${cue.start}` : 'default';
+          const cue = mediaCues && cueAt(mediaCues, currentTime);
+          if (mediaCues) {
+            const key = cue ? `${cue.type}:${cue.src}:${cue.start}` : 'none';
             if (key !== activeCueKey) {
               activeCueKey = key;
-              const type = cue ? cue.type : 'image';
-              const src = assetUrl(normalizeMediaUrl(cue ? cue.src : 'carmignano.png'));
+              const type = cue ? cue.type : 'none';
+              const src = cue && assetUrl(normalizeMediaUrl(cue.src));
               activeMediaType = type;
               isVideoMode = (type === 'video');
               artworkBgImg.classList.toggle('hidden', type !== 'image');
@@ -373,8 +374,9 @@
               artworkFgVid.classList.toggle('hidden', type !== 'video');
               artworkModel3d.classList.toggle('hidden', type !== 'model3d');
               annotationLayer.classList.toggle('hidden', type === 'model3d');
+              if (type === 'image') artworkBgImg.alt = cue.label || document.getElementById('artwork-title').textContent;
               if (type === 'image' && artworkBgImg.getAttribute('src') !== src) {
-                artworkBgImg.src = artworkFgImg.src = src;
+                [artworkBgImg, artworkFgImg].forEach(img => { img.style.visibility = 'hidden'; img.src = src; }); // not the old one while it loads
               } else if (type === 'video' && artworkBgVid.getAttribute('src') !== src) {
                 artworkBgVid.src = artworkFgVid.src = src;
                 artworkBgVid.muted = cue.muted !== false;
@@ -389,11 +391,11 @@
           }
 
           if (isVideoMode) {
-            const activeVidCue = mediaCues.filter(c => c.type === 'video' && currentTime >= (c.start ?? 0) && currentTime <= (c.end ?? Infinity)).pop();
             artworkBgVid.playbackRate = artworkFgVid.playbackRate = player.audio.playbackRate;
-            const vidTime = activeVidCue ? Math.max(0, currentTime - (activeVidCue.start ?? 0)) : currentTime;
+            const ended = !!cue && currentTime > (cue.end ?? Infinity); // hold the last frame
+            const vidTime = cue ? Math.max(0, Math.min(currentTime, cue.end ?? Infinity) - (cue.start ?? 0)) : currentTime;
             if (Math.abs(artworkBgVid.currentTime - vidTime) > 0.3) artworkBgVid.currentTime = artworkFgVid.currentTime = vidTime;
-            if (isPaused) { artworkBgVid.pause(); artworkFgVid.pause(); } else { artworkBgVid.play().catch(()=>{}); artworkFgVid.play().catch(()=>{}); }
+            if (isPaused || ended) { artworkBgVid.pause(); artworkFgVid.pause(); } else { artworkBgVid.play().catch(()=>{}); artworkFgVid.play().catch(()=>{}); }
           }
 
           // 2b. Extra Audio Tracks Sync (including TTS)
@@ -467,9 +469,7 @@
             if (primary.cameraOrbit) artworkModel3d.setAttribute('camera-orbit', primary.cameraOrbit);
             if (primary.cameraTarget) artworkModel3d.setAttribute('camera-target', primary.cameraTarget);
           }
-          // translate() runs before scale(), so the offset is already multiplied by the zoom.
-          const mx = 50 - primary.x, my = 50 - primary.y;
-          const trans = `scale(${primary.zoom}) translate(${mx}%, ${my}%)`;
+          const trans = focusView(primary, artworkStage, imageContainer);
           bgLayer.style.transform = fgLayer.style.transform = annotationLayer.style.transform = trans;
           const effState = states.find(st => st.effect && st.effect !== 'none') || primary;
           bgLayer.style.filter = effState.effect === 'blur' ? 'blur(8px) brightness(0.8)' : effState.effect === 'grayscale' ? 'grayscale(1) opacity(0.7)' : 'none';
@@ -538,6 +538,9 @@
         const NO_TRANSCRIPT = 'Trascrizione non disponibile.';
         function setTiming(timing) {
           timingData = timing && Array.isArray(timing.words) ? timing : null;
+          clipWords = new Map();
+          let at = 0;
+          ((timingData && timingData.clips) || []).forEach(c => clipWords.set(c.id, { end: c.end, words: timingData.words.slice(at, (at += c.count)) }));
           lastSubIdx = -2;
           lastActiveWord = null;
           subContainer.textContent = '';
@@ -702,15 +705,12 @@
             if (projectData && hasWords(projectData.timing)) setTiming(projectData.timing);
             else setTiming(narrationOf(projectData && projectData.audioTracks) === 'demo.mp3' ? await loadDemoTiming() : null);
 
-            if (mediaCues.length === 0 && !window.__EMBEDDED_PROJECT__) {
+            if (!(mediaCues && mediaCues.length) && !window.__EMBEDDED_PROJECT__) {
               const videoUrl = 'artwork.mp4';
               const checkVid = await fetch(videoUrl, { method: 'HEAD' }).catch(() => ({ ok: false }));
-              if (checkVid.ok) {
-                isVideoMode = true;
-                artworkBgImg.classList.add('hidden'); artworkFgImg.classList.add('hidden');
-                artworkBgVid.classList.remove('hidden'); artworkFgVid.classList.remove('hidden');
-                artworkBgVid.src = artworkFgVid.src = videoUrl;
-              }
+              if (checkVid.ok) mediaCues = [{ type: 'video', src: videoUrl, start: 0 }];
+              // Without a list of pictures these are the annotations of the sample painting.
+              else if (!mediaCues) mediaCues = [{ type: 'image', label: 'Il Giardino Ducale', src: 'carmignano.png', start: 0 }];
             }
           } catch (e) { console.error('Init Error:', e); }
         }

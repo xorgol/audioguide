@@ -7,7 +7,7 @@ const project = (extra = {}) => ({
   version: 1,
   metadata: { title: 'T', artist: 'A', language: 'it' },
   audioTracks: [{ id: 'a', name: 'a', src: 'demo.mp3', start: 0, duration: 0, volume: 1 }],
-  mediaCues: [], textCues: [],
+  mediaCues: [{ id: 'm', type: 'image', label: 'Art', src: 'carmignano.png', start: 0, end: 60 }], textCues: [],
   annotations: [{ name: 'L', keyframes: [keyframe(0, extra), keyframe(20, extra)] }],
 });
 
@@ -19,19 +19,16 @@ const markerPosition = (page: Page) => page.evaluate(() => {
 });
 async function expectCentred(page: Page) {
   await expect(page.locator('#annotation-layer > ellipse').first()).toBeAttached();
-  const [x, y] = await markerPosition(page);
-  expect(Math.abs(x - 50)).toBeLessThan(1);
-  expect(Math.abs(y - 50)).toBeLessThan(1);
+  // The view settles once the picture has loaded.
+  await expect.poll(async () => Math.max(...(await markerPosition(page)).map((v) => Math.abs(v - 50)))).toBeLessThan(1);
 }
 
-async function openEditor(page: Page, data?: unknown) {
+async function openEditor(page: Page, data: any = { ...project(), annotations: [] }) {
   await page.goto('/editor.html');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('emuse_audioguide_autosave'))).not.toBeNull();
+  await page.setInputFiles('#import-file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   await expect.poll(() => page.locator('#artwork-image-bg').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-  if (data) {
-    await page.setInputFiles('#import-file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
-    await expect(page.locator('.keyframe-item').first()).toBeVisible();
-  }
+  await expect(page.locator('.keyframe-item')).toHaveCount(data.annotations.length ? 2 : 0);
 }
 const keyframes = async (page: Page) => {
   await page.waitForTimeout(500); // autosave runs shortly after an edit
@@ -40,12 +37,13 @@ const keyframes = async (page: Page) => {
 const stageBox = async (page: Page) => (await page.locator('#artwork-stage').boundingBox())!;
 
 test('player centres the zoom on the focus point', async ({ page }) => {
-  await page.goto('/#project=' + Buffer.from(JSON.stringify(project())).toString('base64url'));
+  await page.goto('/#project=' + Buffer.from(JSON.stringify(project({ zoom: 6 }))).toString('base64url'));
+  await expect.poll(() => page.locator('#artwork-image-bg').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await expectCentred(page);
 });
 
 test('editor centres the zoom on the focus point', async ({ page }) => {
-  await openEditor(page, project());
+  await openEditor(page, project({ zoom: 4 }));
   await expectCentred(page);
 });
 
@@ -60,6 +58,27 @@ for (const zoom of [1, 2]) {
     const [kf] = await keyframes(page);
     expect(Math.abs(kf.x - (50 + 20 / zoom))).toBeLessThan(0.5);
     expect(Math.abs(kf.y - (50 + 10 / zoom))).toBeLessThan(0.5);
+  });
+}
+
+// How far the artwork's edges are inside the view: more than 0 is a gap.
+const gaps = (page: Page, view: string) => page.evaluate((v) => {
+  const a = document.getElementById('artwork-image-bg')!.getBoundingClientRect(), b = document.querySelector(v)!.getBoundingClientRect();
+  return [a.left - b.left, b.right - a.right, a.top - b.top, b.bottom - a.bottom].map(Math.round);
+}, view);
+for (const [where, view] of [['player', '#image-container'], ['editor', '#viewport-container']]) {
+  test(`zooming on a corner stays inside the picture in the ${where}`, async ({ page }) => {
+    const corner = project({ x: 95, y: 4, zoom: 3 }), plain = project({ x: 95, y: 4, zoom: 1 });
+    const open = async (p: unknown) => {
+      if (where === 'editor') return openEditor(page, p);
+      await page.goto('about:blank');
+      await page.goto('/#project=' + Buffer.from(JSON.stringify(p)).toString('base64url'));
+    };
+    await open(corner);
+    await expect(page.locator('#artwork-image-bg')).toHaveAttribute('style', /scale\(3\)/);
+    await expect.poll(async () => Math.max(...(await gaps(page, view)))).toBeLessThanOrEqual(1);
+    await open(plain);
+    await expect(page.locator('#artwork-image-bg')).toHaveAttribute('style', /scale\(1\) translate\(0%, 0%\)/);
   });
 }
 
