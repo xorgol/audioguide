@@ -22,7 +22,7 @@ Make audioguides for artworks in the browser, and give them to visitors as a fil
 ### Player (`player.html` + `player.js`)
 - **Synced Visual Storytelling:** Animates zoom, pan, blur/grayscale focus effects, and multiple simultaneous SVG annotations (circles, pointers, polygons) in sync with audio playback.
 - **Multi-Media Timeline:** Switches seamlessly between background images, synced videos, and interactive 3D models (`.glb` / `.gltf` via `<model-viewer>`, including camera-orbit keyframes).
-- **Subtitles & Interactive Transcript:** Displays word-level synced subtitles or a clickable transcript (`timing.json` / `.vtt`), plus timed text overlays (`textCues`).
+- **Subtitles & Interactive Transcript:** Displays word-level synced subtitles or a clickable transcript (`timing.json` / `.vtt`), plus timed text overlays (`textCues`). Subtitles move to the top while they would cover what is highlighted.
 - **Accessible Audio Controls (`player.js`):** Lightweight, dependency-free player with play/pause, `-10s` / `+10s`, playback speed (`0.75x`–`2x`), seek slider, and `Space` play/pause shortcut.
 - **Languages:** The visitor can switch between the languages of a guide. The player's own controls are translated too.
 - **Flexible Loading:** Loads `audioguide.json` (or `?project=<url>`, a `#guide=` link made by the editor, an older `#project=` link, or embedded `window.__EMBEDDED_PROJECT__`), and falls back to `annotations.json` + `timing.json` + `carmignano.png` + `demo.mp3`. `timing.json` is only used with the `demo.mp3` narration; for other recordings, import captions in the editor.
@@ -33,7 +33,7 @@ Write what you would say in front of the artwork, point at what you mean, and pu
 - **Five steps:** `Picture`, `Write`, `Point`, `Listen`, `Publish`. The strip at the top shows what is done and what comes next.
 - **Picture:** upload one or paste a link. With more than one, choose the part each is shown from.
 - **What you say:** each paragraph becomes a part, with its own subtitles. One menu chooses who reads the whole guide; any part can also be recorded. `Recorded in a studio, or by someone else?` downloads a numbered script to read from, then takes all the finished files at once: each goes to its part by the number in its name (`03.wav`, or `it-03.wav` in a guide in several languages), without the silence around it, and the subtitles and effects follow. The numbers keep their part, even if you move, add or delete some after downloading the script. The menu lists a few good voices of the device, with the others under `More voices…`; `Try it` reads the first sentence. To cut a part in two, click in its text and press `Split here`: both halves point at the same thing until you change one. A natural voice can only be made again through `studio.py`: elsewhere, a part whose text has changed says that its voice still reads the old one, and so does `Publish`.
-- **Point at it:** press it on a part, then tap the picture. Drag outwards for a larger circle, choose how close to go, and whether the rest is blurred or grey. It stays with that part when parts are moved, rewritten or translated. With the keyboard, the arrow keys move the circle, `+` and `-` change its size, and `Enter` finishes.
+- **Point at it:** press it on a part, then tap the picture. Drag outwards for a larger circle. For something long, such as an inscription, choose a box and drag from corner to corner. To compare two details, press `Point at a second spot too` and tap the other one: the view then never goes closer than shows both on the visitor's screen. Then choose how close to go, and whether the rest is blurred or grey. It stays with that part when parts are moved, rewritten or translated. With the keyboard, the arrow keys move the circle, `+` and `-` change its size, and `Enter` finishes.
 - **Publish:** downloads the guide as one file, copies a link to it, or adds it to a tour.
 - **Languages** and **examples** work the same way in both views, and a guide can go back and forth between them. The view is remembered.
 
@@ -98,8 +98,8 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 | `Ctrl/Cmd + V` | Paste keyframe at playhead |
 | `Alt + Drag` (keyframe on timeline) | Duplicate and move keyframe |
 | `Shift + Drag` (on timeline) | Disable timeline snapping |
-| Arrow keys (while pointing) | Move the circle; with `Shift`, in larger steps |
-| `+` / `-` (while pointing) | Change the size of the circle |
+| Arrow keys (while pointing) | Move the circle or box; with `Shift`, in larger steps |
+| `+` / `-` (while pointing) | Change the size of the circle or box |
 | `Enter` / `Escape` (while pointing) | Finish / stop pointing |
 
 ## Exporting & Publishing
@@ -124,6 +124,16 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 - **QR labels:** write the address of the tour, then print a label for each artwork. The codes are made on the device (`qr.js`).
 - **For visitors:** the welcome page and the guides open in the language of their device and keep the one they choose. `Download the whole tour` saves all the guides on the phone, to use them without a connection. When there is one, the tour checks `version.txt` first, so a corrected tour is never hidden by a saved one.
 
+**A series of works.** `Start from a list of works` makes a draft guide for each line of a list, in the same language and with a place in the tour:
+
+- links to pictures (those from Wikipedia bring their title, description and credit), plain titles, or a link to a Wikimedia Commons category
+- rows pasted from a spreadsheet, or a CSV file, whose first row names the columns: Title, Artist, Date, Material, Room, Picture, Credit, About. A picture can be a link or the name of a file chosen together with the list
+- pictures from the device
+
+The tour page shows what each work still misses, and which guides changed after they were added. In the editor, `Next work` goes through the series; a new work starts with the voice and the kind of highlight used in the one before. Works that are not published to the tour yet are left out of the website and the labels.
+
+**Translating a series.** `Translate all the works` downloads one spreadsheet (`.xlsx`) with every text of every work and a column for each language: yellow is still to translate, orange changed in the original since. Add the file back, as `.xlsx` or CSV, and each translation goes to its place; a new language is read by the visitor's device until you choose another voice. Rows can be sorted, but the hidden last column has to stay. `Update the changed works in the tour` then brings all of them up to date at once.
+
 The tour is kept in the browser it is made in. `Edit` opens one of its guides in the editor; publishing it to the tour again updates it in place, and `Make another guide` starts the next one.
 
 ## Project Structure
@@ -133,6 +143,12 @@ The tour is kept in the browser it is made in. `Edit` opens one of its guides in
 - `editor.html` — Multitrack Audioguide Studio editor
 - `player.js` — Accessible, zero-dependency audio player module
 - `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels
+- `shelf.js` — What the pages keep in the browser: the guides and their files
+- `series.js` — Reads a list of works, makes a draft guide of each and tells how far each one is
+- `translate.js` — The languages of a guide: its texts, what changed since they were translated, adding translations
+- `sheet.js` — Writes and reads spreadsheets
+- `page.js` — Builds the published page of a guide
+- `media.js` — Copies linked pictures into a guide, and finds whom to credit for those from Wikipedia
 - `narration.js` — Narration clip logic used by the editor
 - `recordings.js` — The recording script, and matching recorded files to their parts
 - `sound.js` / `lame/` — Reads sound files, AIFF included, and turns recordings into MP3 with [lamejs](https://github.com/shijinyu/lamejs) (LGPL 3.0, see `lame/README.md`)

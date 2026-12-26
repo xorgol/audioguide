@@ -163,6 +163,7 @@
         #text-cue-overlay { position: absolute; left: 50%; transform: translateX(-50%); max-width: 85%; padding: 8px 16px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; text-align: center; pointer-events: none; z-index: 40; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
         #text-cue-overlay.pos-bottom { bottom: 84px; top: auto; }
         #subtitle-preview { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: 85%; padding: 6px 14px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; line-height: 1.35; text-align: center; pointer-events: none; z-index: 41; }
+        #subtitle-preview.on-top { bottom: auto; top: 14px; }
         #subtitle-preview .active { color: #ffd700; }
         #text-cue-overlay.pos-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
         #text-cue-overlay.pos-top { top: 14px; bottom: auto; }
@@ -215,6 +216,17 @@
         .part-actions { display: flex; gap: 6px; }
         .part-actions button { flex: 1; font-size: 0.78rem; background: #ece7e3; color: #333; }
         .part-actions .p-point.on { background: #ffe680; }
+        #series-bar { background: #eef3f8; border: 1px solid #c4d2df; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+        #series-where { margin: 0 0 8px; font-size: 0.82rem; overflow-wrap: anywhere; }
+        #series-bar button { background: #4b6b88; font-size: 0.78rem; }
+        #series-bar button:disabled { background: #767676; }
+        #series-all { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; color: #1f4e79; font-size: 0.78rem; font-weight: bold; }
+        .p-shows { margin: 6px 0 0; font-size: 0.78rem; color: #555; }
+        .p-shows:empty { display: none; }
+        .p-spots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .p-spots.hidden { display: none; }
+        .p-spots button[aria-pressed="true"] { background: #ffe37a; color: #222; }
+        .p-more { margin: 0 0 8px; }
         .part-actions .p-rec.rec { background: #b91c1c; color: #fff; }
         .p-aim { background: #fffbe6; border: 1px solid #e6d27a; border-radius: 6px; padding: 10px; margin-top: 8px; font-size: 0.8rem; }
         .p-aim p { margin: 0 0 8px; }
@@ -377,6 +389,10 @@
         </div>
 
         <p id="save-status" class="hint hidden" role="status" style="color:#b91c1c; font-style:normal; font-weight:bold;"></p>
+        <nav id="series-bar" class="outside-flow hidden" aria-label="Works of the tour">
+            <p id="series-where" role="status"></p>
+            <div class="btn-row"><button id="series-prev" type="button">‹ Previous work</button><a id="series-all" href="tour.html">All works</a><button id="series-next" type="button">Next work ›</button></div>
+        </nav>
         <section id="lang-bar" aria-label="Languages of this guide">
             <div class="lang-title">Languages</div>
             <div id="lang-chips"></div>
@@ -429,6 +445,7 @@
                 <h2 id="h-picture">Picture</h2>
                 <div id="picture-list"></div>
                 <div class="btn-row"><button id="picture-file-btn" type="button">Choose a picture</button></div>
+                <p id="picture-more" class="hint hidden">With another picture, such as a detail or the back, you choose from which part it is shown.</p>
                 <form id="picture-link-form"><label for="picture-link">or use a link, for example from Wikipedia</label>
                     <div class="btn-row"><input id="picture-link" type="text" inputmode="url" placeholder="https://…" style="margin:0; flex:3"><button type="submit">Use link</button></div></form>
                 <input type="file" id="picture-file" accept="image/*,video/*" style="display:none">
@@ -436,6 +453,8 @@
                     <div><label for="simple-title">Title</label><input id="simple-title" type="text"></div>
                     <div><label for="simple-artist">Artist</label><input id="simple-artist" type="text"></div>
                 </div>
+                <label for="simple-desc">About the work (optional)</label>
+                <textarea id="simple-desc" rows="2" placeholder="Date, material, where it is kept. Visitors read it under Info."></textarea>
                 <div id="simple-lang-wrap"><label for="simple-lang" style="margin-top:8px;">I am writing in</label><select id="simple-lang"></select></div>
                 <div id="examples"><p class="out-note" style="margin-top:12px;">Not sure how it works? Open a finished guide:</p>
                     <div class="btn-row"><button type="button" id="example-shepherds">Adoration of the Shepherds</button><button type="button" id="example-garden">The Ducal Garden</button></div></div>
@@ -493,6 +512,7 @@
                 <p class="out-title">Several artworks? Make a tour</p>
                 <p class="out-note">Puts your guides together in one small website, with a QR code to print for each artwork.</p>
                 <div class="out-row" style="margin:0"><button id="publish-tour" type="button">Add this guide to a tour</button><button id="open-tour" type="button">Open the tour</button></div>
+                <button id="publish-next" type="button" class="hidden" style="width:100%; margin-top:8px">Add it to the tour and open the next work</button>
             </div>
             <div class="section">
                 <p class="out-title">Or open it as a link</p>
@@ -686,7 +706,10 @@
     </main>
 
     <script type="module">
-        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=b1c8da75";
+        import { LANGUAGE_NAMES, STORED_PREFIX, browserLanguage, fileDbRun, newFileId, newGuideId, shelfRun } from './shelf.js?v=49e34119';
+        import { changesBetween, inOriginal, moveTimes, originalLanguage, textsOf } from './translate.js?v=961ced1b';
+        import { collectSources, guidePage, mapSources } from './page.js?v=28084ea1';
+        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, markBetween, alsoBetween, marksOf, viewAt, subtitlesOnTop, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=286737cf";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
         import { playsEverywhere, readSound, toMp3 } from "./sound.js?v=7bef81a4";
         import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=215e1397";
@@ -709,6 +732,12 @@
             { id: 'track-1', name: 'Main Narration', src: 'silence:30', start: 0, trimStart: 0, duration: 0, volume: 1, el: null }
         ];
         let textCues = [];
+        let shownStates = []; // what is highlighted at the moment
+        function placeSubtitles() { // at the top while they would cover it, as in the player
+            const box = document.getElementById('subtitle-preview'), text = document.getElementById('text-cue-overlay');
+            const topTaken = !text.classList.contains('hidden') && text.classList.contains('pos-top');
+            box.classList.toggle('on-top', !topTaken && activeMediaType !== 'model3d' && !box.classList.contains('hidden') && subtitlesOnTop(shownStates, stage, viewport, box.offsetHeight + 14));
+        }
         let clips = []; // narration clips: the subtitles, and what is said during each
         let selectedClip = null;
         let projectLanguages = null;
@@ -986,13 +1015,18 @@
                 }
                 return;
             }
+            // Undo works from everything but text, which has an undo of its own.
+            const inText = isTyping && !/^(BUTTON|SELECT)$/.test(tag) && !/^(range|checkbox|radio|color|file)$/.test(e.target.type);
+            if ((e.ctrlKey || e.metaKey) && !inText && /^[zy]$/i.test(e.key)) {
+                e.preventDefault();
+                if (e.shiftKey || e.key.toLowerCase() === 'y') redoAction(); else undoAction();
+                return;
+            }
             if ((e.ctrlKey || e.metaKey) && !isTyping) {
                 const key = e.key.toLowerCase();
                 if (key === 'c') { e.preventDefault(); copyKeyframe(); return; }
                 if (key === 'x') { e.preventDefault(); cutKeyframe(); return; }
                 if (key === 'v') { e.preventDefault(); pasteKeyframe(); return; }
-                if (key === 'y' || (key === 'z' && e.shiftKey)) { e.preventDefault(); redoAction(); return; }
-                if (key === 'z') { e.preventDefault(); undoAction(); return; }
             }
         });
 
@@ -1048,7 +1082,7 @@
             return {
                 type: k1.type, color: k1.color, alpha: k1.alpha, thickness: k1.thickness, effect: k1.effect, vSize: k1.vSize,
                 x: lerp(k1.x, k2.x, alpha), y: lerp(k1.y, k2.y, alpha), zoom: lerp(k1.zoom, k2.zoom, alpha),
-                radius: lerp(k1.radius ?? 5, k2.radius ?? 5, alpha),
+                radius: lerp(k1.radius ?? 5, k2.radius ?? 5, alpha), mark: markBetween(k1, k2), also: alsoBetween(k1, k2, alpha), ends: k1.also || k2.also ? [k1, k2, alpha] : undefined,
                 cameraOrbit: alpha < 0.5 ? k1.cameraOrbit : (k2.cameraOrbit || k1.cameraOrbit),
                 cameraTarget: alpha < 0.5 ? k1.cameraTarget : (k2.cameraTarget || k1.cameraTarget),
                 points: (k1.type === 'polygon' && k1.points && k2.points && k1.points.length === k2.points.length)
@@ -1060,6 +1094,8 @@
         function drawAnnotation(statesInput, showHandles) {
             svg.innerHTML = '';
             const states = Array.isArray(statesInput) ? statesInput.filter(Boolean) : (statesInput ? [statesInput] : []);
+            shownStates = states;
+            placeSubtitles();
             if (states.length === 0) {
                 bg.style.filter = bgVid.style.filter = fg.style.clipPath = fgVid.style.clipPath = 'none';
                 [bg, fg, bgVid, fgVid, svg].forEach(layer => { layer.style.transform = 'scale(1) translate(0,0)'; });
@@ -1083,7 +1119,7 @@
             clip.setAttribute("clipPathUnits", "objectBoundingBox");
             let hasClip = false;
 
-            states.forEach((s, idx) => {
+            states.flatMap(marksOf).forEach((s, idx) => {
                 const hex = s.color || '#ffd700';
                 const alpha = s.alpha ?? 1;
                 const col = `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${alpha})`;
@@ -1197,6 +1233,12 @@
                 del.onclick = (e) => { e.stopPropagation(); activeKeyframes.splice(i,1); selectedIdx=-1; render(); };
                 del.setAttribute('aria-label', `Delete keyframe at ${kf.time}s`);
                 linkLabels(grid);
+                if (kf.also) { // made in the simple view
+                    const also = document.createElement('button');
+                    also.type = 'button'; also.textContent = 'Remove second spot'; also.style.cssText = 'grid-column:1 / -1; font-size:0.75rem; background:#666';
+                    also.onclick = (e) => { e.stopPropagation(); delete kf.also; render(); };
+                    grid.appendChild(also);
+                }
                 item.appendChild(grid); item.appendChild(del); list.appendChild(item);
             });
 
@@ -1309,14 +1351,19 @@
             textOverlay.textContent = cue.text;
         }
 
-        let aim = null; // what is being pointed at: { x, y, zoom, radius, type, effect }
+        let aim = null; // what is being pointed at: { x, y, zoom, type, effect } with a radius, or w and h for a box
+        let other = null, spot = 0, wanting = false; // with two spots: the one not being placed, which one is (0 or 1), and whether the next tap adds the second
+        let look = { type: 'circle', effect: 'none' }; // how it will be shown, chosen before or after pointing
         let lastPlayheadRenderT = -1, lastPlayheadRenderSize = '';
         function renderAtPlayhead(t, force) {
             const size = [stage.clientWidth, stage.clientHeight, viewport.clientWidth, viewport.clientHeight].join(); // the view depends on it
             if (!force && Math.abs(t - lastPlayheadRenderT) < 0.001 && size === lastPlayheadRenderSize) return;
             lastPlayheadRenderSize = size;
             lastPlayheadRenderT = t;
-            if (pointing) return drawAnnotation(aim ? [{ ...aim, zoom: 1, type: 'circle', effect: 'none' }] : [], false); // the whole picture, clear, to choose from
+            if (pointing) { // the whole picture, clear, to choose from; the spot that is not being placed is fainter
+                const v = aim && aimed();
+                return drawAnnotation(aim ? [{ ...v, zoom: 1, type: aim.type === 'box' ? 'polygon' : 'circle', effect: 'none', alpha: spot ? 0.5 : 1, ...(v.also && { also: { ...v.also, alpha: spot ? 1 : 0.5 } }) }] : [], false);
+            }
             const selKf = (!simple && selectedIdx !== -1 && activeKeyframes[selectedIdx]) ? activeKeyframes[selectedIdx] : null;
             const showHandles = !!(selKf && Math.abs(t - selKf.time) <= 0.1);
             const activeStates = [];
@@ -1376,6 +1423,7 @@
                         <div><label>End (s)</label><input type="number" step="0.1" class="c-end" value="${esc(cue.end ?? 60)}"></div>
                     </div>
                     <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Source URL / Filename</label><input type="text" class="c-src" value="${esc(cue.src)}" placeholder="image.jpg, clip.mp4, model.glb"></div>
+                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Credit, shown to visitors</label><input type="text" class="c-credit" value="${esc(cue.credit)}" placeholder="Photographer, licence"></div>
                     ${cue.type === 'video' ? `<label class="inline-check"><input type="checkbox" class="c-muted" ${cue.muted !== false ? 'checked' : ''}> Mute video</label>` : ''}
                     ${cue.type === 'model3d' ? `<label class="inline-check"><input type="checkbox" class="c-rot" ${cue.autoRotate !== false ? 'checked' : ''}> Auto-rotate 3D model</label>` : ''}
                 `;
@@ -1383,7 +1431,9 @@
                 card.querySelector('.c-type').onchange = e => { cue.type = e.target.value; activeCueKey = ''; renderMediaCues(); };
                 card.querySelector('.c-start').oninput = e => { cue.start = parseFloat(e.target.value) || 0; activeCueKey = ''; if (typeof renderTimeline === 'function') renderTimeline(); };
                 card.querySelector('.c-end').oninput = e => { cue.end = parseFloat(e.target.value) || 0; activeCueKey = ''; if (typeof renderTimeline === 'function') renderTimeline(); };
-                card.querySelector('.c-src').oninput = e => { cue.src = e.target.value.trim(); activeCueKey = ''; };
+                card.querySelector('.c-src').oninput = e => { cue.src = e.target.value.trim(); otherPicture(cue); activeCueKey = ''; };
+                card.querySelector('.c-src').onchange = () => { card.querySelector('.c-credit').value = ''; findCredit(cue); };
+                card.querySelector('.c-credit').onchange = e => setCredit(cue, e.target.value);
                 const mutedCb = card.querySelector('.c-muted');
                 if (mutedCb) mutedCb.onchange = e => { cue.muted = e.target.checked; activeCueKey = ''; };
                 const rotCb = card.querySelector('.c-rot');
@@ -1406,6 +1456,7 @@
             const file = e.target.files[0];
             if (!file || pendingMediaIdx < 0) return;
             mediaCues[pendingMediaIdx].src = registerFile(file);
+            otherPicture(mediaCues[pendingMediaIdx]);
             if (!mediaCues[pendingMediaIdx].label) mediaCues[pendingMediaIdx].label = file.name;
             activeCueKey = '';
             renderMediaCues();
@@ -1420,6 +1471,24 @@
         document.getElementById('add-media-img').onclick = () => addMediaCue('image');
         document.getElementById('add-media-vid').onclick = () => addMediaCue('video');
         document.getElementById('add-media-3d').onclick = () => addMediaCue('model3d');
+
+        // Whom a picture is by, for the visitors. For those from Wikipedia it is looked up, unless something was written already.
+        async function findCredit(cue) {
+            if (!cue.src || cue.credit !== undefined) return;
+            const { id, src } = cue, found = await import('./media.js?v=43579353').then(m => m.photoCredit(src)).catch(() => null);
+            const now = mediaCues.find(c => c.id === id && c.src === src); // it may have been changed or undone meanwhile
+            if (!found || !now || now.credit !== undefined) return;
+            const settled = historyIdx >= 0 && historyStack[historyIdx] === serializeProject();
+            Object.assign(now, found);
+            if (settled) { // part of adding the picture, not a step of its own to undo
+                historyStack[historyIdx] = serializeProject();
+                writeAutosave(historyStack[historyIdx]);
+            } else scheduleSave();
+            renderMediaCues();
+        }
+        const findCredits = () => Promise.all(mediaCues.map(findCredit));
+        const otherPicture = (cue) => { delete cue.credit; delete cue.creditUrl; };
+        const setCredit = (cue, words) => { cue.credit = words.trim(); renderMediaCues(); scheduleSave(); };
 
         // Audio Tracks UI & WAV Mixer
         const audioList = document.getElementById('audio-track-list');
@@ -1661,7 +1730,6 @@
 
         // Uploaded files and recordings: blob: URLs die with the page, so the files are kept in
         // IndexedDB and autosave/history refer to them as "stored-file:<id>".
-        const STORED_PREFIX = 'stored-file:';
         const fileIdByUrl = new Map();
         const fileUrlById = new Map();
         const saveStatusEl = document.getElementById('save-status');
@@ -1673,28 +1741,8 @@
             saveStatusEl.classList.toggle('hidden', !text);
         }
 
-        let fileDbPromise = null;
-        function openFileDb() {
-            if (!fileDbPromise) fileDbPromise = new Promise((resolve, reject) => {
-                const req = indexedDB.open('emuse_audioguide_files', 1);
-                req.onupgradeneeded = () => req.result.createObjectStore('files');
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
-            return fileDbPromise;
-        }
-        async function fileDbRun(mode, action) {
-            const db = await openFileDb();
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction('files', mode);
-                const req = action(tx.objectStore('files'));
-                tx.oncomplete = () => resolve(req && req.result);
-                tx.onerror = tx.onabort = () => reject(tx.error);
-            });
-        }
-
         function registerFile(blob) {
-            const id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+            const id = newFileId();
             const url = URL.createObjectURL(blob);
             fileIdByUrl.set(url, id);
             fileUrlById.set(id, url);
@@ -1705,20 +1753,7 @@
         }
 
         // Every guide made here, by its identity: { id, snap, title, langs, savedAt }. The one being edited is also in the autosave.
-        let shelfPromise = null, shelved = Promise.resolve(true);
-        function shelfRun(mode, action) {
-            shelfPromise ||= new Promise((resolve, reject) => {
-                const req = indexedDB.open('emuse_audioguide_guides', 1);
-                req.onupgradeneeded = () => req.result.createObjectStore('guides', { keyPath: 'id' });
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
-            return shelfPromise.then(db => new Promise((resolve, reject) => {
-                const tx = db.transaction('guides', mode), req = action(tx.objectStore('guides'));
-                tx.oncomplete = () => resolve(req && req.result);
-                tx.onerror = tx.onabort = () => reject(tx.error);
-            }));
-        }
+        let shelved = Promise.resolve(true);
         const isDemo = (id) => id.startsWith('demo-');
         function shelve(snap) {
             const p = JSON.parse(snap);
@@ -1726,17 +1761,6 @@
             const langs = p.languages ? Object.keys(p.languages) : [p.metadata.language];
             const keep = shelfRun('readwrite', store => store.put({ id: p.id, snap, title: originalOf(p).title || '', langs, savedAt: Date.now() }));
             shelved = keep.then(() => true, () => false);
-        }
-
-        // Copy of a project with every media/audio src passed through fn.
-        function mapSources(project, fn) {
-            const mapList = (items) => Array.isArray(items) ? items.map(x => x && x.src ? { ...x, src: fn(x.src, x) } : x) : items;
-            const out = { ...project, mediaCues: mapList(project.mediaCues), audioTracks: mapList(project.audioTracks) };
-            if (project.languages && typeof project.languages === 'object') {
-                out.languages = Object.fromEntries(Object.entries(project.languages).map(([code, L]) =>
-                    [code, L && Array.isArray(L.audioTracks) ? { ...L, audioTracks: mapList(L.audioTracks) } : L]));
-            }
-            return out;
         }
 
         function serializeProject() {
@@ -1786,15 +1810,13 @@
                 type: k.type ?? 'circle', effect: k.effect ?? 'none', color: k.color ?? '#ffd700',
                 alpha: k.alpha ?? 1, thickness: k.thickness ?? 2, vSize: k.vSize ?? 1.5,
                 easing: k.easing ?? 'linear', points: Array.isArray(k.points) ? k.points : [],
-                cameraOrbit: k.cameraOrbit || '', cameraTarget: k.cameraTarget || '', ...(k.home && { home: k.home })
+                cameraOrbit: k.cameraOrbit || '', cameraTarget: k.cameraTarget || '', ...(k.home && { home: k.home }), ...(k.also && { also: k.also })
             };
         }
 
         const cloneJson = (v) => JSON.parse(JSON.stringify(v));
         const stripTrack = ({ el, _spoken, ...rest }) => rest;
 
-        const LANGUAGE_NAMES = { en: 'English', it: 'Italiano', fr: 'Français', de: 'Deutsch', es: 'Español', pt: 'Português', ru: 'Русский', zh: '中文', ja: '日本語', ko: '한국어',
-            nl: 'Nederlands', pl: 'Polski', uk: 'Українська', ro: 'Română', cs: 'Čeština', el: 'Ελληνικά', sv: 'Svenska', da: 'Dansk', fi: 'Suomi', hu: 'Magyar', tr: 'Türkçe' };
         const guideLang = () => (activeLang || document.getElementById('meta-lang').value || 'it').trim().toLowerCase().split('-')[0];
 
         // The active variant with the edits currently in the form and on the timeline.
@@ -1811,33 +1833,12 @@
         }
 
         const languageName = (code) => (projectLanguages && projectLanguages[code]?.label) || LANGUAGE_NAMES[String(code).toLowerCase().split('-')[0]] || String(code).toUpperCase();
-        const variantOf = (code) => (code === activeLang || !projectLanguages ? currentVariant() : projectLanguages[code]);
-
-        // Every text of a language version that gets translated.
-        function textsOf(L) {
-            return [
-                { kind: 'title', what: 'Title', text: L.title }, { kind: 'artist', what: 'Artist / Author', text: L.artist }, { kind: 'description', what: 'Description', text: L.description },
-                ...(L.textCues || []).map(c => ({ kind: 'cue', id: c.id, what: 'Text on screen', start: c.start, text: c.text })),
-                ...(L.audioTracks || []).filter(t => t.type === 'tts' && !t.clip).map(t => ({ kind: 'track', id: t.id, what: 'Voice synth', start: t.start, text: t.ttsText })),
-                ...clipsFromTiming(L.timing).sort((a, b) => a.start - b.start).map((c, i) => ({ kind: 'clip', id: c.id, what: `Part ${i + 1}`, start: c.start, end: c.end, text: clipText(c) }))
-            ].filter(item => (item.text || '').trim());
-        }
-        // A translation remembers the text each part was made from (`source`), so what changed in the original since can be found.
+        // What changed in the original since a translation was made from it.
         function changesFor(code) {
-            const L = projectLanguages && variantOf(code), original = L && L.from && projectLanguages[L.from] && variantOf(L.from);
-            if (!original || !L.source) return [];
-            const now = textsOf(original), mine = textsOf(L), out = [];
-            const own = (rec) => mine.find(m => m.kind === rec.kind && m.id === rec.id);
-            now.forEach(item => {
-                const rec = L.source.find(x => x.kind === item.kind && x.of === item.id);
-                if (rec && rec.text === item.text) return;
-                if (rec && rec.id && !own(rec)) return; // taken out of this translation on purpose
-                out.push({ ...item, change: rec ? 'changed' : 'new', target: rec?.id, before: rec?.text, current: rec ? own(rec)?.text : undefined });
-            });
-            L.source.filter(rec => rec.id && own(rec) && !now.some(i => i.kind === rec.kind && i.id === rec.of))
-                .forEach(rec => out.push({ kind: rec.kind, id: rec.of, target: rec.id, what: 'Removed', change: 'removed', text: rec.text, current: own(rec).text }));
-            return out;
+            const L = projectLanguages && variantOf(code);
+            return L?.from && projectLanguages[L.from] ? changesBetween(L, variantOf(L.from)) : [];
         }
+        const variantOf = (code) => (code === activeLang || !projectLanguages ? currentVariant() : projectLanguages[code]);
 
         // The bar above the tabs: which versions there are, which one is being edited, and what needs updating.
         const langChips = document.getElementById('lang-chips'), langNote = document.getElementById('lang-note');
@@ -1877,36 +1878,14 @@
             if (e.target.id === 'lang-remove') removeLanguage();
         };
 
-        // Give a picture or keyframe its times in another language, remembering the ones it was set at.
-        function moveTimes(item, code, before, languages) {
-            const home = item.home || { lang: before, ...Object.fromEntries(TIME_KEYS.filter(k => typeof item[k] === 'number').map(k => [k, item[k]])) };
-            Object.assign(item, timesIn({ ...item, home }, code, before, languages));
-            if (home.lang === code) delete item.home; else item.home = home;
-            return item;
-        }
-        function originalLanguage(languages, code) {
-            for (let hops = 0; hops < 30 && languages[code]?.from && languages[languages[code].from]; hops++) code = languages[code].from;
-            return code;
-        }
         function originalOf(p) {
             const code = p.languages && originalLanguage(p.languages, p.metadata.language);
             return (code && p.languages[code]) || p.metadata;
         }
         // What visitors get starts in the original language, whichever one is open here.
         function publishedProject() {
-            const p = buildProject(), from = activeLang, to = from && originalLanguage(p.languages, from);
-            delete p.script; // only of use while making the guide
-            if (!from || to === from) return p;
-            const L = p.languages[to], moved = (items) => cloneJson(items).map(item => moveTimes(item, to, from, p.languages));
-            return {
-                ...p,
-                metadata: { title: L.title || '', artist: L.artist || '', language: to, description: L.description || '' },
-                audioTracks: L.audioTracks?.length ? L.audioTracks : p.audioTracks,
-                textCues: L.textCues || p.textCues,
-                timing: L.timing || (L.audioTracks?.length && L.audioTracks[0].src !== p.audioTracks[0]?.src ? null : p.timing),
-                mediaCues: moved(p.mediaCues),
-                annotations: p.annotations.map(a => ({ ...a, keyframes: moved(a.keyframes).sort((x, y) => x.time - y.time) }))
-            };
+            const { script, ...project } = buildProject(); // the script is only of use while making the guide
+            return inOriginal(project);
         }
 
         function openLanguage(code) {
@@ -2010,7 +1989,6 @@
         }
 
         // Every guide has an identity, which it keeps in files, links and tours. The demos have fixed ones until they are changed.
-        const newGuideId = () => `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
         let guideId = newGuideId();
         // The parts as they were numbered in the last recording script: { language: [[clip id, text], …] }
         let scriptNumbers = null;
@@ -2114,6 +2092,7 @@
             isRestoringHistory = true;
             try { loadAnnotationsData(parseSnapshot(snap)); }
             finally { isRestoringHistory = false; }
+            renderSimple(); // now that everything is back: a part list that changes later moves the buttons under the pointer
             // Loading fills in defaults; store that form so it does not count as a new edit.
             const loaded = serializeProject();
             if (historyIdx >= 0) historyStack[historyIdx] = loaded;
@@ -2149,6 +2128,7 @@
             startBlank();
             saveSnapshot();
             closeGuides();
+            renderSeries();
         }
         document.getElementById('new-project').onclick = newGuide;
         async function openGuide(id) {
@@ -2176,6 +2156,7 @@
             await shelved;
             showGuide(await adoptDataUrls(project));
             saveSnapshot();
+            renderSeries();
         }
         function startBlank() {
             clearTimeout(saveTimer);
@@ -2188,8 +2169,7 @@
             Object.assign(seen, { listen: false, publish: false });
             closeFlow();
             ['meta-title', 'meta-artist', 'meta-desc'].forEach(id => { document.getElementById(id).value = ''; });
-            const browserLang = (navigator.language || 'en').toLowerCase().split('-')[0];
-            document.getElementById('meta-lang').value = LANGUAGE_NAMES[browserLang] ? browserLang : 'en';
+            document.getElementById('meta-lang').value = browserLanguage();
             syncPlayerMetadata();
             setMainAudio('silence:30');
             mediaCues = []; activeCueKey = '';
@@ -2276,11 +2256,53 @@
             history.replaceState(null, '', location.pathname + location.search);
             if (!stop) return newGuide();
             try {
-                const { stored, pageParts } = await import('./tour.js?v=557629db');
-                const project = projectInPage(pageParts(await (await stored.get(`guide:${decodeURIComponent(stop[1])}`)).text()));
-                if (project.id === guideId || (project.id && await openGuide(project.id))) return;
-                await bringIn(project);
+                await openStop(decodeURIComponent(stop[1]));
             } catch (_) { alert('This guide could not be opened from the tour.'); }
+        }
+        // A work of the tour: its guide in this browser, else the page that was put in the tour.
+        async function openStop(slug) {
+            const { stored, pageParts } = await import('./tour.js?v=4f677a74');
+            const id = (await stored.get('info'))?.stops.find(s => s.slug === slug)?.id;
+            if (!(id && (id === guideId || await openGuide(id)))) {
+                const project = projectInPage(pageParts(await (await stored.get(`guide:${slug}`)).text()));
+                if (!(project.id && (project.id === guideId || await openGuide(project.id)))) await bringIn(project);
+            }
+            await renderSeries();
+        }
+
+        // The tour as a series of works: where this one is, the way to the next, and the choices they share.
+        let series = null; // { at, stops, title }, when this guide is one of the works of the tour
+        async function renderSeries() {
+            const id = guideId, info = await import('./tour.js?v=4f677a74').then(({ stored }) => stored.get('info')).catch(() => null);
+            if (id !== guideId) return;
+            const stops = info?.stops || [], at = stops.findIndex(s => s.id === id);
+            series = at < 0 ? null : { at, stops, title: info.title };
+            el('series-bar').classList.toggle('hidden', !series);
+            el('publish-next').classList.toggle('hidden', !stops[at + 1] || at < 0);
+            if (!series) return;
+            el('series-where').textContent = `Work ${at + 1} of ${stops.length}${info.title ? ` in “${info.title}”` : ' in the tour'}${stops[at].draft ? '. Not in the tour yet: press Publish when it is ready.' : ''}`;
+            el('series-prev').disabled = !at;
+            el('series-next').disabled = at === stops.length - 1;
+            if (clips.length || annotationTracks[0].keyframes.length) return;
+            // Nothing written yet: go on with the voice and the look of the work before.
+            const style = await import('./tour.js?v=4f677a74').then(({ stored }) => stored.get('style')).catch(() => null);
+            if (!style || id !== guideId || clips.length) return;
+            if ([...scriptVoice.options].some(o => o.value === style.voice)) scriptVoice.value = style.voice;
+            seriesEffect = style.effect || 'none';
+            renderSimple();
+        }
+        let seriesEffect = 'none';
+        async function shareStyle(style) {
+            if (!series) return;
+            if (style.effect) seriesEffect = style.effect;
+            const { stored } = await import('./tour.js?v=4f677a74');
+            await stored.put('style', { ...await stored.get('style'), ...style }).catch(() => {});
+        }
+        async function goToWork(by) {
+            const stop = series?.stops[series.at + by];
+            if (!stop) return;
+            try { await openStop(stop.slug); } catch (_) { return alert(`“${stop.title}” could not be opened.`); }
+            pane.scrollTop = 0;
         }
         // The project inside a downloaded guide, with the files it carries. What was a link stays a link.
         function projectInPage({ project, assets }) {
@@ -2295,14 +2317,6 @@
                 catch (_) { failed.push(src); }
             }
             return { data, failed };
-        }
-        function collectSources(project, wanted) {
-            const found = [], names = {};
-            mapSources(project, (src, item) => {
-                if (wanted(src)) { found.push(src); names[src] = item.label || item.name || src; }
-                return src;
-            });
-            return { found, names };
         }
         const warnMissing = (failed, names) => {
             if (failed.length) alert('These files could not be included, please add them again: ' + failed.map(f => names[f] || f).join(', '));
@@ -2375,7 +2389,7 @@
             try {
                 const text = await file.text();
                 if (/\.html?$/i.test(file.name)) {
-                    const parts = (await import('./tour.js?v=557629db')).pageParts(text);
+                    const parts = (await import('./tour.js?v=4f677a74')).pageParts(text);
                     if (!parts) throw new Error();
                     await bringIn(projectInPage(parts));
                 } else {
@@ -2408,35 +2422,9 @@
 
         async function withGuidePage(use) {
             try {
-                const fetchText = async (path) => {
-                    const res = await fetch(path, { cache: 'no-cache' }); // a guide is kept for long: never build it from an old copy
-                    if (!res.ok) throw new Error(`could not fetch ${path}`);
-                    return res.text();
-                };
-                let html = await fetchText('player.html');
-                const playerSource = (await fetchText('player.js')).replace(/^export /gm, '');
+                await findCredits();
                 const project = publishedProject();
-
-                // Embed uploads and files served next to the editor; other sites' URLs stay links.
-                const isBundled = (src) => {
-                    if (isLocalUpload(src)) return true;
-                    try { return new URL(src, document.baseURI).origin === window.location.origin; } catch (_) { return false; }
-                };
-                const { found, names } = collectSources(project, isBundled);
-                const mainSrc = project.audioTracks[0]?.src;
-                if (!mainSrc) found.push('demo.mp3');
-                const { data, failed } = await readSources(found);
-                // Without imported captions the player uses timing.json, which transcribes demo.mp3.
-                if (!project.timing && (!mainSrc || mainSrc === 'demo.mp3')) {
-                    project.timing = await fetchText('timing.json').then(JSON.parse).catch(() => null);
-                }
-
-                const toJs = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-                const inject = `<script>window.__EMBEDDED_PROJECT__ = ${toJs(project)};\nwindow.__EMBEDDED_ASSETS__ = ${toJs(data)};<\/script>`;
-                const importLine = /import \{[^}]*\} from "\.\/player\.js(\?v=\w+)?";/;
-                if (!importLine.test(html)) throw new Error('player.html has an unexpected player import');
-                html = html.replace('<head>', () => `<head>\n${inject}`)
-                    .replace(importLine, () => playerSource);
+                const { html, failed, names } = await guidePage(project, isLocalUpload, readSources);
                 const slug = (project.metadata.title || 'audioguide').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audioguide';
                 warnMissing(failed, names);
                 await use(new Blob([html], { type: 'text/html' }), slug);
@@ -2444,13 +2432,29 @@
                 alert('Error generating HTML page: ' + err.message);
             }
         }
-        document.getElementById('publish-html').onclick = () => withGuidePage((page, slug) => downloadBlob(page, `${slug}.html`));
+        document.getElementById('publish-html').onclick = async (e) => {
+            const button = e.currentTarget, words = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Putting everything in one file…';
+            try {
+                await withGuidePage(async (page, slug) => {
+                    const [{ copyLinksIn }, { fetchMedia }] = await Promise.all([import('./tour.js?v=4f677a74'), import('./media.js?v=43579353')]);
+                    const { html, missing } = await copyLinksIn(await page.text(), fetchMedia);
+                    downloadBlob(new Blob([html], { type: 'text/html' }), `${slug}.html`);
+                    if (missing.length) alert(`The guide was downloaded, but it needs a connection: these files are on websites that do not allow copies.\n\n${missing.join('\n')}\n\nTo have them in the guide, save them on this device and add them as files.`);
+                });
+            } finally { button.disabled = false; button.textContent = words; }
+        };
         document.getElementById('open-tour').onclick = () => { location.href = 'tour.html'; };
-        document.getElementById('publish-tour').onclick = () => withGuidePage(async (page) => {
-            const { stored } = await import('./tour.js?v=557629db');
+        const addToTour = (then = '') => withGuidePage(async (page) => {
+            saveSnapshot();
+            await shelved; // the tour page compares the guide with what it was when it was added
+            const { stored } = await import('./tour.js?v=4f677a74');
             await stored.put('incoming', page);
-            location.href = 'tour.html';
+            location.href = `tour.html${then}`;
         });
+        document.getElementById('publish-tour').onclick = () => addToTour();
+        document.getElementById('publish-next').onclick = () => addToTour('#next');
 
         document.getElementById('export-json').onclick = () => {
             const nonEmpty = annotationTracks.filter(a => a.keyframes.length > 0);
@@ -2572,7 +2576,7 @@
         }
         // A natural voice made on another computer cannot be made again here: after a change it still says the old text.
         const OLD_VOICE = 'The voice still says the old text.';
-        const saysOldText = (clip, tr = trackOf(clip)) => !!(tr && tr.natural && tr.spoken && tr.spoken !== clipText(clip) && !canMakeVoice(`natural:${tr.natural}`));
+        const saysOldText = (clip, tr = trackOf(clip)) => !!(tr && tr.spoken && tr.spoken !== clipText(clip) && (tr.stale || (tr.natural && !canMakeVoice(`natural:${tr.natural}`)))); // stale: a translation came from the tour page
         function dropVoice(clip) {
             const i = audioTracks.findIndex(t => t.clip === clip.id);
             if (i === -1) return;
@@ -2768,22 +2772,24 @@
             browser: 'The translation is made on this device, by the translator built into your browser. It may download the language first; your text is not sent to a website.'
         };
         // Translate with the local model behind studio.py, else with the browser's own translator (Chrome). Null if there is neither.
-        async function autoTranslate(texts, from, to) {
+        async function autoTranslate(texts, from, to, wanted = () => true) {
+            const say = (words) => { if (wanted()) setStudioStatus(words); };
             if (studio.translator) {
                 const out = [];
                 for (let i = 0; i < texts.length; i += 40) {
-                    setStudioStatus(`Translating${texts.length > 40 ? ` ${i} of ${texts.length}` : ''}… This can take a minute.`);
+                    say(`Translating${texts.length > 40 ? ` ${i} of ${texts.length}` : ''}… This can take a minute.`);
                     out.push(...(await (await askStudio('translate', { texts: texts.slice(i, i + 40), from, to })).json()).texts);
                 }
                 return out;
             }
             const pair = { sourceLanguage: from, targetLanguage: to };
             if (!await browserTranslates(pair)) return null;
-            setStudioStatus('Preparing the translator of this browser…');
+            say('Preparing the translator of this browser…');
             const engine = await Translator.create(pair);
             const out = [];
             for (const [i, text] of texts.entries()) {
-                setStudioStatus(`Translating ${i + 1} of ${texts.length}…`);
+                if (!wanted()) break;
+                say(`Translating ${i + 1} of ${texts.length}…`);
                 out.push(await engine.translate(text));
             }
             engine.destroy();
@@ -2841,6 +2847,7 @@
             if (!code) return;
             const by = await whoTranslates(mine.from, code);
             if (flow !== mine || flowEl.querySelector('[name="tr-lang"]:checked')?.value !== code) return; // another one was picked meanwhile
+            mine.nobody = !by;
             who.textContent = TRANSLATED_BY[by] || `Nothing here can translate into ${LANGUAGE_NAMES[code]}, so you write the text yourself. Chrome on a computer can translate many languages.`;
             start.disabled = false;
             if (by) return;
@@ -2855,21 +2862,21 @@
             Object.assign(flow, { to, manual, texts: null });
             translateFlow();
         }
-        flowPart('tr-start').onclick = () => beginText(false);
+        flowPart('tr-start').onclick = () => beginText(!!flow.nobody);
         flowPart('tr-manual').onclick = () => beginText(true);
 
         async function translateFlow() {
-            const mine = flow, { from, to, update, items, manual } = flow, wanted = items.filter(i => i.change !== 'removed');
+            const mine = flow, run = flow.run = {}, current = () => flow === mine && mine.run === run, { from, to, update, items, manual } = flow, wanted = items.filter(i => i.change !== 'removed');
             flowPart('flow-check').textContent = manual ? '' : `Translating ${count(wanted.length, 'text')} from ${languageName(from)} into ${languageName(to)}…`;
             trRows.innerHTML = '';
             flowPart('flow-to-voice').disabled = true;
             showStep(2);
             let texts = null, note = '';
             try {
-                texts = manual ? null : wanted.length ? await autoTranslate(wanted.map(i => plain(i.text)), from, to) : [];
+                texts = manual ? null : wanted.length ? await autoTranslate(wanted.map(i => plain(i.text)), from, to, current) : [];
                 if (!texts && !manual) note = 'This browser cannot translate by itself. Type or paste the translation below, or open the editor with studio.py or Chrome.';
             } catch (err) { note = `Automatic translation failed: ${err.message}. You can type or paste the translation below.`; }
-            if (flow !== mine) { if (!flow) setStudioStatus(''); return; }
+            if (!current()) { if (!flow) setStudioStatus(''); return; }
             setStudioStatus(note);
             flow.texts = true;
             flowPart('flow-to-voice').disabled = false;
@@ -3317,7 +3324,7 @@
         const WHOLE = { x: 50, y: 50, zoom: 1, radius: 5, type: 'none', effect: 'none', color: '#ffd700', alpha: 1, thickness: 2.5, vSize: 1.5, easing: 'linear', points: [] };
         const arriveAt = (clip) => parseFloat((clip.start + Math.min(1, (clip.end - clip.start) / 4)).toFixed(2));
         // What a part shows is read from the first effects layer, so guides made in the advanced view work too.
-        const focusOf = (clip) => { const view = interpolateTrackAt(annotationTracks[0].keyframes, (arriveAt(clip) + clip.end) / 2); return isPointed(view) ? view : null; };
+        const focusOf = (clip) => { const view = interpolateTrackAt(annotationTracks[0].keyframes, (arriveAt(clip) + clip.end) / 2); if (!isPointed(view)) return null; const { mark, ends, ...spot } = view; return spot; };
         const ownKeys = (clip) => { // a key right at the start may close the part before it
             const joined = clips.some(c => c !== clip && Math.abs(c.end - clip.start) < 0.02);
             return annotationTracks[0].keyframes.filter(k => (joined ? k.time > clip.start + 0.005 : k.time >= clip.start - 0.005) && k.time <= clip.end + 0.005);
@@ -3326,7 +3333,7 @@
         function setFocus(clip, view) {
             const layer = annotationTracks[0], order = inOrder(), i = order.indexOf(clip), prev = order[i - 1], next = order[i + 1];
             const leave = next ? arriveAt(next) : parseFloat((clip.end + 1).toFixed(2));
-            const at = (t) => ({ ...WHOLE, ...interpolateTrackAt(layer.keyframes, t) }); // as it looks before the change
+            const at = (t) => { const { mark, ends, ...view } = { ...WHOLE, ...interpolateTrackAt(layer.keyframes, t) }; return view; }; // as it looks before the change
             const entry = at(clip.start), exit = at(leave), mine = ownKeys(clip);
             const keys = layer.keyframes.filter(k => !mine.includes(k));
             const has = (from, to) => keys.some(k => k.time >= from - 0.01 && k.time <= to + 0.01);
@@ -3341,19 +3348,86 @@
             render();
         }
 
+        // A box is kept as an outline with four corners, which the player and the advanced view know already.
+        const isBox = ({ type, points: p }) => type === 'polygon' && p?.length === 4
+            && [[p[0].x, p[3].x], [p[1].x, p[2].x], [p[0].y, p[1].y], [p[2].y, p[3].y]].every(([a, b]) => Math.abs(a - b) < 0.05) && p[1].x > p[0].x && p[2].y > p[1].y;
+        function viewOf({ w, h, ...a }) {
+            if (a.type !== 'box') return { ...a, points: [] };
+            const [left, right, top, bottom] = [a.x - w / 2, a.x + w / 2, a.y - h / 2, a.y + h / 2].map(v => parseFloat(v.toFixed(2)));
+            return { ...a, type: 'polygon', radius: clamp(Math.max(w, h) / 2, 2, 50), points: [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }] };
+        }
+        function aimFrom(view) {
+            const { also, ...a } = { ...WHOLE, ...view, points: [] };
+            if (!isBox(view)) return { ...a, type: view.type === 'none' ? 'none' : 'circle' };
+            const [p, , q] = view.points;
+            return { ...a, type: 'box', w: q.x - p.x, h: q.y - p.y, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+        }
+        // A small picture has no more to show from close up.
+        function softNote() {
+            const { naturalWidth: w, naturalHeight: h } = bg, drawing = /\.svg($|\?)|^data:image\/svg/i.test(bg.src);
+            return aim && activeMediaType === 'image' && w && !drawing && Math.max(w, h) / viewAt(aimed(), stage, viewport).zoom < 270
+                ? `This picture is only ${w} × ${h} pixels, so it looks blurred this close. Move “How close” back, or use a larger copy of the picture.` : '';
+        }
+        // The first spot, with the second one if there is any.
+        function aimed() {
+            const [first, second] = spot ? [other, aim] : [aim, other], v = viewOf({ ...first, zoom: aim.zoom, effect: aim.effect });
+            if (!second) return v;
+            const { type, x, y, radius, points } = viewOf(second);
+            return { ...v, also: { type, x, y, radius, points } };
+        }
+        function switchSpot() {
+            const { zoom } = aim;
+            [aim, other, spot] = [{ ...other, zoom }, aim, 1 - spot];
+        }
+        function addSpot() { // as large as the first
+            wanting = false;
+            other = aim; spot = 1;
+            aim = { ...other };
+            placeBox({ x: other.x + (other.x < 50 ? 20 : -20) });
+        }
+        function dropSpot() { if (other) switchSpot(); other = null; spot = 0; }
+        const newAim = () => ({ ...WHOLE, zoom: 2, radius: 12, ...(look.type === 'box' && { w: 30, h: 12 }), ...look });
+        // A box stays inside the picture, and the view never goes so close that its ends are cut off.
+        function placeBox(box) {
+            Object.assign(aim, box);
+            if (aim.type !== 'box') return;
+            aim.w = clamp(aim.w, 2, 100); aim.h = clamp(aim.h, 2, 100);
+            aim.x = Math.max(aim.w / 2, Math.min(100 - aim.w / 2, aim.x)); aim.y = Math.max(aim.h / 2, Math.min(100 - aim.h / 2, aim.y));
+        }
+        const closest = () => Math.max(1, Math.floor(900 / Math.max(aim.w, aim.h)) / 10);
+        function setLook(type, effect) {
+            const was = aim?.type, wide = Math.sqrt(stageAspect);
+            look = { type, effect };
+            if (type !== 'none') shareStyle({ effect });
+            if (!aim) return;
+            wanting = false;
+            if (type === 'none' && other) { if (spot) switchSpot(); other = null; } // nothing is marked: the first is where it goes
+            const change = () => {
+                Object.assign(aim, look);
+                if (type === 'box' && was !== 'box') { placeBox({ w: 2 * aim.radius / wide, h: 2 * aim.radius * wide }); aim.zoom = Math.min(aim.zoom, closest()); }
+                if (type === 'circle' && was === 'box') aim.radius = clamp(Math.max(aim.w * wide, aim.h / wide) / 2, 2, 50);
+            };
+            change();
+            if (other) { switchSpot(); change(); switchSpot(); }
+            commitAim();
+        }
+
         function startPointing(clip) {
             settleKeys();
             const many = ownKeys(clip), before = focusOf(clip);
-            if (pointing !== clip && (many.length > 3 || many.some(k => k.type === 'polygon' || k.type === 'pointer'))
+            if (pointing !== clip && (many.length > 3 || many.some(k => (k.type === 'polygon' && !isBox(k)) || k.type === 'pointer'))
                 && !confirm('This part has effects made in the advanced view. Pointing at something else replaces them. Continue?')) return;
             player.pause();
             playUntil = null;
             pointing = selectedClip = clip;
-            aim = before ? { ...WHOLE, ...before, type: before.type === 'none' ? 'none' : 'circle' } : null;
+            aim = before ? aimFrom(before) : null;
+            other = before?.also ? aimFrom({ ...before, ...before.also }) : null;
+            spot = 0; wanting = false;
+            look = aim ? { type: aim.type, effect: aim.effect } : { type: 'circle', effect: series ? seriesEffect : 'none' };
             document.body.classList.add('pointing');
             viewport.tabIndex = 0;
             viewport.setAttribute('role', 'application');
-            viewport.setAttribute('aria-label', 'Picture. Arrow keys move the circle, plus and minus change its size, Enter when done, Escape to stop.');
+            viewport.setAttribute('aria-label', 'Picture. Arrow keys move the circle or box, plus and minus change its size, Enter when done, Escape to stop.');
             player.seek(arriveAt(clip));
             renderAtPlayhead(arriveAt(clip), true);
             renderSimple();
@@ -3362,7 +3436,7 @@
             if (!pointing) return;
             settleKeys();
             const card = document.activeElement === viewport && partCards.get(pointing.id);
-            pointing = null; aim = null;
+            pointing = null; aim = other = null; spot = 0; wanting = false;
             document.body.classList.remove('pointing');
             ['tabindex', 'role', 'aria-label'].forEach(a => viewport.removeAttribute(a));
             el('point-said').textContent = '';
@@ -3370,20 +3444,26 @@
             renderAtPlayhead(player.currentTime || 0, true);
             renderSimple();
         }
-        const commitAim = () => { setFocus(pointing, aim); renderAtPlayhead(player.currentTime || 0, true); renderSimple(); scheduleSave(); };
+        const commitAim = () => { setFocus(pointing, aim && aimed()); renderAtPlayhead(player.currentTime || 0, true); renderSimple(); scheduleSave(); };
         let aimDrag = null;
         function pointAt(e) {
             if (!pointing) return;
             const loc = getLocalCoords(e);
-            aim = { ...WHOLE, zoom: 2, radius: 12, type: 'circle', ...aim, x: loc.x, y: loc.y };
-            aimDrag = { x: e.clientX, y: e.clientY };
+            aim = aim || newAim();
+            if (wanting) addSpot();
+            placeBox({ x: loc.x, y: loc.y });
+            aimDrag = { x: e.clientX, y: e.clientY, from: loc };
             viewport.setPointerCapture(e.pointerId);
             renderAtPlayhead(player.currentTime || 0, true);
         }
-        viewport.addEventListener('pointermove', (e) => { // dragging outwards sets the size
+        viewport.addEventListener('pointermove', (e) => { // dragging sets the size: outwards for a circle, from corner to corner for a box
             if (!aimDrag || !pointing || Math.hypot(e.clientX - aimDrag.x, e.clientY - aimDrag.y) < 12) return;
             const loc = getLocalCoords(e);
-            aim.radius = Math.max(2, Math.min(50, circleDist(aim.x, aim.y, loc.x, loc.y)));
+            if (aim.type === 'box') {
+                const [x1, y1, x2, y2] = [aimDrag.from.x, aimDrag.from.y, loc.x, loc.y].map(v => clamp(v, 0, 100));
+                placeBox({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) });
+                aim.zoom = Math.min(2, closest());
+            } else aim.radius = Math.max(2, Math.min(50, circleDist(aim.x, aim.y, loc.x, loc.y)));
             renderAtPlayhead(player.currentTime || 0, true);
         });
         ['pointerup', 'pointercancel'].forEach(ev => viewport.addEventListener(ev, () => { if (!aimDrag) return; aimDrag = null; if (pointing) commitAim(); }));
@@ -3410,15 +3490,17 @@
             e.stopPropagation(); // here the space bar does not play
             if (enter && e.repeat) return; // still held down from the button that started this
             if (e.key === 'Escape' || enter) { lateEnter = enter; return stopPointing(); }
-            if (!aim) aim = { ...WHOLE, zoom: 2, radius: 12, type: 'circle' }; // the first key puts it in the middle
-            else if (move) { const by = e.shiftKey ? 10 : 2; aim.x = clamp(aim.x + move[0] * by, 0, 100); aim.y = clamp(aim.y + move[1] * by, 0, 100); }
+            if (!aim) aim = newAim(); // the first key puts it in the middle
+            else if (wanting) addSpot();
+            else if (move) { const by = e.shiftKey ? 10 : 2; placeBox({ x: clamp(aim.x + move[0] * by, 0, 100), y: clamp(aim.y + move[1] * by, 0, 100) }); }
+            else if (size && aim.type === 'box') { const by = size > 0 ? 1.1 : 1 / 1.1; placeBox({ w: aim.w * by, h: aim.h * by }); aim.zoom = Math.min(aim.zoom, closest()); }
             else if (size) aim.radius = clamp(aim.radius + size, 2, 50);
             renderAtPlayhead(player.currentTime || 0, true);
             clearTimeout(keysTimer);
             keysTimer = setTimeout(() => {
                 if (pointing !== clip) return;
                 settleKeys();
-                el('point-said').textContent = `${Math.round(aim.x)}% from the left, ${Math.round(aim.y)}% from the top, size ${Math.round(aim.radius)}`;
+                el('point-said').textContent = `${other ? `${spot ? 'Second' : 'First'} spot: ` : ''}${Math.round(aim.x)}% from the left, ${Math.round(aim.y)}% from the top, ${aim.type === 'box' ? `${Math.round(aim.w)}% wide, ${Math.round(aim.h)}% high` : `size ${Math.round(aim.radius)}`}`;
             }, 350);
         });
         // However it was started, by key or by click, the arrow keys go to the picture from here on.
@@ -3437,7 +3519,7 @@
             const order = inOrder(), next = order[order.indexOf(clip) + 1];
             if (!next || ([clip, next].some(c => voiceOf(c) === 'main') && !cutRecording())) return;
             const layer = annotationTracks[0], third = order[order.indexOf(next) + 1];
-            const at = (t) => ({ ...WHOLE, ...interpolateTrackAt(layer.keyframes, t) });
+            const at = (t) => { const { mark, ends, ...view } = { ...WHOLE, ...interpolateTrackAt(layer.keyframes, t) }; return view; };
             const edges = [clip, next, third].filter(Boolean).flatMap(c => [[c, 'start', at(c.start)], [c, 'end', at(c.end)]]);
             follow(() => {
                 const back = next.start - clip.start, forward = next.end - clip.end;
@@ -3460,10 +3542,15 @@
             card.className = 'part';
             card.innerHTML = `<div class="part-head"><b class="p-name"></b><span class="p-tools"><button type="button" class="p-split">Split here</button><button type="button" class="p-up">↑</button><button type="button" class="p-down">↓</button><button type="button" class="p-del">×</button></span></div>
                 <textarea class="p-text"></textarea><p class="p-old old-voice" role="status"></p><p class="p-note hidden" role="status"></p>
-                <div class="part-actions"><button type="button" class="p-point"></button><button type="button" class="p-play">Play</button><button type="button" class="p-rec">Record</button></div>
+                <div class="part-actions"><button type="button" class="p-point"></button><button type="button" class="p-play">Play</button><button type="button" class="p-rec">Record</button></div><p class="p-shows"></p>
                 <div class="p-aim hidden"><p class="p-aim-hint"></p>
-                    <div class="p-aim-set"><label>Show<select class="p-look"><option value="circle none">A circle around it</option><option value="circle blur">A circle, the rest blurred</option><option value="circle grayscale">A circle, the rest in grey</option><option value="none none">Only move closer</option></select></label>
-                    <label>How close<input type="range" class="p-zoom" min="1" max="5" step="0.1"></label></div>
+                    <div class="p-spots" role="group" aria-label="Which spot to change"><button type="button" class="p-spot0">First spot</button><button type="button" class="p-spot1">Second spot</button><button type="button" class="p-drop">Remove this spot</button></div>
+                    <div class="p-aim-set"><label>Show<select class="p-look"><option value="circle none">A circle around it</option><option value="circle blur">A circle, the rest blurred</option><option value="circle grayscale">A circle, the rest in grey</option><option value="box none">A box around it</option><option value="box blur">A box, the rest blurred</option><option value="box grayscale">A box, the rest in grey</option><option value="none none">Only move closer</option></select></label>
+                    <label class="p-size-row">Circle size<input type="range" class="p-size" min="2" max="50" step="1"></label>
+                    <label class="p-box-row">Box width<input type="range" class="p-w" min="2" max="100" step="1"></label>
+                    <label class="p-box-row">Box height<input type="range" class="p-h" min="2" max="100" step="1"></label>
+                    <label class="p-zoom-row">How close<input type="range" class="p-zoom" min="1" max="5" step="0.1"></label></div><p class="p-soft old-voice" role="status"></p>
+                    <button type="button" class="p-more"></button>
                     <div class="btn-row"><button type="button" class="p-clear">Show the whole picture</button><button type="button" class="p-done" style="background:var(--primary)">Done</button></div></div>`;
             const q = (c) => card.querySelector(c), text = q('.p-text');
             card.addEventListener('focusin', () => { if (selectedClip === clip) return; selectedClip = clip; if (player.paused) player.seek(arriveAt(clip)); renderSimple(); });
@@ -3510,10 +3597,19 @@
             q('.p-point').onkeypress = (e) => { if (lateEnter) e.preventDefault(); lateEnter = false; };
             q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
             q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? 'Stop' : 'Record'; q('.p-rec').classList.toggle('rec', on); }); };
-            q('.p-look').onchange = (e) => { [aim.type, aim.effect] = e.target.value.split(' '); commitAim(); };
-            q('.p-zoom').oninput = (e) => { aim.zoom = parseFloat(e.target.value); };
+            q('.p-look').onchange = (e) => { setLook(...e.target.value.split(' ')); renderSimple(); };
+            q('.p-zoom').oninput = (e) => { aim.zoom = parseFloat(e.target.value); q('.p-soft').textContent = softNote(); };
             q('.p-zoom').onchange = commitAim;
-            q('.p-clear').onclick = () => { aim = null; commitAim(); stopPointing(); };
+            q('.p-size').oninput = (e) => { aim.radius = parseFloat(e.target.value); renderAtPlayhead(player.currentTime || 0, true); };
+            q('.p-size').onchange = commitAim;
+            ['w', 'h'].forEach(side => {
+                q(`.p-${side}`).oninput = (e) => { placeBox({ [side]: parseFloat(e.target.value) }); aim.zoom = Math.min(aim.zoom, closest()); renderAtPlayhead(player.currentTime || 0, true); };
+                q(`.p-${side}`).onchange = commitAim;
+            });
+            q('.p-more').onclick = () => { settleKeys(); wanting = !wanting; renderSimple(); keysToPicture(); };
+            [0, 1].forEach(n => { q(`.p-spot${n}`).onclick = () => { settleKeys(); if (spot !== n) switchSpot(); renderAtPlayhead(player.currentTime || 0, true); renderSimple(); }; });
+            q('.p-drop').onclick = () => { settleKeys(); dropSpot(); commitAim(); q('.p-more').focus(); };
+            q('.p-clear').onclick = () => { aim = other = null; spot = 0; commitAim(); stopPointing(); };
             q('.p-done').onclick = () => playPart(clip);
             return card;
         }
@@ -3576,6 +3672,7 @@
             ['Listen', 'Listen to it from the start, and correct what does not sound right.', () => listen()],
             ['Publish', 'Ready to publish. You can also add a language first, at the top.', () => openPublish()]
         ];
+        const SECOND = () => (look.type === 'box' ? 'Drag from corner to corner around the second spot. Both stay in view.' : `${onTouch() ? 'Tap' : 'Click'} the second spot. Both stay in view.`);
         function renderSimple() {
             if (!simple) return;
             const order = inOrder();
@@ -3589,9 +3686,11 @@
             const from = (cue) => order.find(c => Math.abs(c.start - (cue.start || 0)) < 0.05)?.id || '';
             setHtml(el('picture-list'), mediaCues.map((cue, i) => `<div class="picture-row">${cue.type === 'image' && cue.src ? `<img src="${esc(normalizeMediaUrl(cue.src))}" alt="">` : `<span class="thumb">${esc(cue.type === 'image' ? 'empty' : cue.type)}</span>`}
                 <div>${mediaCues.length > 1 ? `<label for="pic-from-${i}">Shown from</label><select id="pic-from-${i}" data-from="${i}">${!cue.start ? '<option value="" selected>the beginning</option>' : ''}${order.filter(c => !(c.start === 0 && !cue.start)).map(c => `<option value="${esc(c.id)}" ${cue.start && c.id === from(cue) ? 'selected' : ''}>part ${order.indexOf(c) + 1}</option>`).join('')}${cue.start && !from(cue) ? `<option value="-" selected>${cue.start} seconds</option>` : ''}</select>` : `<span>${esc(cue.label || 'Picture')}</span><br>`}
-                <button type="button" id="pic-change-${i}" data-change="${i}" style="min-height:32px; padding:4px 10px">Change</button> ${mediaCues.length > 1 ? `<button type="button" id="pic-del-${i}" data-del="${i}" style="min-height:32px; padding:4px 10px">Remove</button>` : ''}</div></div>`).join(''));
+                <button type="button" id="pic-change-${i}" data-change="${i}" style="min-height:32px; padding:4px 10px">Change</button> ${mediaCues.length > 1 ? `<button type="button" id="pic-del-${i}" data-del="${i}" style="min-height:32px; padding:4px 10px">Remove</button>` : ''}
+                <label for="pic-credit-${i}" style="margin-top:8px">Credit, shown to visitors</label><input id="pic-credit-${i}" data-credit="${i}" type="text" style="margin:0" value="${esc(cue.credit)}" placeholder="Photographer, licence"></div></div>`).join(''));
             el('picture-file-btn').textContent = mediaCues.length ? 'Add another picture' : 'Choose a picture';
-            [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist']].forEach(([mine, real]) => { if (document.activeElement !== el(mine)) el(mine).value = el(real).value; });
+            el('picture-more').classList.toggle('hidden', mediaCues.length !== 1);
+            [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist'], ['simple-desc', 'meta-desc']].forEach(([mine, real]) => { if (document.activeElement !== el(mine)) el(mine).value = el(real).value; });
             el('simple-lang-wrap').classList.toggle('hidden', !!projectLanguages);
             setHtml(el('simple-lang'), Object.entries(LANGUAGE_NAMES).map(([c, name]) => `<option value="${c}" ${c === guideLang() ? 'selected' : ''}>${esc(name)}</option>`).join(''));
 
@@ -3622,23 +3721,31 @@
                 text.setAttribute('aria-label', `Text of part ${n}`);
                 card.showOld();
                 [['.p-split', 'Split part at the cursor', langBusy || clip.words.length < 2], ['.p-up', 'Move part up', i === 0], ['.p-down', 'Move part down', i === order.length - 1], ['.p-del', 'Delete part', false]].forEach(([c, label, off]) => { q(c).setAttribute('aria-label', `${label} (${n})`); q(c).title = label; q(c).disabled = off; });
-                q('.p-point').textContent = aiming ? 'Stop pointing' : view ? '✓ Points at it' : 'Point at it';
+                q('.p-point').textContent = aiming ? 'Stop pointing' : view ? (view.also ? '✓ Points at two spots' : '✓ Points at it') : 'Point at it';
+                q('.p-shows').textContent = !aiming && !view && order.some(c => focusOf(c)) ? 'Shows the whole picture' : '';
                 q('.p-point').classList.toggle('on', !!view || aiming);
                 q('.p-play').disabled = langBusy;
                 q('.p-aim').classList.toggle('hidden', !aiming);
-                q('.p-aim-set').classList.toggle('hidden', !aim);
                 q('.p-clear').classList.toggle('hidden', !aim);
+                q('.p-soft').textContent = aiming ? softNote() : '';
                 if (aiming) {
-                    q('.p-aim-hint').textContent = aim ? `Tap somewhere else to move it, or drag outwards to change its size.${onTouch() ? '' : ' With the picture selected, the arrow keys move it and + and − change its size.'}` : 'Tap what this part is about on the picture.';
+                    q('.p-spots').classList.toggle('hidden', !other);
+                    [0, 1].forEach(n => q(`.p-spot${n}`).setAttribute('aria-pressed', String(spot === n)));
+                    q('.p-more').classList.toggle('hidden', !aim || !!other || aim.type === 'none');
+                    q('.p-more').textContent = wanting ? 'No second spot' : 'Point at a second spot too';
+                    q('.p-aim-hint').textContent = wanting ? SECOND() : aim ? `Tap somewhere else to move it, or drag ${aim.type === 'box' ? 'from corner to corner to draw it again' : 'outwards to change its size'}.${onTouch() ? '' : ' With the picture selected, the arrow keys move it and + and − change its size.'}` : look.type === 'box' ? 'Drag from corner to corner around what this part is about.' : 'Tap what this part is about on the picture. For something long, such as an inscription, choose a box first.';
                     q('.p-done').textContent = aim ? 'Done, try it' : 'Cancel';
-                    if (aim) { q('.p-look').value = aim.type === 'none' ? 'none none' : `circle ${aim.effect}`; q('.p-zoom').value = aim.zoom; }
+                    q('.p-look').value = look.type === 'none' ? 'none none' : `${look.type} ${look.effect}`;
+                    [['.p-size-row', aim?.type === 'circle'], ['.p-box-row', aim?.type === 'box'], ['.p-zoom-row', aim]].forEach(([c, on]) => card.querySelectorAll(c).forEach(row => row.classList.toggle('hidden', !on)));
+                    if (aim) { q('.p-zoom').value = aim.zoom; q('.p-size').value = aim.radius; }
+                    if (aim?.type === 'box') { q('.p-w').value = aim.w; q('.p-h').value = aim.h; }
                 }
             });
             el('simple-text-label').textContent = order.length ? 'And then?' : 'What would you say in front of it?';
             el('simple-listen').disabled = !order.length;
             const banner = el('point-banner');
-            banner.classList.toggle('hidden', !pointing || !!aim);
-            banner.textContent = onTouch() ? 'Tap what this part is about' : 'Click what this part is about, or use the arrow keys';
+            banner.classList.toggle('hidden', !pointing || (!!aim && !wanting));
+            banner.textContent = wanting ? SECOND() : look.type === 'box' ? 'Drag from corner to corner around it' : onTouch() ? 'Tap what this part is about' : 'Click what this part is about, or use the arrow keys';
         }
         el('path').onclick = (e) => { const b = e.target.closest('button'); if (b) { STEPS[+b.id.slice(5)][2](); if (b.id === 'path-2') keysToPicture(); } };
         function listen() {
@@ -3653,7 +3760,7 @@
         }
         el('simple-listen').onclick = listen;
         ['play', 'pause'].forEach(ev => player.on(ev, () => { if (ev === 'play' && pointing) stopPointing(); el('simple-listen').textContent = player.paused ? 'Listen from the start' : 'Pause'; partCards.forEach(card => { card.querySelector('.p-play').textContent = !player.paused && card.clip === selectedClip && playUntil !== null ? 'Pause' : 'Play'; }); }));
-        [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist']].forEach(([mine, real]) => { el(mine).oninput = () => { el(real).value = el(mine).value; syncPlayerMetadata(); }; });
+        [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist'], ['simple-desc', 'meta-desc']].forEach(([mine, real]) => { el(mine).oninput = () => { el(real).value = el(mine).value; syncPlayerMetadata(); }; });
         el('simple-lang').onchange = (e) => { el('meta-lang').value = e.target.value; el('meta-lang').dispatchEvent(new Event('change')); };
         el('voice-try').onclick = tryVoice;
         player.on('play', () => { if (trying) stopTrying(); });
@@ -3668,6 +3775,7 @@
             const value = e.target.value, recorded = clips.some(c => voiceOf(c) === 'recording');
             if (['main', 'recording', 'mixed'].includes(value)) return;
             if ([...scriptVoice.options].some(o => o.value === value)) scriptVoice.value = value;
+            shareStyle({ voice: value });
             if (!clips.length) return;
             if (recorded && !confirm('This also replaces the voice you recorded. Continue?')) { el('simple-voice').dataset.html = ''; return renderSimple(); }
             voiceClips(inOrder(), value);
@@ -3676,6 +3784,7 @@
             const known = new Set(clips), last = inOrder().pop(), after = last && focusOf(last);
             const mostly = last && voiceOf(last);
             if (mostly && [...scriptVoice.options].some(o => o.value === mostly)) scriptVoice.value = mostly;
+            shareStyle({ voice: scriptVoice.value });
             addClips(el('simple-text'), true, scriptVoice.value);
             const first = inOrder().find(c => !known.has(c));
             if (!first) return;
@@ -3696,17 +3805,19 @@
         }
         function setPicture(src, name, mime) {
             const label = decodeURIComponent(name.split(/[\\/:]/).pop() || '').replace(/\.\w+$/, '').replace(/_/g, ' ') || 'Picture';
-            if (changingPicture >= 0 && mediaCues[changingPicture]) Object.assign(mediaCues[changingPicture], { src, label, type: kindOf(name, mime) });
+            let changed = mediaCues[changingPicture];
+            if (changed) { Object.assign(changed, { src, label, type: kindOf(name, mime) }); otherPicture(changed); }
             else {
                 const cue = { id: `cue-${Date.now()}`, type: kindOf(name, mime), label, src, muted: true, autoRotate: true };
                 const at = selectedClip && clips.includes(selectedClip) ? selectedClip.start : inOrder().find(c => !mediaCues.some(m => Math.abs((m.start || 0) - c.start) < 0.05))?.start;
-                mediaCues.push(cue);
+                mediaCues.push(changed = cue);
                 showFrom(cue, mediaCues.length === 1 ? 0 : at ?? Math.max(0, ...mediaCues.slice(0, -1).map(c => c.end || 0)));
             }
             changingPicture = -1;
             activeCueKey = '';
             renderMediaCues();
             scheduleSave();
+            findCredit(changed);
         }
         el('picture-file-btn').onclick = () => { changingPicture = -1; el('picture-file').click(); };
         el('picture-file').onchange = (e) => { const f = e.target.files[0]; if (f) setPicture(registerFile(f), f.name, f.type); e.target.value = ''; };
@@ -3723,6 +3834,7 @@
             if (del) { mediaCues.splice(+del, 1); activeCueKey = ''; renderMediaCues(); renderSimple(); sayDeleted('Picture'); el('picture-file-btn').focus({ preventScroll: true }); }
         };
         el('picture-list').onchange = (e) => {
+            if (e.target.dataset.credit) return setCredit(mediaCues[+e.target.dataset.credit], e.target.value);
             const cue = mediaCues[+e.target.dataset.from], clip = clips.find(c => c.id === e.target.value);
             if (!cue || !clip) return;
             showFrom(cue, clip.start);
@@ -3744,7 +3856,9 @@
                 const tracks = c === activeLang || !projectLanguages ? audioTracks : L.audioTracks || [];
                 return [c, clipsFromTiming(L.timing).filter(clip => saysOldText(clip, tracks.find(t => t.clip === clip.id))).length];
             }).filter(([, n]) => n);
-            el('publish-notes').innerHTML = [
+            const unnamed = () => mediaCues.filter(c => /^https?:/i.test(c.src) && !c.credit).length;
+            const writeNotes = (unnamed) => el('publish-notes').innerHTML = [
+                unnamed > 0 && `${count(unnamed, 'picture')} from another website without a credit. Its licence may ask you to name who made it: write it under Picture.`,
                 !mediaCues.some(c => c.src) && 'There is no picture yet.',
                 !el('meta-title').value.trim() && 'The guide has no title yet.',
                 silent && `${count(silent, 'part')} without a voice: visitors only read ${silent === 1 ? 'it' : 'them'}.`,
@@ -3752,6 +3866,8 @@
                 device && 'It is read by the voice of each visitor’s device, which differs from one to another.',
                 ...old.map(c => `${languageName(c)} is not up to date with the original.`)
             ].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
+            writeNotes(0);
+            if (unnamed()) findCredits().then(() => writeNotes(unnamed()));
             el('publish-link').disabled = uploads > 0;
             el('publish-link-note').textContent = uploads ? 'Not possible for this guide: a link has no room for uploaded files, recordings or natural voices.' : 'The guide travels inside the link itself. Nothing to download or upload.';
             if (!uploads) guideLink(publishedProject()).then(({ length }) => {
@@ -3941,6 +4057,8 @@
             if (!files.length) { el('rec-status').textContent = 'There are no sound files in it.'; return; }
             await addRecordings(files);
         };
+        el('series-prev').onclick = () => goToWork(-1);
+        el('series-next').onclick = () => goToWork(1);
         el('my-guides').onclick = async () => {
             if (flow) { el('flow-close').click(); if (flow) return; }
             closePublish();
@@ -3977,7 +4095,7 @@
         el('guide-list').onclick = async (e) => {
             const button = e.target.closest('button'), id = e.target.closest('li')?.dataset.id;
             if (!button) return;
-            if (button.classList.contains('g-open')) { if (await openGuide(id)) closeGuides(); return; }
+            if (button.classList.contains('g-open')) { if (await openGuide(id)) { closeGuides(); renderSeries(); } return; }
             const title = button.closest('li').querySelector('b').textContent;
             if (!confirm(`Delete “${title}” with its recordings and languages? This cannot be undone. Guides you have downloaded or put in a tour stay as they are.`)) return;
             if (id === guideId) { startBlank(); historyStack = []; historyIdx = -1; saveSnapshot(); }
@@ -4026,7 +4144,23 @@
         findStudio();
         await openEditLink();
         await openFromTour();
+        await renderSeries();
         window.addEventListener('hashchange', () => { openEditLink(); openFromTour(); });
+        // The tour page can put translations into the guide that is open here: show them, and do not save over them.
+        const TOUCHED = 'emuse_audioguide_touched';
+        let touched = localStorage.getItem(TOUCHED);
+        function takeTouched() {
+            const now = localStorage.getItem(TOUCHED);
+            if (now === touched) return false;
+            touched = now;
+            if (!now?.split(' ').includes(guideId)) return false;
+            clearTimeout(saveTimer);
+            autosaveReady = false;
+            location.reload();
+            return true;
+        }
+        window.addEventListener('storage', (e) => { if (e.key === TOUCHED) takeTouched(); });
+        window.addEventListener('pageshow', (e) => { if (e.persisted && !takeTouched()) renderSeries(); }); // back from the tour page
 
         // Multi-Track Timeline Logic
 

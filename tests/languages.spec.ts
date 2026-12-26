@@ -156,8 +156,9 @@ test('without automatic translation the texts can be typed in', async ({ page })
   await openProject(page);
   await page.click('#lang-add');
   await page.check('[name="tr-lang"][value="pl"]');
+  await expect(page.locator('#tr-who')).toContainText('Nothing here can translate into');
   await page.click('#tr-start');
-  await expect(page.locator('#studio-status')).toContainText('cannot translate by itself');
+  await expect(page.locator('#flow-check')).toContainText('Write the 7 texts below');
   const boxes = page.locator('.tr-text');
   await page.click('#flow-to-voice');
   await expect(page.locator('#studio-status')).toContainText('7 texts still to translate');

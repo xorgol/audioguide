@@ -689,8 +689,45 @@ export class VideoLayers {
   }
 }
 
+// The marker while the view moves on from keyframe k1 to k2. When the next one has no marker, this one stays on what it marks
+// instead of following the view. Undefined when it moves along with the view.
+export const markBetween = (k1, k2) => (k2.type === "none" && k1.type !== "none" ? { x: k1.x, y: k1.y, radius: k1.radius ?? 5, points: k1.points } : undefined);
+
+// A keyframe can mark a second spot, `also`: { type, x, y, radius, points }. It is there as long as the first one.
+export function alsoBetween(k1, k2, share) {
+  const a = k1.also, b = k2.also, mix = (p, q) => p + (q - p) * share;
+  if (!a || !b || a.type !== b.type || (a.points || []).length !== (b.points || []).length) return a;
+  return { ...a, x: mix(a.x, b.x), y: mix(a.y, b.y), radius: mix(a.radius ?? 5, b.radius ?? 5), points: (a.points || []).map((p, i) => ({ x: mix(p.x, b.points[i].x), y: mix(p.y, b.points[i].y) })) };
+}
+// Everything a state marks, one after the other.
+export const marksOf = (state) => [{ ...state, ...state.mark }, ...(state.also ? [{ ...state, ...state.also }] : [])];
+
+// How far a mark reaches, in percent of the picture: [left, right, top, bottom].
+function reach(s, aspect) {
+  if (s.type === "polygon" && s.points?.length > 2) {
+    const xs = s.points.map((p) => p.x), ys = s.points.map((p) => p.y);
+    return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  }
+  const rx = s.type === "circle" ? (s.radius ?? 5) / Math.sqrt(aspect) : 0, ry = rx * aspect;
+  return [s.x - rx, s.x + rx, s.y - ry, s.y + ry].map((v) => Math.max(0, Math.min(100, v)));
+}
+// Where to look: at x, y, or with two spots between them and no closer than shows both on this screen.
+// `ends`: [k1, k2, share] while the view moves from one keyframe to another.
+export function viewAt(state, stage, box) {
+  if (state.ends) {
+    const [k1, k2, share] = state.ends, a = viewAt(k1, stage, box), b = viewAt(k2, stage, box);
+    return { x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share, zoom: a.zoom + (b.zoom - a.zoom) * share };
+  }
+  const { x, y, zoom } = state, w = stage.clientWidth, h = stage.clientHeight;
+  if (!state.also || !w || !h) return { x, y, zoom };
+  const all = marksOf(state).map((s) => reach(s, w / h)), side = (i) => Math[i % 2 ? "max" : "min"](...all.map((r) => r[i])), [left, right, top, bottom] = [0, 1, 2, 3].map(side);
+  const most = 92 * Math.min(box.clientWidth / (w * Math.max(1, right - left)), box.clientHeight / (h * Math.max(1, bottom - top)));
+  return { x: (left + right) / 2, y: (top + bottom) / 2, zoom: Math.max(1, Math.min(zoom, most)) };
+}
+
 // Zoom in with x, y (percent) in the middle, but never past the edge of the picture.
-export function focusView({ x, y, zoom }, stage, box) {
+export function focusView(state, stage, box) {
+  const { x, y, zoom } = viewAt(state, stage, box);
   const shift = (at, size, room) => {
     const full = size * zoom;
     const most = full > room ? ((full - room) / (2 * full)) * 100 : 0;
@@ -698,6 +735,22 @@ export function focusView({ x, y, zoom }, stage, box) {
   };
   // translate() runs before scale(), so the offset is already multiplied by the zoom.
   return `scale(${zoom}) translate(${shift(x, stage.clientWidth, box.clientWidth)}%, ${shift(y, stage.clientHeight, box.clientHeight)}%)`;
+}
+
+// Whether subtitles at the bottom of the view would cover what is highlighted, while the top is free. `height`: what they take up there.
+export function subtitlesOnTop(states, stage, box, height) {
+  const { y, zoom } = states[0] ? viewAt(states[0], stage, box) : {}, tall = stage.clientHeight * zoom, room = box.clientHeight, aspect = stage.clientWidth / stage.clientHeight;
+  if (!tall || !room) return false;
+  const most = tall > room ? ((tall - room) / (2 * tall)) * 100 : 0, shift = Math.max(-most, Math.min(most, 50 - y)); // as in focusView
+  const ends = states.flatMap(marksOf).flatMap((s) => {
+    if (s.type === "polygon" && s.points?.length > 2) return s.points.map((p) => p.y);
+    if (s.type === "circle") return [-1, 1].map((d) => s.y + d * (s.radius ?? 5) * Math.sqrt(aspect));
+    if (s.type === "pointer") return [s.y, s.y + 3];
+    return zoom > 1.05 ? [s.y - 5, s.y + 5] : [];
+  }).map((at) => room / 2 + (tall * (at - 50 + shift)) / 100);
+  if (!ends.length) return false;
+  const low = Math.min(room, Math.max(...ends)) - (room - height), high = height - Math.max(0, Math.min(...ends));
+  return low > 0 && low > high + 8;
 }
 
 // Turn GitHub, Dropbox and Wikipedia page links into direct file links.

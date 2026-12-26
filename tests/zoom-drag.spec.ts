@@ -110,7 +110,8 @@ test('polygon handles can be dragged, and deleted with a double-click', async ({
   const points = [{ x: 40, y: 40 }, { x: 60, y: 40 }, { x: 60, y: 60 }, { x: 40, y: 60 }];
   await openEditor(page, project({ type: 'polygon', x: 50, y: 50, zoom: 1.5, points }));
   const centre = async (i: number) => {
-    const h = (await page.locator(`[data-pt-idx="${i}"]`).boundingBox())!;
+    let h: any = null; // the handles are drawn anew at times: ask again when one is just being replaced
+    await expect.poll(async () => (h = await page.locator(`[data-pt-idx="${i}"]`).boundingBox())).not.toBeNull();
     return [h.x + h.width / 2, h.y + h.height / 2] as const;
   };
   const b = await stageBox(page);

@@ -1,5 +1,5 @@
 // A tour: several finished guides as one website, each at a short address of its own.
-import { normalizeMediaUrl } from "./player.js?v=b1c8da75";
+import { normalizeMediaUrl } from "./player.js?v=286737cf";
 
 export const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toJs = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
@@ -58,7 +58,9 @@ export function findSame(stops, guide) {
 
 // A short address made from a title, different from the ones in use.
 export function slugFor(title, taken = []) {
-  const base = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").slice(0, 30).replace(/^-+|-+$/g, "") || "guide";
+  const words = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  // Long titles end at a whole word, and not at "to-the".
+  const base = words.length <= 30 ? words || "guide" : words.slice(0, 31).replace(/-[^-]*$/, "").replace(/(-[a-z]{1,3})+$/, "").slice(0, 30);
   let slug = base;
   for (let n = 2; taken.includes(slug); n++) slug = `${base}-${n}`;
   return slug;

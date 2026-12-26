@@ -32,6 +32,20 @@
         #stops .tools button { background: none; color: #444; min-width: 44px; padding: 4px; font-size: 1.05rem; }
         #stops .edit { padding: 10px 6px; font-size: 0.85rem; font-weight: bold; color: #2c5777; }
         #stops .tools button:disabled { color: #aaa; }
+        #stops .steps { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 0.78rem; }
+        #stops .steps span { border-radius: 4px; padding: 2px 7px; background: #f3e9d8; color: #6b3f00; }
+        #stops .steps .done { background: #e2f1ea; color: #14523c; }
+        #stops .where { font-size: 0.8rem; margin: 0 0 6px; }
+        #stops .where.yes { color: #14523c; }
+        #overall { font-weight: bold; }
+        #intake { border: 1px solid #c4d2df; background: #f3f7fa; border-radius: 8px; padding: 14px; margin: 0 0 14px; }
+        #intake select { font: inherit; font-size: 16px; min-height: 44px; border: 1px solid #858585; border-radius: 6px; padding: 6px 8px; margin-bottom: 12px; background: #fff; color: #333; }
+        fieldset { border: 1px solid #ccc; border-radius: 6px; margin: 0 0 12px; padding: 8px 12px; }
+        legend { font-size: 0.8rem; font-weight: bold; padding: 0 4px; }
+        #tr-langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+        #tr-langs label { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; font-size: 0.88rem; font-weight: normal; }
+        #tr-langs input { width: 18px; height: 18px; }
+        .plain { background: #666; }
         #status { font-weight: bold; color: #1f4e79; margin: 12px 0 0; }
         #status:empty { display: none; }
         #status.bad { color: #b91c1c; }
@@ -68,11 +82,30 @@
 
     <section aria-labelledby="h1">
         <h2 id="h1">1. The guides</h2>
-        <p>Add the guides in the order people meet them. You get them from the editor, with <b>Publish</b>. After editing one, add it again: it takes the place of the old one.</p>
+        <p>Start from a list of works, or add finished guides from the editor with <b>Publish</b>. Put them in the order people meet them. After editing one, add it again: it takes the place of the old one.</p>
+        <div class="row" style="margin-bottom:12px"><button id="intake-open" type="button" class="go" aria-expanded="false" aria-controls="intake">Start from a list of works</button></div>
+        <div id="intake" class="hidden">
+            <label for="works">One work on each line</label>
+            <textarea id="works" rows="6" aria-describedby="works-note" placeholder="https://en.wikipedia.org/wiki/…&#10;Bust of a young man"></textarea>
+            <p class="note" id="works-note">Paste links to pictures, titles, or rows from a spreadsheet whose first row names the columns: Title, Artist, Date, Material, Room, Picture, Credit, About. A link to a Wikimedia Commons category brings all its pictures.</p>
+            <div class="row" style="margin-bottom:12px"><button id="works-choose" type="button" class="plain">Choose pictures or a CSV file</button><span class="note" id="works-files" role="status"></span></div>
+            <input id="works-input" type="file" accept="image/*,.csv,.tsv,.txt,text/csv,text/plain" multiple hidden aria-label="Pictures or a CSV file">
+            <label for="works-lang">The guides are written in</label><select id="works-lang"></select>
+            <div class="row"><button id="works-make" type="button" class="go">Make the drafts</button><button id="works-cancel" type="button" class="plain">Cancel</button></div>
+        </div>
+        <p id="overall" class="hidden"></p>
+        <div id="renew-row" class="row hidden" style="margin-bottom:12px"><button id="renew" type="button" class="go"></button></div>
         <ol id="stops"></ol>
         <p class="note hidden" id="slug-note">Each QR code leads to the short address of its guide. You can change the order at any time, but after printing keep the addresses as they are.</p>
         <div class="row"><a class="button" href="editor.html#new">Make another guide</a><button id="add" type="button">Add downloaded guides</button></div>
         <input id="files" type="file" accept=".html,.htm,text/html" multiple hidden aria-label="Guides to add">
+        <details id="translate" class="hidden"><summary>Translate all the works</summary>
+            <p>One spreadsheet holds every text of every work, with a column for each language. Send it to a translator, then add it here: each translation goes to its place.</p>
+            <fieldset><legend>Languages to translate into</legend><div id="tr-langs"></div></fieldset>
+            <p class="note">What is still to translate is yellow, and what changed in the original since is orange. A language already there comes with its translations.</p>
+            <div class="row"><button id="tr-get" type="button">Download the texts</button><button id="tr-put" type="button">Add the translated file</button></div>
+            <input id="tr-file" type="file" accept=".xlsx,.csv,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden aria-label="Translated file">
+        </details>
     </section>
 
     <section aria-labelledby="h2">
@@ -109,41 +142,27 @@
 </main>
 
 <script type="module">
-import { normalizeMediaUrl } from './player.js?v=b1c8da75';
+import { normalizeMediaUrl } from './player.js?v=286737cf';
 import { qrSvg } from './qr.js?v=0e3a0eab';
-import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=557629db';
+import { LANGUAGE_NAMES, STORED_PREFIX, browserLanguage, fileDbRun, newFileId, shelfRun } from './shelf.js?v=49e34119';
+import { guidePage } from './page.js?v=28084ea1';
+import { readSheet, writeSheet } from './sheet.js?v=f4d9a9bc';
+import { addTranslations, inOriginal, matchOriginals, readTranslations, translationTable, versionsOf } from './translate.js?v=961ced1b';
+import { clock, draftOf, parseWorks, progressOf, stampOf, titleFrom } from './series.js?v=b4f12e87';
+import { aboutPicture, categoryPictures, fetchMedia } from './media.js?v=43579353';
+import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=4f677a74';
 
 const el = (id) => document.getElementById(id);
 let tour = { title: '', about: '', address: '', scan: 'Scan to listen', stops: [] };
 
-let lastAdded = '';
+let last = null; // the stop added last
+let drafts = new Map(); // what this browser keeps of the guides of the tour: id -> { project, savedAt }
+const ready = () => tour.stops.filter((s) => !s.draft);
+
 function say(text, bad = false) { el('status').textContent = text; el('status').classList.toggle('bad', bad); }
 async function save() {
     try { await stored.put('info', tour); }
     catch { say('This browser could not keep the tour. Download the website before closing the page.', true); }
-}
-
-const asDataUrl = (blob) => new Promise((yes, no) => { const r = new FileReader(); r.onload = () => yes(r.result); r.onerror = no; r.readAsDataURL(blob); });
-// Wikipedia's links to files do not let other pages copy them, but it tells the direct address, which does.
-async function directAddress(src) {
-    const wiki = src.match(/^https:\/\/([a-z-]+\.(?:wikipedia|wikimedia)\.org)\/wiki\/Special:FilePath\/([^?#]+)/i);
-    if (!wiki) return src;
-    const query = new URLSearchParams({ action: 'query', titles: `File:${decodeURIComponent(wiki[2])}`, prop: 'imageinfo', iiprop: 'url', iiurlwidth: 3840, format: 'json', formatversion: 2, origin: '*' });
-    const info = (await (await fetch(`https://${wiki[1]}/w/api.php?${query}`)).json()).query.pages[0].imageinfo[0];
-    return info.thumburl || info.url;
-}
-async function fetchMedia(src, isPicture) {
-    const res = await fetch(await directAddress(src), { signal: AbortSignal.timeout(60000) });
-    if (!res.ok) return null;
-    let blob = await res.blob();
-    if (isPicture && blob.size > 4e6 && !/svg|gif/.test(blob.type)) { // enough to zoom in, without filling the visitor's phone
-        const img = await createImageBitmap(blob), scale = Math.min(1, 3000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const smaller = await new Promise((done) => c.toBlob(done, 'image/jpeg', 0.85));
-        if (smaller && smaller.size < blob.size) blob = smaller;
-    }
-    return asDataUrl(blob);
 }
 
 // A small copy of the picture for the welcome page. Sites that do not allow copies keep it as a link.
@@ -162,47 +181,75 @@ async function thumbnail(src) {
     } catch { return /^https?:/i.test(url) ? url : ''; }
 }
 
-async function addGuide(html, name) {
+// The guides as they are in the editor, to say how far they are and what changed since they were added.
+async function readDrafts() {
+    drafts = new Map();
+    for (const { id } of tour.stops) {
+        const rec = id && await shelfRun('readonly', (s) => s.get(id)).catch(() => null);
+        if (rec) drafts.set(id, JSON.parse(rec.snap));
+    }
+}
+async function addGuide(html, name, fromEditor = false) {
     if (!readGuide(html)) return `“${name}” is not a guide downloaded from the editor.`;
     const copied = await copyLinksIn(html, fetchMedia), guide = readGuide(copied.html);
     html = copied.html;
     const { picture, ...about } = guide, found = findSame(tour.stops, guide);
     const same = found && (found.sure || confirm(`“${found.stop.title}” is already in the tour. Is this a new version of it?\n\nOK: replace it. Its address and QR code stay the same.\nCancel: add this one as another guide.`)) ? found.stop : null;
     const stop = { ...about, bytes: html.length, online: copied.missing.length, slug: same ? same.slug : slugFor(guide.title, tour.stops.map((s) => s.slug)), thumb: await thumbnail(picture) };
+    if (same?.source) stop.source = same.source;
+    const kept = fromEditor && guide.id && await shelfRun('readonly', (s) => s.get(guide.id)).catch(() => null);
+    if (kept) stop.made = stampOf(JSON.parse(kept.snap));
     try { await stored.put(`guide:${stop.slug}`, new Blob([html], { type: 'text/html' })); }
     catch { return `There is no room in this browser for “${guide.title}”.`; }
-    lastAdded = stop.title;
+    last = stop;
     if (same) tour.stops[tour.stops.indexOf(same)] = stop; else tour.stops.push(stop);
     await save();
+    await readDrafts();
     render();
     return '';
 }
 
+const changed = (s) => !s.draft && !!s.made && drafts.has(s.id) && stampOf(drafts.get(s.id)) !== s.made;
+function progressLines(s) {
+    const project = drafts.get(s.id), where = s.draft ? 'Not in the tour yet' : changed(s) ? 'Changed since you added it' : 'In the tour';
+    const steps = project ? progressOf(project).steps.map((t) => `<span class="${t.done ? 'done' : ''}">${t.done ? '✓ ' : ''}${esc(t.text)}</span>`).join(' ') : '';
+    return `<p class="where ${where === 'In the tour' ? 'yes' : ''}">${where}</p>${steps ? `<p class="steps">${steps}</p>` : ''}`;
+}
 function render(focus) {
+    const seconds = tour.stops.reduce((n, s) => n + (drafts.has(s.id) ? progressOf(drafts.get(s.id)).seconds : 0), 0);
+    el('overall').textContent = `${ready().length} of ${tour.stops.length} works are in the tour.${seconds ? ` What is written so far lasts ${clock(seconds)}.` : ''}`;
+    el('overall').classList.toggle('hidden', !tour.stops.length || !tour.stops.some((s) => s.draft));
     el('stops').innerHTML = tour.stops.map((s, i) => `<li data-i="${i}">
         ${s.thumb ? `<img src="${esc(s.thumb)}" alt="">` : '<span class="none"></span>'}
         <div class="about"><div class="title">${i + 1}. ${esc(s.title)}</div>
-            <div class="langs">${esc(Object.keys(s.labels).length ? Object.values(s.labels).join(', ') : s.main.toUpperCase())}</div>
+            <div class="langs">${esc(Object.keys(s.labels).length ? Object.values(s.labels).join(', ') : LANGUAGE_NAMES[s.main] || s.main.toUpperCase())}</div>
+            ${progressLines(s)}
             ${s.online ? `<p class="note"><b>Needs a connection:</b> ${s.online === 1 ? 'one file is' : `${s.online} files are`} on another website that does not allow copies. Upload ${s.online === 1 ? 'it' : 'them'} in the editor instead.</p>` : ''}
             <label for="slug-${i}">Short address</label><input id="slug-${i}" class="slug" type="text" value="${esc(s.slug)}" autocapitalize="none" spellcheck="false"></div>
         <div class="tools"><a class="edit" href="editor.html#stop=${s.slug}" aria-label="Edit ${esc(s.title)}">Edit</a><button type="button" class="up" aria-label="Move ${esc(s.title)} up" ${i ? '' : 'disabled'}>↑</button><button type="button" class="down" aria-label="Move ${esc(s.title)} down" ${i < tour.stops.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="remove" aria-label="Remove ${esc(s.title)}">×</button></div></li>`).join('');
     if (focus) { const li = el('stops').children[focus[0]]; (li.querySelector(`.${focus[1]}:not(:disabled)`) || li.querySelector('.up:not(:disabled), .down:not(:disabled)'))?.focus(); }
+    const renewed = tour.stops.filter(changed).length;
+    el('renew-row').classList.toggle('hidden', !renewed);
+    el('renew').textContent = `Update ${renewed === 1 ? 'the changed work' : `the ${renewed} changed works`} in the tour`;
+    renderTranslate();
     el('slug-note').classList.toggle('hidden', !tour.stops.length);
-    el('download').disabled = !tour.stops.length;
-    el('download-note').classList.toggle('hidden', !!tour.stops.length);
+    const missing = tour.stops.length - ready().length;
+    el('download').disabled = !ready().length;
+    el('download-note').textContent = !ready().length ? 'Add a guide first.' : missing ? `${missing === 1 ? 'One work is' : `${missing} works are`} not in the tour yet, and will be left out.` : '';
     renderLabels();
 }
 function renderLabels() {
     const base = siteAddress(tour.address);
     let problem = tour.address.trim() && !base ? 'This does not look like a web address.' : '';
     el('labels').innerHTML = '';
-    if (base && tour.stops.length) {
+    const stops = ready(), missing = tour.stops.length - stops.length;
+    if (base && stops.length) {
         try {
-            el('labels').innerHTML = tour.stops.map((s, i) => { const url = `${base}${s.slug}/`; return `<div class="label">${qrSvg(url)}<div><div class="n">${i + 1}</div><div class="t">${esc(s.title)}</div><div class="s">${esc(tour.scan)}</div><div class="u">${esc(url)}</div></div></div>`; }).join('');
-            el('labels').querySelectorAll('svg').forEach((svg, i) => { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `QR code for ${tour.stops[i].title}`); });
+            el('labels').innerHTML = stops.map((s, i) => { const url = `${base}${s.slug}/`; return `<div class="label">${qrSvg(url)}<div><div class="n">${i + 1}</div><div class="t">${esc(s.title)}</div><div class="s">${esc(tour.scan)}</div><div class="u">${esc(url)}</div></div></div>`; }).join('');
+            el('labels').querySelectorAll('svg').forEach((svg, i) => { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `QR code for ${stops[i].title}`); });
         } catch (err) { problem = err.message; }
     }
-    el('address-note').textContent = problem || (!base ? 'The codes appear here when you have written it.' : !tour.stops.length ? 'Add a guide first.' : 'Scan one with your phone before printing them all, to check that the guide opens.');
+    el('address-note').textContent = problem || (!base ? 'The codes appear here when you have written it.' : !stops.length ? 'Add a guide first.' : (missing ? `Better wait before printing: ${missing === 1 ? 'one work is' : `${missing} works are`} not in the tour yet, and adding ${missing === 1 ? 'it' : 'them'} can change the numbers. ` : '') + 'Scan one with your phone before printing them all, to check that the guide opens.');
     el('print').disabled = !el('labels').children.length;
 }
 
@@ -211,7 +258,9 @@ el('stops').onclick = async (e) => {
     if (!button) return;
     const i = +button.closest('li').dataset.i, stop = tour.stops[i];
     if (button.className === 'remove') {
-        if (!confirm(`Remove “${stop.title}” from the tour? Its QR code will stop working when you update the website.`)) return;
+        const untouched = stop.draft && drafts.has(stop.id) && !drafts.get(stop.id).timing;
+        if (!confirm(untouched ? `Delete the draft “${stop.title}”? Nothing is written in it yet.` : stop.draft ? `Remove “${stop.title}” from the tour? The guide stays in My guides.` : `Remove “${stop.title}” from the tour? Its QR code will stop working when you update the website.`)) return;
+        if (untouched) await shelfRun('readwrite', (s) => s.delete(stop.id)).catch(() => {});
         tour.stops.splice(i, 1);
         await save();
         await stored.remove(`guide:${stop.slug}`);
@@ -230,7 +279,7 @@ el('stops').onchange = async (e) => {
     if (!e.target.value.trim()) { e.target.value = old; return; }
     const slug = slugFor(e.target.value, tour.stops.filter((s) => s !== stop).map((s) => s.slug));
     if (slug !== old) {
-        await stored.put(`guide:${slug}`, await stored.get(`guide:${old}`));
+        if (!stop.draft) await stored.put(`guide:${slug}`, await stored.get(`guide:${old}`));
         stop.slug = slug;
         await save();
         await stored.remove(`guide:${old}`);
@@ -252,12 +301,12 @@ el('download').onclick = async () => {
     el('download').disabled = true;
     say('Making the website…');
     try {
-        const site = { ...tour, version: Date.now().toString(36), bytes: tour.stops.reduce((n, s) => n + s.bytes, 0) };
+        const site = { ...tour, stops: ready(), version: Date.now().toString(36), bytes: ready().reduce((n, s) => n + s.bytes, 0) };
         const files = ['index.html', 'sw.js', 'version.txt'].map((name, i) => ({ name, blob: new Blob([[welcomePage(site), TOUR_WORKER, site.version][i]]) }));
-        for (const [i, s] of tour.stops.entries()) {
+        for (const [i, s] of site.stops.entries()) {
             const page = await stored.get(`guide:${s.slug}`);
             if (!page) throw new Error(`“${s.title}” is missing. Remove it and add it again.`);
-            files.push({ name: `${s.slug}/index.html`, blob: new Blob([stopPage(await page.text(), tour, i)]) });
+            files.push({ name: `${s.slug}/index.html`, blob: new Blob([stopPage(await page.text(), site, i)]) });
         }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(await zip(files));
@@ -270,18 +319,200 @@ el('download').onclick = async () => {
 };
 el('print').onclick = () => window.print();
 
+// Guides that changed since they were added: their pages are made again here, as the editor does.
+async function readStored(sources) {
+    const data = {}, failed = [];
+    for (const src of new Set(sources)) {
+        try {
+            const blob = src.startsWith(STORED_PREFIX) ? (await fileDbRun('readonly', (s) => s.get(src.slice(STORED_PREFIX.length)))).blob : await fetch(src).then((r) => { if (!r.ok) throw new Error(); return r.blob(); });
+            data[src] = await new Promise((yes, no) => { const r = new FileReader(); r.onload = () => yes(r.result); r.onerror = no; r.readAsDataURL(blob); });
+        } catch { failed.push(src); }
+    }
+    return { data, failed };
+}
+el('renew').onclick = async () => {
+    const list = tour.stops.filter(changed), notes = [];
+    el('renew').disabled = true;
+    for (const [i, stop] of list.entries()) {
+        say(`Updating ${i + 1} of ${list.length}…`);
+        try {
+            const { html, failed, names } = await guidePage(inOriginal(drafts.get(stop.id)), (src) => src.startsWith(STORED_PREFIX), readStored);
+            if (failed.length) { notes.push(`“${stop.title}” was not updated: ${failed.map((f) => names[f] || f).join(', ')} could not be read.`); continue; }
+            const note = await addGuide(html, stop.title, true);
+            if (note) notes.push(note);
+        } catch (err) { notes.push(`“${stop.title}” was not updated: ${err.message}.`); }
+    }
+    el('renew').disabled = false;
+    const left = notes.length, done = list.length - left;
+    say(`${done === 1 ? 'One work was' : `${done} works were`} updated in the tour. ${notes.join(' ')}`, left > 0);
+};
+
+// Every text of the series in one spreadsheet, and the translations back into the guides.
+const written = () => tour.stops.filter((s) => drafts.get(s.id)?.timing).map((s) => ({ title: s.title, project: drafts.get(s.id) }));
+function renderTranslate() {
+    const works = written(), versions = works.map((w) => versionsOf(w.project));
+    el('translate').classList.toggle('hidden', !works.length);
+    const originals = new Set(versions.map((v) => v.from)), there = new Set(versions.flatMap((v) => Object.keys(v.others))), was = new Set([...el('tr-langs').querySelectorAll(':checked')].map((c) => c.value));
+    const codes = [...there, ...Object.keys(LANGUAGE_NAMES).filter((c) => !there.has(c) && !(originals.size === 1 && originals.has(c)))];
+    el('tr-langs').innerHTML = codes.map((c) => `<label><input type="checkbox" value="${esc(c)}" ${there.has(c) || was.has(c) ? 'checked' : ''}>${esc(LANGUAGE_NAMES[c] || c)}</label>`).join('');
+}
+el('tr-get').onclick = async () => {
+    const codes = [...el('tr-langs').querySelectorAll(':checked')].map((c) => c.value), works = written();
+    if (!codes.length) { say('Choose at least one language to translate into.', true); return el('tr-langs').querySelector('input').focus(); }
+    const { head, rows } = translationTable(works, codes), todo = rows.reduce((n, row) => n + row.filter((c) => c.state === 'todo' || c.state === 'changed').length, 0);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await writeSheet(tour.title.trim() || 'Texts', head, rows, [24, 16, 60, ...codes.map(() => 60), 10]));
+    a.download = `${slugFor(tour.title.trim() || 'tour')}-texts.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const missing = tour.stops.length - works.length;
+    say(`The texts of ${works.length === 1 ? 'one work are' : `${works.length} works are`} in your downloads, with ${todo} to translate.${missing ? ` ${missing === 1 ? 'One work is' : `${missing} works are`} not in it: nothing is written yet, or the guide is not kept in this browser.` : ''}`);
+};
+el('tr-put').onclick = () => el('tr-file').click();
+el('tr-file').onchange = async () => {
+    const files = [...el('tr-file').files], notes = [], touched = new Set(), languages = new Set();
+    el('tr-file').value = '';
+    let done = 0, old = 0, lost = 0;
+    say('Adding the translations…');
+    for (const file of files) {
+        try {
+            const found = readTranslations(await readSheet(file));
+            if (!found) { notes.push(`“${file.name}” was not used: it is not a file of texts from this page, or its hidden last column is gone.`); continue; }
+            for (const [id, byLanguage] of Object.entries(found)) {
+                const rec = await shelfRun('readonly', (s) => s.get(id));
+                if (!rec) { lost++; continue; }
+                let project = JSON.parse(rec.snap), here = 0;
+                for (const [code, items] of Object.entries(byLanguage)) {
+                    const result = addTranslations(project, code, matchOriginals(project, items));
+                    ({ project } = result);
+                    here += result.done; old += result.old;
+                    if (result.done) languages.add(LANGUAGE_NAMES[code] || code);
+                }
+                if (!here) continue;
+                const snap = JSON.stringify(project);
+                await shelfRun('readwrite', (s) => s.put({ ...rec, snap, langs: Object.keys(project.languages), savedAt: Date.now() }));
+                try { if (JSON.parse(localStorage.getItem('emuse_audioguide_autosave') || '{}').id === id) localStorage.setItem('emuse_audioguide_autosave', snap); } catch { /* the editor keeps its own copy */ }
+                done += here;
+                touched.add(id);
+            }
+        } catch (err) { notes.push(`“${file.name}” could not be read: ${err.message}.`); }
+    }
+    if (touched.size) localStorage.setItem('emuse_audioguide_touched', `${Date.now()} ${[...touched].join(' ')}`); // for an editor that has one of them open
+    await readDrafts();
+    render();
+    if (lost) notes.push(`${lost === 1 ? 'One guide in the file is' : `${lost} guides in the file are`} not in this browser.`);
+    if (old) notes.push(`${old === 1 ? 'One recorded voice still says' : `${old} recorded voices still say`} the old text: record ${old === 1 ? 'it' : 'them'} again.`);
+    const good = done ? `${done} ${done === 1 ? 'text was' : 'texts were'} added or changed in ${touched.size === 1 ? 'one work' : `${touched.size} works`} (${[...languages].join(', ')}).` : 'Nothing new was found in the file.';
+    say([good, ...notes].join(' '), !done);
+};
+
+// A list of works becomes a draft guide of each, in this browser and in the tour, for the editor to go on with.
+let chosen = []; // pictures from this device
+el('works-lang').innerHTML = Object.entries(LANGUAGE_NAMES).map(([code, name]) => `<option value="${code}">${esc(name)}</option>`).join('');
+function showIntake(on) {
+    el('intake').classList.toggle('hidden', !on);
+    el('intake-open').setAttribute('aria-expanded', on);
+    if (on) { el('works-lang').value = tour.stops.at(-1)?.main || browserLanguage(); el('works').focus(); } else el('intake-open').focus();
+}
+const tellChosen = () => { el('works-files').textContent = chosen.length ? `${chosen.length} ${chosen.length === 1 ? 'picture' : 'pictures'} chosen` : ''; };
+el('intake-open').onclick = () => showIntake(el('intake').classList.contains('hidden'));
+el('works-cancel').onclick = () => { el('works').value = ''; chosen = []; tellChosen(); showIntake(false); };
+el('works-choose').onclick = () => el('works-input').click();
+el('works-input').onchange = async () => {
+    const files = [...el('works-input').files];
+    el('works-input').value = '';
+    for (const file of files) {
+        if (/^image\//.test(file.type)) chosen.push(file);
+        else el('works').value = [el('works').value.trim(), (await file.text()).replace(/^\uFEFF/, '').trim()].filter(Boolean).join('\n');
+    }
+    tellChosen();
+};
+async function keepPicture(file) {
+    const id = newFileId();
+    await fileDbRun('readwrite', (s) => s.put({ blob: file, savedAt: Date.now() }, id));
+    return STORED_PREFIX + id;
+}
+async function makeDrafts() {
+    const language = el('works-lang').value, { works, ignored } = parseWorks(el('works').value), notes = [], list = [];
+    if (!works.length && !chosen.length) return say('Write or paste the works first, or choose their pictures.', true);
+    say('Reading the list…');
+    for (const work of works) {
+        const inside = await categoryPictures(work.picture).catch(() => []);
+        if (!inside) { list.push(work); continue; }
+        if (!inside.length) { notes.push(`No pictures were found at ${work.picture}.`); continue; }
+        if (inside.length > 12 && !confirm(`This category has ${inside.length === 100 ? 'at least 100' : inside.length} pictures. Make a draft guide of each?`)) continue;
+        list.push(...inside.map((picture) => ({ picture })));
+    }
+    // Pictures from this device: by the name that a row gives, else each is a work of its own.
+    const files = [...chosen], sameName = (a, b) => a.split(/[\\/]/).pop().toLowerCase() === b.toLowerCase();
+    for (const work of list) {
+        if (!work.picture || /^https?:/i.test(work.picture)) continue;
+        const i = files.findIndex((f) => sameName(work.picture, f.name));
+        if (i < 0) { notes.push(`The picture “${work.picture}” is missing: add it in the editor.`); work.title ||= titleFrom(work.picture); work.picture = ''; }
+        else [work.file] = files.splice(i, 1);
+    }
+    list.push(...files.map((file) => ({ file, picture: file.name })));
+    const known = new Set(tour.stops.map((s) => s.source).filter(Boolean)), fresh = [];
+    for (const work of list) {
+        work.source = work.file ? `${work.file.name} ${work.file.size}` : normalizeMediaUrl(work.picture) || work.title;
+        if (known.has(work.source)) continue;
+        known.add(work.source);
+        fresh.push(work);
+    }
+    if (fresh.length < list.length) notes.push(`${list.length - fresh.length} already in the list ${list.length - fresh.length === 1 ? 'was' : 'were'} left as ${list.length - fresh.length === 1 ? 'it is' : 'they are'}.`);
+    if (ignored.length) notes.push(`These columns were not used: ${ignored.join(', ')}.`);
+    // A few at a time: Wikipedia is asked about each picture.
+    let done = 0;
+    const waiting = [...fresh];
+    await Promise.all([1, 2, 3, 4].map(async () => {
+        for (let work; (work = waiting.shift());) {
+            const about = !work.file && await aboutPicture(work.picture, language).catch(() => null);
+            if (about) { if (!work.credit) Object.assign(work, { credit: about.credit, creditUrl: about.creditUrl }); work.described = !work.about && !!about.description; work.about ||= about.description; }
+            const local = work.file && URL.createObjectURL(work.file);
+            work.thumb = await thumbnail(local || about?.small || work.picture);
+            if (local) URL.revokeObjectURL(local);
+            say(`Making the drafts: ${++done} of ${fresh.length}…`);
+        }
+    }));
+    let made = 0;
+    try {
+        for (const work of fresh) {
+            const title = work.title || titleFrom(work.picture) || 'Untitled', picture = work.file ? await keepPicture(work.file) : work.picture;
+            const project = draftOf({ ...work, title, picture }, language);
+            await shelfRun('readwrite', (s) => s.put({ id: project.id, snap: JSON.stringify(project), title, langs: [language], savedAt: Date.now() }));
+            tour.stops.push({ draft: true, id: project.id, title, main: language, titles: { [language]: title }, labels: {}, source: work.source, slug: slugFor(title, tour.stops.map((s) => s.slug)), thumb: work.thumb, bytes: 0, online: 0 });
+            made++;
+        }
+    } catch { notes.unshift('This browser has no more room.'); }
+    await save();
+    await readDrafts();
+    render();
+    if (fresh.some((w) => w.described)) notes.push('Their descriptions come from Wikimedia and are shown to visitors: check them.');
+    if (made) { el('works').value = ''; chosen = []; tellChosen(); showIntake(false); }
+    say(`${made === 1 ? 'One draft was made' : `${made} drafts were made`}. ${made ? 'Press Edit on the first to write it; from there, go on to the next. ' : ''}${notes.join(' ')}`, !made);
+}
+el('works-make').onclick = async () => {
+    el('works-make').disabled = true;
+    try { await makeDrafts(); } catch (err) { say(`The drafts could not be made: ${err.message}`, true); }
+    el('works-make').disabled = false;
+};
+
 try { tour = { ...tour, ...await stored.get('info') }; } catch { say('This browser does not let the page keep anything: finish the tour in one go.', true); }
 ['title', 'about', 'address', 'scan'].forEach((id) => { el(id).value = tour[id]; });
+await readDrafts();
 render();
 try {
     const incoming = await stored.get('incoming');
     if (incoming) {
         await stored.remove('incoming');
-        const note = await addGuide(await incoming.text(), 'The guide');
-        say(note || `“${lastAdded}” is in the tour. Add another one, or go on below.`, !!note);
+        const note = await addGuide(await incoming.text(), 'The guide', true), next = !note && location.hash === '#next' && tour.stops[tour.stops.indexOf(last) + 1];
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        if (next) location.href = `editor.html#stop=${encodeURIComponent(next.slug)}`;
+        say(note || `“${last.title}” is in the tour. Add another one, or go on below.`, !!note);
     }
 } catch { say('The guide from the editor could not be added. Download it there, then add it here.', true); }
 window.ready = true;
+window.addEventListener('pageshow', async (e) => { if (e.persisted) { await readDrafts(); render(); } }); // back from the editor
 </script>
 </body>
 </html>

@@ -96,6 +96,8 @@
         pointer-events: none;
       }
 
+      #subtitle-overlay.on-top { bottom: auto; top: 20px; }
+
       .subtitle-text {
         font-size: 1.5rem;
         font-weight: bold;
@@ -164,6 +166,8 @@
         font-weight: bold;
       }
 
+      .credit { margin: 6px 0 0; font-size: 0.8rem; }
+      .credit a { color: #1f4e79; }
       .hidden { display: none !important; }
 
       @media (prefers-reduced-motion: reduce) { .artwork-layer, .word { transition: none; } }
@@ -228,7 +232,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=b1c8da75";
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, markBetween, alsoBetween, marksOf, subtitlesOnTop, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=286737cf";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -452,7 +456,7 @@
               const st = {
                 type: k1.type, color: k1.color, alpha: k1.alpha, thickness: k1.thickness, effect: k1.effect,
                 x: lerp(k1.x, k2.x, alpha), y: lerp(k1.y, k2.y, alpha), zoom: lerp(k1.zoom, k2.zoom, alpha),
-                radius: lerp(k1.radius ?? 5, k2.radius ?? 5, alpha),
+                radius: lerp(k1.radius ?? 5, k2.radius ?? 5, alpha), mark: markBetween(k1, k2), also: alsoBetween(k1, k2, alpha), ends: k1.also || k2.also ? [k1, k2, alpha] : undefined,
                 cameraOrbit: alpha < 0.5 ? k1.cameraOrbit : (k2.cameraOrbit || k1.cameraOrbit),
                 cameraTarget: alpha < 0.5 ? k1.cameraTarget : (k2.cameraTarget || k1.cameraTarget)
               };
@@ -465,12 +469,20 @@
           renderFrame(activeStates);
         };
 
+        // Subtitles go to the top while they would cover what is highlighted.
+        let shownStates = [];
+        const placeSubtitles = () => {
+          const topTaken = !textOverlay.classList.contains('hidden') && textOverlay.classList.contains('pos-top');
+          subOverlay.classList.toggle('on-top', !topTaken && activeMediaType !== 'model3d' && subContainer.textContent !== '' && subtitlesOnTop(shownStates, artworkStage, imageContainer, subOverlay.offsetHeight + 40));
+        };
         let frameIsPlain = true; // no zoom, effect or marker applied
         const renderFrame = (statesInput) => {
           const states = Array.isArray(statesInput) ? statesInput.filter(Boolean) : (statesInput ? [statesInput] : []);
           const bgLayer = isVideoMode ? artworkBgVid : artworkBgImg;
           const fgLayer = isVideoMode ? artworkFgVid : artworkFgImg;
 
+          shownStates = states;
+          placeSubtitles();
           if (states.length === 0) {
             if (!frameIsPlain) {
               frameIsPlain = true;
@@ -501,7 +513,7 @@
           clip.setAttribute("clipPathUnits", "objectBoundingBox");
           let hasClip = false;
 
-          states.forEach((s) => {
+          states.flatMap(marksOf).forEach((s) => {
             const rad = s.radius ?? 5;
             const rx = (rad / Math.sqrt(stageAspect)).toFixed(2);
             const ry = (rad * Math.sqrt(stageAspect)).toFixed(2);
@@ -629,6 +641,34 @@
           return extra;
         };
 
+        // A guide without a title or an artist must not show those of the demo, which this page starts with.
+        function writeNames(title, artist) {
+          document.getElementById('artwork-title').textContent = title || 'Audioguide';
+          document.getElementById('artwork-artist').textContent = artist || '';
+          document.title = title ? `${title} | E-MUSE` : 'Audioguide | E-MUSE';
+        }
+
+        // About the artwork, and whom the pictures are by.
+        const infoBtn = document.getElementById('toggle-info'), infoDrawer = document.getElementById('info-drawer');
+        const showInfo = (on) => { infoDrawer.classList.toggle('hidden', !on); infoBtn.setAttribute('aria-expanded', on); };
+        infoBtn.onclick = () => showInfo(infoDrawer.classList.contains('hidden'));
+        window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !infoDrawer.classList.contains('hidden')) { showInfo(false); infoBtn.focus(); } });
+        function writeInfo(description, pictures) {
+          infoDrawer.textContent = description || '';
+          const said = new Set();
+          (Array.isArray(pictures) ? pictures : []).forEach(({ credit, creditUrl, label }) => {
+            if (typeof credit !== 'string' || !credit.trim() || said.has(label + credit)) return;
+            said.add(label + credit);
+            const line = document.createElement('p'), linked = /^https?:\/\//i.test(creditUrl || ''), who = document.createElement(linked ? 'a' : 'span');
+            line.className = 'credit';
+            who.textContent = credit;
+            if (linked) Object.assign(who, { href: creditUrl, target: '_blank', rel: 'noopener' });
+            line.append(label ? `${label}: ` : '', who);
+            infoDrawer.appendChild(line);
+          });
+          infoBtn.classList.toggle('hidden', !infoDrawer.hasChildNodes());
+        }
+
         async function init() {
           try {
             const normalizeKf = (k) => ({
@@ -646,7 +686,8 @@
               points: Array.isArray(k.points) ? k.points : [],
               cameraOrbit: k.cameraOrbit || '',
               cameraTarget: k.cameraTarget || '',
-              home: k.home
+              home: k.home,
+              also: k.also
             });
 
             let projectData = window.__EMBEDDED_PROJECT__ || null;
@@ -668,24 +709,10 @@
             if (projectData) {
               if (projectData.metadata) {
                 const m = projectData.metadata;
-                if (m.title) {
-                  document.getElementById('artwork-title').textContent = m.title;
-                  document.title = `${m.title} | E-MUSE`;
-                }
-                if (m.artist) {
-                  document.getElementById('artwork-artist').textContent = m.artist;
-                }
+                writeNames(m.title, m.artist);
                 player.setMeta({ title: m.title, artist: m.artist });
                 if (m.language) setPageLanguage(m.language);
-                if (m.description) {
-                  const infoBtn = document.getElementById('toggle-info');
-                  const infoDrawer = document.getElementById('info-drawer');
-                  infoDrawer.textContent = m.description;
-                  infoBtn.classList.remove('hidden');
-                  const showInfo = (on) => { infoDrawer.classList.toggle('hidden', !on); infoBtn.setAttribute('aria-expanded', on); };
-                  infoBtn.onclick = () => showInfo(infoDrawer.classList.contains('hidden'));
-                  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !infoDrawer.classList.contains('hidden')) { showInfo(false); infoBtn.focus(); } });
-                }
+                writeInfo(m.description, projectData.mediaCues);
               }
               if (projectData.languages && typeof projectData.languages === 'object') {
                 const langSel = document.getElementById('lang-select');
@@ -714,14 +741,10 @@
                     }
                     const at = mapTime(player.currentTime, sentencesOf(projectData.languages, shownLang), sentencesOf(projectData.languages, langSel.value));
                     shownLang = langSel.value;
-                    if (L.title) {
-                      document.getElementById('artwork-title').textContent = L.title;
-                      document.title = `${L.title} | E-MUSE`;
-                    }
-                    if (L.artist) document.getElementById('artwork-artist').textContent = L.artist;
+                    writeNames(L.title || projectData.metadata?.title, L.artist || projectData.metadata?.artist);
                     player.setMeta({ title: L.title, artist: L.artist });
                     setPageLanguage(langSel.value);
-                    if (L.description) document.getElementById('info-drawer').textContent = L.description;
+                    writeInfo(L.description || projectData.metadata?.description, projectData.mediaCues);
                     // Whatever a language does not define comes from the project itself.
                     textCues = Array.isArray(L.textCues) ? L.textCues : (projectData.textCues || []);
                     const tracks = Array.isArray(L.audioTracks) && L.audioTracks.length > 0 ? L.audioTracks : projectData.audioTracks;

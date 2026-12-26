@@ -374,8 +374,7 @@ test('the controls speak the language of the guide', async ({ page }) => {
   // Every language the editor offers has its own words; regions and unknown codes find some too.
   const missing = await page.evaluate(async () => {
     const { labelsFor } = await import('/player.js' as any);
-    const editor = await (await fetch('/editor.html')).text();
-    const codes = [...editor.match(/LANGUAGE_NAMES = \{([^}]*)\}/)![1].matchAll(/(\w\w): '/g)].map((m) => m[1]);
+    const codes = Object.keys((await import('/shelf.js' as any)).LANGUAGE_NAMES);
     const same = codes.filter((c) => c !== 'en' && labelsFor(c).play === labelsFor('en').play);
     return { count: codes.length, same, region: labelsFor('pt-BR').language, unknown: labelsFor('xx').language };
   });
