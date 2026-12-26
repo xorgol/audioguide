@@ -412,6 +412,11 @@
                 <button id="publish-html" type="button" class="primary">Download the guide</button>
             </div>
             <div class="section">
+                <p class="out-title">Several artworks? Make a tour</p>
+                <p class="out-note">Puts your guides together in one small website, with a QR code to print for each artwork.</p>
+                <div class="out-row" style="margin:0"><button id="publish-tour" type="button">Add this guide to a tour</button><button id="open-tour" type="button">Open the tour</button></div>
+            </div>
+            <div class="section">
                 <p class="out-title">Or open it as a link</p>
                 <p class="out-note" id="publish-link-note"></p>
                 <button id="publish-link" type="button">Copy and open the link</button>
@@ -2145,7 +2150,7 @@
             window.open(shareUrl, '_blank');
         };
 
-        document.getElementById('publish-html').onclick = async () => {
+        async function withGuidePage(use) {
             try {
                 const fetchText = async (path) => {
                     const res = await fetch(path);
@@ -2177,12 +2182,19 @@
                 html = html.replace('<head>', () => `<head>\n${inject}`)
                     .replace(importLine, () => playerSource);
                 const slug = (project.metadata.title || 'audioguide').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audioguide';
-                downloadBlob(new Blob([html], { type: 'text/html' }), `${slug}.html`);
                 warnMissing(failed, names);
+                await use(new Blob([html], { type: 'text/html' }), slug);
             } catch (err) {
                 alert('Error generating HTML page: ' + err.message);
             }
-        };
+        }
+        document.getElementById('publish-html').onclick = () => withGuidePage((page, slug) => downloadBlob(page, `${slug}.html`));
+        document.getElementById('open-tour').onclick = () => { location.href = 'tour.html'; };
+        document.getElementById('publish-tour').onclick = () => withGuidePage(async (page) => {
+            const { stored } = await import('./tour.js');
+            await stored.put('incoming', page);
+            location.href = 'tour.html';
+        });
 
         document.getElementById('export-json').onclick = () => {
             const nonEmpty = annotationTracks.filter(a => a.keyframes.length > 0);
@@ -3331,7 +3343,7 @@
             el('publish-link').disabled = uploads > 0;
             el('publish-link-note').textContent = uploads ? 'Not possible for this guide: a link has no room for uploaded files, recordings or natural voices.' : 'The guide travels inside the link itself. Nothing to download or upload.';
             if (!uploads) guideLink(buildProject()).then(({ length }) => {
-                if (length > 2000) el('publish-link-note').textContent += ` That makes it long, ${length.toLocaleString('en')} characters: some messaging apps cut it, and it does not fit in a QR code. For those, put the downloaded guide on a website.`;
+                if (length > 2000) el('publish-link-note').textContent += ` That makes it long, ${length.toLocaleString('en')} characters: some messaging apps cut it, and it does not fit in a QR code. For those, make a tour, even of one guide.`;
             });
             pane.classList.add('in-publish');
             el('publish-panel').classList.remove('hidden');
@@ -3341,7 +3353,7 @@
         const closePublish = () => { pane.classList.remove('in-publish'); el('publish-panel').classList.add('hidden'); renderSimple(); };
         el('publish').onclick = openPublish;
         el('publish-close').onclick = closePublish;
-        ['publish-html', 'publish-link'].forEach(id => el(id).addEventListener('click', () => { seen.publish = true; }));
+        ['publish-html', 'publish-link', 'publish-tour'].forEach(id => el(id).addEventListener('click', () => { seen.publish = true; }));
 
         const VIEW_KEY = 'emuse_audioguide_view';
         function setView(toSimple) {

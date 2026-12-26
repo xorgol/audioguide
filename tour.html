@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make a tour | Audioguide Studio</title>
+    <style>
+        :root { --primary: #954747; --panel: #f6f4f2; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #333; background: var(--panel); }
+        main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+        header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        h1 { font-size: 1.4rem; margin: 0; color: var(--primary); }
+        h2 { font-size: 1.05rem; margin: 0 0 6px; }
+        p { line-height: 1.45; margin: 0 0 12px; font-size: 0.92rem; }
+        section { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-top: 16px; }
+        label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; }
+        input[type="text"], textarea { width: 100%; font: inherit; font-size: 16px; padding: 9px 10px; border: 1px solid #999; border-radius: 6px; margin-bottom: 12px; }
+        button, .button { display: inline-block; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: #4b6b88; color: #fff; font: inherit; font-size: 0.9rem; font-weight: bold; cursor: pointer; text-decoration: none; }
+        button:disabled { background: #767676; cursor: default; }
+        .go { background: #0f766e; }
+        :focus-visible { outline: 3px solid #1d6fd6; outline-offset: 2px; }
+        .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        #stops { list-style: none; margin: 0; padding: 0; }
+        #stops li { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+        #stops img, #stops .none { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #ddd; flex: none; }
+        #stops .about { flex: 1; min-width: 0; }
+        #stops .title { font-weight: bold; overflow-wrap: anywhere; }
+        #stops .langs { font-size: 0.8rem; color: #555; margin: 2px 0 6px; }
+        #stops input { margin: 0; padding: 6px 8px; min-height: 40px; }
+        #stops .tools { display: flex; }
+        #stops .tools button { background: none; color: #444; min-width: 40px; padding: 4px; font-size: 1.05rem; }
+        #stops .tools button:disabled { color: #aaa; }
+        #status { font-weight: bold; color: #1f4e79; margin: 12px 0 0; }
+        #status:empty { display: none; }
+        #status.bad { color: #b91c1c; }
+        details { margin-top: 12px; font-size: 0.92rem; }
+        summary { cursor: pointer; font-weight: bold; padding: 6px 0; }
+        li { line-height: 1.45; margin-bottom: 4px; }
+        .note { font-size: 0.82rem; color: #555; }
+        .hidden { display: none !important; }
+        #labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
+        .label { display: flex; gap: 10px; align-items: center; border: 1px dashed #999; padding: 8px; background: #fff; color: #000; break-inside: avoid; }
+        .label svg { width: 40mm; max-width: 45%; flex: none; display: block; }
+        .label .n { font-size: 1.6rem; font-weight: bold; line-height: 1; }
+        .label .t { font-weight: bold; font-size: 0.95rem; margin: 4px 0; overflow-wrap: anywhere; }
+        .label .s { font-size: 0.85rem; }
+        .label .u { font-size: 0.65rem; overflow-wrap: anywhere; margin-top: 4px; }
+        .label > div { min-width: 0; }
+        @page { margin: 12mm; }
+        @media print {
+            body { background: #fff; }
+            main { max-width: none; padding: 0; }
+            main > :not(#part-labels), #part-labels > :not(#labels) { display: none !important; }
+            #part-labels { border: 0; padding: 0; margin: 0; }
+            #labels { grid-template-columns: 1fr 1fr; gap: 6mm; margin: 0; }
+            .label svg { width: 40mm; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header><h1>Make a tour</h1><a class="button" href="editor.html">Back to the editor</a></header>
+    <p style="margin-top:10px">Put your guides together in one small website, then print a QR code for each artwork. It is all made on this device, and kept in this browser.</p>
+    <p id="status" role="status"></p>
+
+    <section aria-labelledby="h1">
+        <h2 id="h1">1. The guides</h2>
+        <p>Add the guides in the order people meet them. You get them from the editor, with <b>Publish</b>.</p>
+        <ol id="stops"></ol>
+        <p class="note hidden" id="slug-note">Each QR code leads to the short address of its guide. You can change the order at any time, but after printing keep the addresses as they are.</p>
+        <div class="row"><button id="add" type="button">Add downloaded guides</button></div>
+        <input id="files" type="file" accept=".html,.htm,text/html" multiple hidden aria-label="Guides to add">
+    </section>
+
+    <section aria-labelledby="h2">
+        <h2 id="h2">2. The welcome page</h2>
+        <p>It lists all the guides, in the language of each visitor where you have added it. Visitors can download the whole tour there before they come, and then use it without a connection.</p>
+        <label for="title">Name of the tour</label><input id="title" type="text" placeholder="For example: The Ducal Palace">
+        <label for="about">A few words of welcome (optional)</label><textarea id="about" rows="3"></textarea>
+    </section>
+
+    <section aria-labelledby="h3">
+        <h2 id="h3">3. Put it online</h2>
+        <p>Download the website, unzip it, and put the folder on any web space whose address starts with <b>https</b>. To look at it first, open <b>index.html</b> in the folder.</p>
+        <button id="download" type="button" class="go">Download the website</button>
+        <details><summary>Where can I put it?</summary>
+            <ul>
+                <li><b>Your museum or school website:</b> send the zip file to whoever looks after it, and ask for it to be unzipped in a folder of its own.</li>
+                <li><b>GitHub Pages:</b> free. Create a public repository, upload what is in the folder, then turn on Pages in the repository’s settings.</li>
+                <li><b>Netlify:</b> has a free plan. Sign in and drag the folder onto its page.</li>
+            </ul>
+            <p>To change something later, download the website again and put it in the same place. The codes stay valid.</p>
+        </details>
+    </section>
+
+    <section id="part-labels" aria-labelledby="h4">
+        <h2 id="h4">4. Print the QR codes</h2>
+        <label for="address">Web address of the tour, once it is online</label>
+        <input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.example.org/tour/" aria-describedby="address-note">
+        <p class="note" id="address-note" role="status"></p>
+        <label for="scan">Text on the labels</label><input id="scan" type="text">
+        <div class="row"><button id="print" type="button" class="go" disabled>Print the labels</button></div>
+        <div id="labels"></div>
+    </section>
+</main>
+
+<script type="module">
+import { normalizeMediaUrl } from './player.js';
+import { qrSvg } from './qr.js';
+import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js';
+
+const el = (id) => document.getElementById(id);
+let tour = { title: '', about: '', address: '', scan: 'Scan to listen', stops: [] };
+
+function say(text, bad = false) { el('status').textContent = text; el('status').classList.toggle('bad', bad); }
+async function save() {
+    try { await stored.put('info', tour); }
+    catch { say('This browser could not keep the tour. Download the website before closing the page.', true); }
+}
+
+const asDataUrl = (blob) => new Promise((yes, no) => { const r = new FileReader(); r.onload = () => yes(r.result); r.onerror = no; r.readAsDataURL(blob); });
+// Wikipedia's links to files do not let other pages copy them, but it tells the direct address, which does.
+async function directAddress(src) {
+    const wiki = src.match(/^https:\/\/([a-z-]+\.(?:wikipedia|wikimedia)\.org)\/wiki\/Special:FilePath\/([^?#]+)/i);
+    if (!wiki) return src;
+    const query = new URLSearchParams({ action: 'query', titles: `File:${decodeURIComponent(wiki[2])}`, prop: 'imageinfo', iiprop: 'url', iiurlwidth: 3840, format: 'json', formatversion: 2, origin: '*' });
+    const info = (await (await fetch(`https://${wiki[1]}/w/api.php?${query}`)).json()).query.pages[0].imageinfo[0];
+    return info.thumburl || info.url;
+}
+async function fetchMedia(src, isPicture) {
+    const res = await fetch(await directAddress(src), { signal: AbortSignal.timeout(60000) });
+    if (!res.ok) return null;
+    let blob = await res.blob();
+    if (isPicture && blob.size > 4e6 && !/svg|gif/.test(blob.type)) { // enough to zoom in, without filling the visitor's phone
+        const img = await createImageBitmap(blob), scale = Math.min(1, 3000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const smaller = await new Promise((done) => c.toBlob(done, 'image/jpeg', 0.85));
+        if (smaller && smaller.size < blob.size) blob = smaller;
+    }
+    return asDataUrl(blob);
+}
+
+// A small copy of the picture for the welcome page. Sites that do not allow copies keep it as a link.
+async function thumbnail(src) {
+    if (!src) return '';
+    const url = normalizeMediaUrl(src);
+    try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = url;
+        await Promise.race([img.decode(), new Promise((_, no) => setTimeout(no, 8000))]);
+        const size = 240, scale = size / Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = size;
+        c.getContext('2d').drawImage(img, (size - img.naturalWidth * scale) / 2, (size - img.naturalHeight * scale) / 2, img.naturalWidth * scale, img.naturalHeight * scale);
+        return c.toDataURL('image/jpeg', 0.8);
+    } catch { return /^https?:/i.test(url) ? url : ''; }
+}
+
+async function addGuide(html, name) {
+    if (!readGuide(html)) return `“${name}” is not a guide downloaded from the editor.`;
+    const copied = await copyLinksIn(html, fetchMedia), guide = readGuide(copied.html);
+    html = copied.html;
+    const { picture, ...about } = guide, same = tour.stops.find((s) => s.title === guide.title);
+    if (same && !confirm(`“${guide.title}” is already in the tour. Replace it with this one? Its address and QR code stay the same.`)) return `“${guide.title}” was left as it was.`;
+    const stop = { ...about, bytes: html.length, online: copied.missing.length, slug: same ? same.slug : slugFor(guide.title, tour.stops.map((s) => s.slug)), thumb: await thumbnail(picture) };
+    try { await stored.put(`guide:${stop.slug}`, new Blob([html], { type: 'text/html' })); }
+    catch { return `There is no room in this browser for “${guide.title}”.`; }
+    if (same) tour.stops[tour.stops.indexOf(same)] = stop; else tour.stops.push(stop);
+    await save();
+    render();
+    return '';
+}
+
+function render(focus) {
+    el('stops').innerHTML = tour.stops.map((s, i) => `<li data-i="${i}">
+        ${s.thumb ? `<img src="${esc(s.thumb)}" alt="">` : '<span class="none"></span>'}
+        <div class="about"><div class="title">${i + 1}. ${esc(s.title)}</div>
+            <div class="langs">${esc(Object.keys(s.labels).length ? Object.values(s.labels).join(', ') : s.main.toUpperCase())}</div>
+            ${s.online ? `<p class="note"><b>Needs a connection:</b> ${s.online === 1 ? 'one file is' : `${s.online} files are`} on another website that does not allow copies. Upload ${s.online === 1 ? 'it' : 'them'} in the editor instead.</p>` : ''}
+            <label for="slug-${i}">Short address</label><input id="slug-${i}" class="slug" type="text" value="${esc(s.slug)}" autocapitalize="none" spellcheck="false"></div>
+        <div class="tools"><button type="button" class="up" aria-label="Move ${esc(s.title)} up" ${i ? '' : 'disabled'}>↑</button><button type="button" class="down" aria-label="Move ${esc(s.title)} down" ${i < tour.stops.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="remove" aria-label="Remove ${esc(s.title)}">×</button></div></li>`).join('');
+    if (focus) { const li = el('stops').children[focus[0]]; (li.querySelector(`.${focus[1]}:not(:disabled)`) || li.querySelector('.up:not(:disabled), .down:not(:disabled)'))?.focus(); }
+    el('slug-note').classList.toggle('hidden', !tour.stops.length);
+    el('download').disabled = !tour.stops.length;
+    renderLabels();
+}
+function renderLabels() {
+    const base = siteAddress(tour.address);
+    let problem = tour.address.trim() && !base ? 'This does not look like a web address.' : '';
+    el('labels').innerHTML = '';
+    if (base && tour.stops.length) {
+        try {
+            el('labels').innerHTML = tour.stops.map((s, i) => { const url = `${base}${s.slug}/`; return `<div class="label">${qrSvg(url)}<div><div class="n">${i + 1}</div><div class="t">${esc(s.title)}</div><div class="s">${esc(tour.scan)}</div><div class="u">${esc(url)}</div></div></div>`; }).join('');
+            el('labels').querySelectorAll('svg').forEach((svg, i) => { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `QR code for ${tour.stops[i].title}`); });
+        } catch (err) { problem = err.message; }
+    }
+    el('address-note').textContent = problem || (!base ? 'The codes appear here when you have written it.' : !tour.stops.length ? 'Add a guide first.' : 'Scan one with your phone before printing them all, to check that the guide opens.');
+    el('print').disabled = !el('labels').children.length;
+}
+
+el('stops').onclick = async (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const i = +button.closest('li').dataset.i, stop = tour.stops[i];
+    if (button.className === 'remove') {
+        if (!confirm(`Remove “${stop.title}” from the tour? Its QR code will stop working when you update the website.`)) return;
+        tour.stops.splice(i, 1);
+        await save();
+        await stored.remove(`guide:${stop.slug}`);
+        say(`“${stop.title}” was removed.`);
+        render();
+        return el('add').focus();
+    }
+    const to = i + (button.className === 'up' ? -1 : 1);
+    tour.stops.splice(i, 1);
+    tour.stops.splice(to, 0, stop);
+    render([to, button.className]);
+    save();
+};
+el('stops').onchange = async (e) => {
+    const stop = tour.stops[+e.target.closest('li').dataset.i], old = stop.slug;
+    if (!e.target.value.trim()) { e.target.value = old; return; }
+    const slug = slugFor(e.target.value, tour.stops.filter((s) => s !== stop).map((s) => s.slug));
+    if (slug !== old) {
+        await stored.put(`guide:${slug}`, await stored.get(`guide:${old}`));
+        stop.slug = slug;
+        await save();
+        await stored.remove(`guide:${old}`);
+    }
+    e.target.value = stop.slug;
+    renderLabels();
+};
+el('add').onclick = () => el('files').click();
+el('files').onchange = async () => {
+    const files = [...el('files').files], notes = [];
+    el('files').value = '';
+    for (const file of files) { say(`Adding ${file.name}…`); const note = await addGuide(await file.text(), file.name); if (note) notes.push(note); }
+    say(notes.join(' ') || (files.length === 1 ? 'The guide was added.' : `${files.length} guides were added.`), notes.length > 0);
+};
+['title', 'about', 'address', 'scan'].forEach((id) => { el(id).oninput = () => { tour[id] = el(id).value; save(); if (id === 'address' || id === 'scan') renderLabels(); }; });
+
+el('download').onclick = async () => {
+    if (!tour.title.trim()) { say('Give the tour a name first.', true); return el('title').focus(); }
+    el('download').disabled = true;
+    say('Making the website…');
+    try {
+        const site = { ...tour, version: Date.now().toString(36), bytes: tour.stops.reduce((n, s) => n + s.bytes, 0) };
+        const files = ['index.html', 'sw.js', 'version.txt'].map((name, i) => ({ name, blob: new Blob([[welcomePage(site), TOUR_WORKER, site.version][i]]) }));
+        for (const [i, s] of tour.stops.entries()) {
+            const page = await stored.get(`guide:${s.slug}`);
+            if (!page) throw new Error(`“${s.title}” is missing. Remove it and add it again.`);
+            files.push({ name: `${s.slug}/index.html`, blob: new Blob([stopPage(await page.text(), tour, i)]) });
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(await zip(files));
+        a.download = `${slugFor(tour.title)}.zip`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        say('The website is in your downloads.');
+    } catch (err) { say(`The website could not be made: ${err.message}`, true); }
+    el('download').disabled = false;
+};
+el('print').onclick = () => window.print();
+
+try { tour = { ...tour, ...await stored.get('info') }; } catch { say('This browser does not let the page keep anything: finish the tour in one go.', true); }
+['title', 'about', 'address', 'scan'].forEach((id) => { el(id).value = tour[id]; });
+render();
+try {
+    const incoming = await stored.get('incoming');
+    if (incoming) {
+        await stored.remove('incoming');
+        const note = await addGuide(await incoming.text(), 'The guide');
+        say(note || `“${tour.stops.at(-1).title}” is in the tour. Add another one, or go on below.`, !!note);
+    }
+} catch { say('The guide from the editor could not be added. Download it there, then add it here.', true); }
+window.ready = true;
+</script>
+</body>
+</html>

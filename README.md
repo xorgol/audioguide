@@ -97,11 +97,23 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 - **Publish › Copy and open the link:** Compresses the project into `index.html#guide=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
 - **Publish › Download the guide:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.
 
+## Making a Tour
+
+`Publish › Add this guide to a tour` opens `tour.html`, which puts several guides together (it also takes downloaded `.html` guides):
+
+- **One website:** a zip file with a welcome page and one folder per guide. Unzip it on any `https` web space. Pictures and sounds that a guide only links to are copied in, where the other site allows it.
+- **Short addresses:** each guide has one of its own, made from its title. Changing the order or replacing a guide does not change it, so printed codes stay valid.
+- **QR labels:** write the address of the tour, then print a label for each artwork. The codes are made on the device (`qr.js`).
+- **For visitors:** the welcome page and the guides open in the language of their device and keep the one they choose. `Download the whole tour` saves all the guides on the phone, to use them without a connection. When there is one, the tour checks `version.txt` first, so a corrected tour is never hidden by a saved one.
+
+The tour is kept in the browser it is made in.
+
 ## Project Structure
 
 - `index.html` — Audioguide player
 - `editor.html` — Multitrack Audioguide Studio editor
 - `player.js` — Accessible, zero-dependency audio player module
+- `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels
 - `narration.js` — Narration clip logic used by the editor
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing
 - `audioguide.json` — Demo project: a guided tour of the features in Italian, English and French
