@@ -32,11 +32,15 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
   - The transcript of a recording (imported `.vtt` / `timing.json`) appears as clips too. Moving, deleting or re-voicing one cuts the recording into clips, after asking.
   - Drag clips to rearrange them; those in the way are pushed along. Split a clip at the playhead.
 - **Info Tab:** Edit `title`, `artist`, `language`, and `description` (synced live to the player).
-  - **Translate this guide:** pick a language, check the translation next to the original, and create the new version. All languages share the pictures and effects; if a sentence takes longer in one of them, everything after it waits, in every language.
+- **Languages (bar above the tabs):** shows every language version and which one you are editing.
+  - `+ Add language` leads through four steps: pick the language, check the translated text next to the original, choose the voice, listen.
+  - All languages share the pictures and effects; if a sentence takes longer in one of them, everything after it waits, in every language.
+  - When the original changes later, its translations are marked `to update`, and `Update` goes through only the texts that changed.
   - Translation is done by `studio.py` (see below) or by the browser's own translator (desktop Chrome); otherwise type or paste it.
 - **Media Tab:** Add timed `Image`, `Video`, or `3D Model` cues via URL or local file upload (Wikipedia/Wikimedia Commons file pages, GitHub `blob` and Dropbox share links work as they are). The last picture stays on screen until another one starts.
-- **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), synthesize speech on the timeline (`Voice Synth` via Web Speech API), or mix tracks into a downloadable `.wav` (`Mix WAV`).
+- **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), add text read by the device voice, with its subtitles (`Voice Synth`; edit it afterwards in the Script tab), or mix tracks into a downloadable `.wav` (`Mix WAV`).
 - **Text Tab:** Add timed text overlays such as titles.
+- **Phones and tablets:** the picture stays on top, the tabs sit at the bottom of the screen, and the timeline folds away.
 - **Demo Project:** Opens on the first visit; `Load Demo` brings it back at any time, and `New` starts empty.
 - **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
 
@@ -53,7 +57,7 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 - **Needs:** a Mac with Apple silicon and [uv](https://docs.astral.sh/uv/). The voice model ([Qwen3-TTS](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16)) is downloaded the first time. With `ffmpeg` installed the voices are saved as MP3, otherwise as much larger WAV files.
 - **Languages:** English, Italian, French, German, Spanish, Portuguese, Russian, Chinese, Japanese and Korean, each with a woman's and a man's voice. The voices are invented, not copies of real people. The samples they follow are in `voices/`; to add one, put a short recording there and describe it in `voices/voices.json`.
 - **Translation:** uses a model installed in [Ollama](https://ollama.com), chosen automatically or with `--translator NAME`.
-- The local editor keeps its own autosave. To continue a guide from the online editor, use `Export Project` there and `Import JSON` here.
+- The local editor keeps its own autosave. To continue a guide from the online editor, use `Export Project` there and `Import Project` here.
 
 ## Keyboard Shortcuts (`editor.html`)
 
@@ -71,6 +75,8 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 ## Exporting & Publishing
 
 - **Export Project (`audioguide.json`):** Saves metadata, media cues, audio tracks, text cues, timing data, languages, and all annotation layers. Uploaded files are included as Base64 data URLs.
+  - To continue on another device, open that file there with `Import Project`. On phones, `Export Project` opens the share sheet.
+- **Copy Edit Link:** Packs the project into a link that opens in the editor on another device. It holds the project as it was when copied, and has no room for uploaded files, recordings or natural voices: use `Export Project` for those.
 - **Export Annotations (`annotations.json`):** Exports only the annotation keyframes.
 - **Publish Link:** Encodes the project into `index.html#project=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
 - **Publish HTML Page:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.

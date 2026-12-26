@@ -52,7 +52,7 @@ const saved = async (page: Page) => {
   await page.waitForTimeout(500);
   return page.evaluate(() => JSON.parse(localStorage.getItem('emuse_audioguide_autosave')!));
 };
-const done = (page: Page) => expect(page.locator('#tr-start')).toBeEnabled();
+const done = (page: Page) => expect(page.locator('#lang-add')).toBeEnabled();
 const starts = (p: any) => p.timing.clips.map((c: any) => c.start);
 const times = (p: any) => p.annotations[0].keyframes.map((k: any) => k.time);
 
@@ -84,15 +84,23 @@ test('natural voices replace the device voice, and everything waits for a longer
 test('a guide becomes a guide in two languages that share the effects', async ({ page, context }) => {
   const asked = await fakeStudio(page);
   await openProject(page);
-  await page.click('.tab-btn[data-tab="info"]');
-  await page.selectOption('#tr-lang', 'it');
+  await expect(page.locator('#lang-chips button')).toHaveText(['English', '+ Add language']);
+  await page.click('#lang-add');
+  await expect(page.locator('#flow-steps li')).toHaveCount(4);
+  await expect(page.locator('.tabs')).toBeHidden();
+  await expect(page.locator('#tr-start')).toBeDisabled();
+  await page.check('[name="tr-lang"][value="it"]');
   await page.click('#tr-start');
   await expect(page.locator('.tr-text')).toHaveCount(7); // title, artist, description, text on screen, three clips
   await page.locator('.tr-text').first().fill('Guida');
+  await page.click('#flow-to-voice');
+  await expect(page.locator('#flow-steps [aria-current]')).toContainText('Voice');
   await expect(page.locator('#tr-voice')).toHaveValue('natural:it-man');
   await page.click('#tr-create');
-  await done(page);
-  await expect(page.locator('#editor-lang-select')).toHaveValue('it');
+  await expect(page.locator('#flow-ready')).toContainText('Italiano is ready');
+  await page.click('#flow-done');
+  await expect(page.locator('#lang-chip-it')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lang-chip-en')).toHaveText('English (original)');
   await expect(page.locator('#meta-title')).toHaveValue('Guida');
   expect(asked.map((a) => [a.voice, a.lang, a.text])).toEqual(list.map((c) => ['it-man', 'it', c.text.toUpperCase()]));
 
@@ -137,12 +145,15 @@ test('without automatic translation the texts can be typed in', async ({ page })
   await fakeStudio(page, null);
   await page.addInitScript(() => { delete (window as any).Translator; });
   await openProject(page);
-  await page.click('.tab-btn[data-tab="info"]');
-  await page.selectOption('#tr-lang', 'pl');
+  await page.click('#lang-add');
+  await page.check('[name="tr-lang"][value="pl"]');
   await page.click('#tr-start');
   await expect(page.locator('#studio-status')).toContainText('cannot translate by itself');
   const boxes = page.locator('.tr-text');
+  await page.click('#flow-to-voice');
+  await expect(page.locator('#studio-status')).toContainText('7 texts still to translate');
   for (let i = 0; i < 7; i++) await boxes.nth(i).fill(`tekst ${i}`);
+  await page.click('#flow-to-voice');
   await page.selectOption('#tr-voice', { index: 0 }); // the device voice: no natural one speaks Polish
   await page.click('#tr-create');
   const p = await saved(page);
@@ -160,4 +171,54 @@ test('a voice that cannot be made says so and leaves the guide as it was', async
   await expect(page.locator('#studio-status')).toContainText('no model');
   await done(page);
   expect((await saved(page)).audioTracks).toEqual(before.audioTracks);
+});
+
+test('after the original changes, the translation says what to update and only that is redone', async ({ page }) => {
+  const asked = await fakeStudio(page);
+  await openProject(page);
+  await page.click('#lang-add');
+  await page.check('[name="tr-lang"][value="it"]');
+  await page.click('#tr-start');
+  await page.click('#flow-to-voice');
+  await page.click('#tr-create');
+  await expect(page.locator('#flow-ready')).toContainText('ready');
+  await page.click('#flow-done');
+  await expect(page.locator('#lang-note')).toContainText('up to date');
+
+  // In the original: one clip rewritten, one deleted, one added, and a new title.
+  await page.click('#lang-chip-en');
+  await page.click('.tab-btn[data-tab="info"]');
+  await page.fill('#meta-title', 'Tour');
+  await page.click('.tab-btn[data-tab="script"]');
+  const cards = page.locator('#script-list .cue-card');
+  await cards.nth(1).locator('textarea').fill('new words here.');
+  await cards.nth(1).locator('textarea').blur();
+  await cards.nth(2).locator('.sc-del').click();
+  await page.selectOption('#script-voice', 'none');
+  await page.fill('#script-text', 'the end.');
+  await page.click('#script-add-end');
+  await expect(page.locator('#lang-chip-it .badge')).toHaveText('4 to update');
+
+  await page.click('#lang-chip-it');
+  asked.length = 0;
+  await page.click('#lang-update');
+  await expect(page.locator('#flow-steps li')).toHaveCount(3);
+  await expect(page.locator('.tr-text')).toHaveCount(3);
+  await expect(page.locator('.tr-drop')).toBeChecked();
+  await page.locator('.keep').first().click(); // the title may stay
+  await page.click('#flow-to-voice');
+  await expect(page.locator('#tr-voice')).toHaveValue('natural:it-man');
+  await page.click('#tr-create');
+  await expect(page.locator('#flow-ready')).toContainText('up to date');
+  expect(asked.map((a) => a.text)).toEqual(['NEW WORDS HERE.', 'THE END.']);
+  await page.click('#flow-done');
+  await expect(page.locator('.badge')).toHaveCount(0);
+  await expect(page.locator('#meta-title')).toHaveValue('GUIDE');
+  const it = (await saved(page)).languages.it;
+  expect(it.timing.words.map((x: any) => x.word).join(' ')).toBe('ONE TWO THREE. NEW WORDS HERE. THE END.');
+  expect(it.audioTracks.filter((t: any) => t.clip)).toHaveLength(3);
+
+  // It survives a reload.
+  await page.reload();
+  await expect(page.locator('#lang-note')).toContainText('up to date');
 });

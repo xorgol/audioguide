@@ -59,6 +59,47 @@
         .kf-grid label { font-size: 0.6rem; margin: 0; color: #666; text-transform: uppercase; }
         .kf-grid input, .kf-grid select { margin: 0; padding: 4px 6px; font-size: 0.75rem; width: 100%; }
 
+        #lang-bar { background: #f4f1ee; border: 1px solid #e2dad4; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
+        .lang-title { font-size: 0.75rem; font-weight: bold; margin-bottom: 6px; }
+        #lang-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        #lang-chips button { background: #fff; color: #333; border: 1px solid #b9aea6; border-radius: 18px; padding: 4px 12px; min-height: 32px; font-size: 0.78rem; }
+        #lang-chips button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+        #lang-chips #lang-add { border-style: dashed; color: var(--primary); }
+        #lang-chips button:disabled, #lang-flow button:disabled { opacity: 0.5; cursor: default; }
+        #lang-chips .badge { background: #b45309; color: #fff; border-radius: 10px; padding: 1px 7px; margin-left: 6px; font-size: 0.7rem; }
+        #lang-note { margin: 8px 0 0; font-size: 0.75rem; line-height: 1.4; color: #444; }
+        #lang-note.stale { color: #92400e; }
+        #lang-note button { min-height: 28px; padding: 3px 10px; font-size: 0.75rem; }
+        #lang-note #lang-update { background: #b45309; margin: 0 4px 0 6px; }
+        #lang-note #lang-remove { background: none; color: #b91c1c; text-decoration: underline; padding: 3px 4px; }
+        #control-pane.in-flow .tabs, #control-pane.in-flow .tab-panel, #control-pane.in-flow #lang-note, #control-pane.in-flow .outside-flow { display: none; }
+        .flow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .flow-head h3 { margin: 0; font-size: 1.05rem; outline: none; }
+        #flow-steps { display: flex; list-style: none; margin: 14px 0 16px; padding: 0; }
+        #flow-steps li { flex: 1; position: relative; text-align: center; font-size: 0.72rem; color: #666; }
+        #flow-steps li b { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: 0 auto 4px; border-radius: 50%; background: #e0e0e0; color: #555; position: relative; z-index: 1; }
+        #flow-steps li + li::before { content: ''; position: absolute; top: 12px; right: 50%; width: 100%; height: 2px; background: #e0e0e0; }
+        #flow-steps li.done b { background: #2d6a4f; color: #fff; }
+        #flow-steps li.done + li::before { background: #2d6a4f; }
+        #flow-steps li[aria-current] { color: var(--text); font-weight: bold; }
+        #flow-steps li[aria-current] b { background: var(--primary); color: #fff; }
+        .flow-lead { font-size: 0.85rem; line-height: 1.45; margin: 0 0 12px; }
+        .flow-tip { font-size: 0.75rem; line-height: 1.4; color: #555; margin: 10px 0; }
+        #flow-langs { border: none; padding: 0; margin: 0; }
+        #flow-langs legend { font-size: 0.8rem; font-weight: bold; margin-bottom: 6px; padding: 0; }
+        #flow-lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        #flow-lang-grid label { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 4px 8px; background: #fff; border: 1px solid #ccc; border-radius: 6px; font-weight: normal; font-size: 0.78rem; cursor: pointer; }
+        #flow-lang-grid label:has(:checked) { border-color: var(--primary); background: #fff0f0; font-weight: bold; }
+        #flow-lang-grid input { width: auto; min-height: 0; margin: 0; }
+        #tr-rows .orig { font-size: 0.78rem; line-height: 1.4; color: #444; margin: 0 0 6px; white-space: pre-wrap; }
+        #tr-rows .orig small { display: block; color: #666; font-size: 0.68rem; }
+        #tr-rows textarea { margin-bottom: 0; }
+        #tr-rows textarea.missing { border-color: #b91c1c; outline: 1px solid #b91c1c; }
+        #tr-rows .keep { background: none; color: #1f4e79; text-decoration: underline; font-size: 0.72rem; padding: 2px 0; min-height: 26px; text-align: left; }
+        .flow-nav { display: flex; gap: 8px; position: sticky; bottom: -20px; background: var(--panel); padding: 10px 0; }
+        .flow-nav .go { flex: 1; background: var(--primary); }
+        #flow-next { display: flex; flex-direction: column; gap: 8px; }
+
         .hint { font-size: 0.75rem; color: #666; font-style: italic; margin-bottom: 8px; }
 
         /* Video-Editor Multi-Track Timeline */
@@ -103,16 +144,56 @@
         #tl-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ef4444; pointer-events: none; z-index: 10; }
         #tl-playhead::before { content: ''; position: absolute; top: 0; left: -5px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #ef4444; }
 
-        @media (max-width: 900px) {
+        .out-title { font-size: 0.8rem; font-weight: bold; margin: 0 0 4px; }
+        .out-note { font-size: 0.75rem; line-height: 1.4; color: #555; margin: 0 0 8px; }
+        .out-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .out-row button { flex: 1 1 120px; }
+        #tl-toggle { display: none; }
+
+        /* Phones and small tablets: picture on top, tools below, tabs at the thumb. */
+        @media (max-width: 900px) and (min-height: 501px), (max-width: 599px) {
             body { flex-direction: column; }
-            #preview-pane { flex: 0 0 54vh; flex: 0 0 54dvh; border-right: none; border-bottom: 2px solid #ddd; }
-            #player-container { padding: 4px 6px; }
-            #control-pane { width: 100%; flex: 1 1 auto; min-height: 0; padding: 12px; }
-            input, select { font-size: 16px; min-height: 36px; }
-            .kf-grid input, .kf-grid select { font-size: 14px; min-height: 32px; }
-            button { min-height: 42px; font-size: 0.9rem; }
-            .tl-zoom-wrap input { min-height: auto; }
-            #timeline-body { max-height: 185px; }
+            #preview-pane { flex: 0 0 auto; border-right: none; border-bottom: 2px solid #ddd; }
+            #viewport-container { flex: none; height: 38vh; height: 38dvh; }
+            body.timeline-open #viewport-container { height: 26vh; height: 26dvh; }
+            #control-pane { width: 100%; flex: 1 1 auto; min-height: 0; padding: 12px 12px 76px; }
+            .tabs { left: 0; }
+            #subtitle-preview, #text-cue-overlay { font-size: 0.85rem; }
+        }
+        @media (min-width: 600px) and (max-width: 950px) and (max-height: 500px) {
+            #control-pane { width: 48%; padding: 10px 10px 70px; }
+            .tabs { left: 52%; }
+            #subtitle-preview, #text-cue-overlay { font-size: 0.85rem; }
+        }
+        @media (max-width: 900px), (max-width: 950px) and (max-height: 500px) {
+            .tabs { position: fixed; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px; background: #fff; border-top: 1px solid #ccc; }
+            .tab-btn { min-height: 46px; }
+            #control-pane.in-flow { padding-bottom: 12px; }
+            #control-pane.in-flow > div:first-child, #control-pane.in-flow #lang-bar { display: none !important; }
+            .flow-nav { bottom: -12px; }
+            input, select, textarea, .cue-grid input, .cue-grid select, .kf-grid input, .kf-grid select { font-size: 16px; min-height: 40px; } /* smaller text makes iPhones zoom in */
+            input[type="checkbox"], input[type="radio"] { min-height: 0; }
+            button { min-height: 42px; font-size: 0.85rem; }
+            .cue-card-head button, #lang-chips button, #lang-note button { min-height: 40px !important; min-width: 40px; }
+            .shortcut { display: none; }
+
+            #player-container { padding: 4px 8px; }
+            #player .em-player { flex-direction: row-reverse; align-items: center; gap: 10px; }
+            #player .em-row { flex: none; flex-wrap: nowrap; gap: 8px; }
+            #player .em-meta, #player .em-speed { display: none; }
+            #player .em-seek { flex: 1; width: auto; min-width: 0; min-height: 0; }
+            #player .em-btn { min-width: 40px; height: 40px; min-height: 0; }
+            #player .em-time { font-size: 0.7rem; }
+
+            #tl-toggle { display: block; min-height: 34px; padding: 2px 12px; background: #3f3f46; font-size: 0.75rem; }
+            body:not(.timeline-open) #timeline-body, body:not(.timeline-open) .tl-zoom-wrap { display: none; }
+            #timeline-body { max-height: 160px; }
+            #timeline-scroll { touch-action: pan-x pan-y; }
+            #tl-ruler, .tl-label.ruler-lbl { height: 30px; }
+            .tl-tick { line-height: 28px; }
+            .tl-zoom-wrap input { min-height: 0; }
+            .tl-clip-resize { width: 18px; }
+            .tl-kf::after { content: ''; position: absolute; inset: -8px; }
         }
     </style>
 </head>
@@ -135,6 +216,7 @@
         </div>
         <div id="timeline-pane">
             <div id="timeline-toolbar">
+                <button id="tl-toggle" type="button" aria-expanded="false" aria-controls="timeline-body">Show timeline</button>
                 <span id="tl-time">00:00.0 / 02:00.0</span>
                 <div class="tl-zoom-wrap">
                     <span>Zoom</span>
@@ -169,7 +251,47 @@
         </div>
 
         <p id="save-status" class="hint hidden" role="status" style="color:#b91c1c; font-style:normal; font-weight:bold;"></p>
+        <section id="lang-bar" aria-label="Languages of this guide">
+            <div class="lang-title">Languages</div>
+            <div id="lang-chips"></div>
+            <p id="lang-note"></p>
+        </section>
+
         <p id="studio-status" class="hint hidden" role="status" style="color:#1f4e79; font-style:normal; font-weight:bold;"></p>
+
+        <section id="lang-flow" class="hidden" aria-labelledby="flow-title">
+            <div class="flow-head"><h3 id="flow-title" tabindex="-1"></h3><button id="flow-close" type="button">Cancel</button></div>
+            <ol id="flow-steps"></ol>
+
+            <div data-step="1">
+                <p class="flow-lead" id="flow-intro"></p>
+                <fieldset id="flow-langs"><legend>Which language do you want to add?</legend><div id="flow-lang-grid"></div></fieldset>
+                <p class="flow-tip">The original does not have to be final. If you change it later, the bar above tells you what to update in each language.</p>
+                <button id="tr-start" type="button" class="primary"></button>
+            </div>
+            <div data-step="2">
+                <p class="flow-lead" id="flow-check"></p>
+                <div id="tr-rows"></div>
+                <div class="flow-nav"><button id="flow-back-1" type="button">Back</button><button id="flow-to-voice" type="button" class="go">Next: choose the voice</button></div>
+            </div>
+            <div data-step="3">
+                <p class="flow-lead" id="flow-voice-lead"></p>
+                <label for="tr-voice">Spoken by</label>
+                <select id="tr-voice"></select>
+                <p class="flow-tip">You can change the voice of each clip later, or record your own, in the Script tab.</p>
+                <div class="flow-nav"><button id="flow-back-2" type="button">Back</button><button id="tr-create" type="button" class="go"></button></div>
+            </div>
+            <div data-step="4">
+                <p class="flow-lead" id="flow-ready" role="status"></p>
+                <div id="flow-next">
+                    <button id="flow-listen" type="button" class="primary">Listen from the start</button>
+                    <button id="flow-fix" type="button">Correct a sentence in the Script tab</button>
+                    <button id="flow-again" type="button">Add another language</button>
+                    <button id="flow-done" type="button">Done</button>
+                </div>
+                <p class="flow-tip">When you publish, all the languages are in the same page, and visitors choose theirs.</p>
+            </div>
+        </section>
 
         <div class="tabs" role="tablist" aria-label="Editor sections">
             <button class="tab-btn active" type="button" role="tab" id="tabbtn-annotate" aria-controls="tab-annotate" aria-selected="true" tabindex="0" data-tab="annotate">Annotate</button>
@@ -188,7 +310,7 @@
                     <button id="add-anno-layer" type="button" style="flex:1; background:var(--primary); font-size:0.75rem;">+ Layer</button>
                     <button id="del-anno-layer" type="button" aria-label="Delete layer" style="flex:0 0 38px; background:#c62828; padding:0;">×</button>
                 </div>
-                <p class="hint">Shortcut: <b>Ctrl+Z</b> Undo vertex. <b>Tap/Click</b> Art to set focus/add point.</p>
+                <p class="hint"><span class="shortcut">Shortcut: <b>Ctrl+Z</b> Undo vertex. </span><b>Tap/Click</b> Art to set focus/add point.</p>
                 <label>Marker Type</label>
                 <select id="prop-type">
                     <option value="circle">Circle (Pulse)</option>
@@ -241,10 +363,6 @@
 
         <div id="tab-info" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-info">
             <div class="section">
-                <div id="editor-lang-wrap" class="hidden" style="margin-bottom:8px;">
-                    <label for="editor-lang-select">Active Language Variant</label>
-                    <select id="editor-lang-select"></select>
-                </div>
                 <label for="meta-title">Title</label>
                 <input type="text" id="meta-title" value="Il Giardino Ducale">
                 <label for="meta-artist">Artist / Author</label>
@@ -253,23 +371,6 @@
                 <input type="text" id="meta-lang" value="it" placeholder="it, en, fr...">
                 <label for="meta-desc">Description</label>
                 <textarea id="meta-desc" rows="4" placeholder="Audioguide description or notes..."></textarea>
-            </div>
-            <div class="section">
-                <label for="tr-lang">Translate this guide into</label>
-                <select id="tr-lang"></select>
-                <button id="tr-start" type="button" class="primary">Translate</button>
-                <p class="hint" style="margin-top:8px;">Adds a language to the guide. Pictures, zooms and effects are shared, and stay in step with the narration.</p>
-                <button id="lang-remove" type="button" class="hidden" style="background:#c62828; width:100%;">Remove the Active Language</button>
-                <div id="tr-panel" class="hidden">
-                    <p class="hint">Check the translation, change what you like, then create the new version.</p>
-                    <div id="tr-rows"></div>
-                    <label for="tr-voice">Spoken by</label>
-                    <select id="tr-voice"></select>
-                    <div class="btn-row">
-                        <button id="tr-create" type="button" style="background:var(--primary)">Create Version</button>
-                        <button id="tr-cancel" type="button">Cancel</button>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -334,6 +435,7 @@
                     <button id="tts-preview" type="button" style="background:#555">Preview Voice</button>
                     <button id="tts-add" type="button" style="background:#4b6b88">+ Add to Timeline</button>
                 </div>
+                <p class="hint" style="margin-top:8px;">Added at the playhead with its subtitles. Edit it afterwards in the Script tab.</p>
             </div>
         </div>
 
@@ -345,16 +447,25 @@
             </div>
         </div>
 
-        <div class="btn-row" style="margin-top: auto; flex-wrap: wrap;">
-            <button id="load-default-json" style="background:#555">Load Demo</button>
-            <button id="import-json" style="background:#555">Import JSON</button>
-            <button id="export-project" class="primary" style="background:var(--primary); margin-top: 0">Export Project</button>
-            <button id="export-json" class="primary" style="background:#333; margin-top: 0">Export Annotations</button>
-        </div>
-        <div class="btn-row" style="margin-top: 6px;">
-            <button id="publish-link" style="background:#1d4ed8">Publish Link</button>
-            <button id="publish-html" style="background:#0f766e">Publish HTML Page</button>
-        </div>
+        <section class="section outside-flow" style="margin-top:auto; margin-bottom:0;" aria-label="Save and publish">
+            <p class="out-title">Continue on another device</p>
+            <p class="out-note">Your work is saved in this browser only. Send yourself the project file (it holds everything), or an edit link if you uploaded nothing.</p>
+            <div class="out-row">
+                <button id="export-project" type="button" style="background:var(--primary)">Export Project</button>
+                <button id="edit-link" type="button" style="background:#4b6b88">Copy Edit Link</button>
+                <button id="import-json" type="button" style="background:#555">Import Project</button>
+            </div>
+            <p class="out-title">Publish for visitors</p>
+            <div class="out-row">
+                <button id="publish-html" type="button" style="background:#0f766e">Publish HTML Page</button>
+                <button id="publish-link" type="button" style="background:#1d4ed8">Publish Link</button>
+            </div>
+            <p class="out-title">More</p>
+            <div class="out-row" style="margin-bottom:0;">
+                <button id="load-default-json" type="button" style="background:#555">Load Demo</button>
+                <button id="export-json" type="button" style="background:#555">Export Annotations</button>
+            </div>
+        </section>
         <input type="file" id="import-file" accept=".json,application/json" style="display:none">
     </div>
 
@@ -383,6 +494,8 @@
         let clips = []; // narration clips: the subtitles, and what is said during each
         let selectedClip = null;
         let projectLanguages = null;
+        let flow = null; // the add or update of a language going on: { to, from, update, step, items, texts }
+        let langBusy = false; // voices are being made
         let activeLang = null; // language variant being edited; null when the project has none
         let activeCueKey = '';
         let activeMediaType = 'image';
@@ -433,7 +546,7 @@
         }
         const tabButtons = [...document.querySelectorAll('.tab-btn')];
         tabButtons.forEach((btn, i) => {
-            btn.onclick = () => switchTab(btn.dataset.tab);
+            btn.onclick = () => { switchTab(btn.dataset.tab); document.getElementById('control-pane').scrollTop = 0; };
             btn.onkeydown = (e) => {
                 const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabButtons.length - 1 }[e.key];
                 if (next === undefined) return;
@@ -1330,7 +1443,7 @@
         // The active variant with the edits currently in the form and on the timeline.
         function currentVariant() {
             return {
-                ...projectLanguages[activeLang],
+                ...(projectLanguages && projectLanguages[activeLang]),
                 title: document.getElementById('meta-title').value,
                 artist: document.getElementById('meta-artist').value,
                 description: document.getElementById('meta-desc').value,
@@ -1340,33 +1453,78 @@
             };
         }
 
-        function renderLanguageSelect() {
-            const sel = document.getElementById('editor-lang-select');
-            const codes = Object.keys(projectLanguages || {});
-            sel.innerHTML = '';
-            codes.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c;
-                opt.textContent = projectLanguages[c].label || c.toUpperCase();
-                sel.appendChild(opt);
+        const languageName = (code) => (projectLanguages && projectLanguages[code]?.label) || LANGUAGE_NAMES[String(code).toLowerCase().split('-')[0]] || String(code).toUpperCase();
+        const variantOf = (code) => (code === activeLang || !projectLanguages ? currentVariant() : projectLanguages[code]);
+
+        // Every text of a language version that gets translated.
+        function textsOf(L) {
+            return [
+                { kind: 'title', what: 'Title', text: L.title }, { kind: 'artist', what: 'Artist / Author', text: L.artist }, { kind: 'description', what: 'Description', text: L.description },
+                ...(L.textCues || []).map(c => ({ kind: 'cue', id: c.id, what: 'Text on screen', start: c.start, text: c.text })),
+                ...(L.audioTracks || []).filter(t => t.type === 'tts' && !t.clip).map(t => ({ kind: 'track', id: t.id, what: 'Voice synth', start: t.start, text: t.ttsText })),
+                ...clipsFromTiming(L.timing).sort((a, b) => a.start - b.start).map((c, i) => ({ kind: 'clip', id: c.id, what: `Clip ${i + 1}`, start: c.start, end: c.end, text: clipText(c) }))
+            ].filter(item => (item.text || '').trim());
+        }
+        // A translation remembers the text each part was made from (`source`), so what changed in the original since can be found.
+        function changesFor(code) {
+            const L = projectLanguages && variantOf(code), original = L && L.from && projectLanguages[L.from] && variantOf(L.from);
+            if (!original || !L.source) return [];
+            const now = textsOf(original), mine = textsOf(L), out = [];
+            const own = (rec) => mine.find(m => m.kind === rec.kind && m.id === rec.id);
+            now.forEach(item => {
+                const rec = L.source.find(x => x.kind === item.kind && x.of === item.id);
+                if (rec && rec.text === item.text) return;
+                if (rec && rec.id && !own(rec)) return; // taken out of this translation on purpose
+                out.push({ ...item, change: rec ? 'changed' : 'new', target: rec?.id, before: rec?.text, current: rec ? own(rec)?.text : undefined });
             });
-            sel.selectedIndex = codes.indexOf(activeLang);
-            document.getElementById('editor-lang-wrap').classList.toggle('hidden', codes.length === 0);
-            document.getElementById('lang-remove').classList.toggle('hidden', codes.length < 2);
-            const target = document.getElementById('tr-lang'), before = target.value;
-            const here = guideLang();
-            target.innerHTML = Object.keys(LANGUAGE_NAMES).filter(c => c !== here && !codes.includes(c))
-                .map(c => `<option value="${c}">${esc(LANGUAGE_NAMES[c])}</option>`).join('');
-            if ([...target.options].some(o => o.value === before)) target.value = before;
+            L.source.filter(rec => rec.id && own(rec) && !now.some(i => i.kind === rec.kind && i.id === rec.of))
+                .forEach(rec => out.push({ kind: rec.kind, id: rec.of, target: rec.id, what: 'Removed', change: 'removed', text: rec.text, current: own(rec).text }));
+            return out;
         }
 
-        document.getElementById('editor-lang-select').onchange = (e) => {
-            const L = projectLanguages && projectLanguages[e.target.value];
+        // The bar above the tabs: which versions there are, which one is being edited, and what needs updating.
+        const langChips = document.getElementById('lang-chips'), langNote = document.getElementById('lang-note');
+        function setHtml(el, html) { // leaves the focus where it is
+            if (el.dataset.html === html) return;
+            const focused = el.contains(document.activeElement) && document.activeElement.id;
+            el.innerHTML = el.dataset.html = html;
+            if (focused) document.getElementById(focused)?.focus();
+        }
+        function renderLanguages() {
+            const codes = projectLanguages ? Object.keys(projectLanguages) : [guideLang()];
+            const here = projectLanguages ? activeLang : codes[0], off = langBusy || flow ? 'disabled' : '';
+            const changes = Object.fromEntries(codes.map(c => [c, changesFor(c).length]));
+            const isOriginal = (c) => codes.some(o => projectLanguages?.[o].from === c);
+            setHtml(langChips, codes.map(c => `<button type="button" id="lang-chip-${esc(c)}" data-lang="${esc(c)}" aria-pressed="${c === here}" ${off}>${esc(languageName(c))}${isOriginal(c) ? ' (original)' : ''}${changes[c] ? `<span class="badge">${changes[c]} to update</span>` : ''}</button>`).join('')
+                + `<button type="button" id="lang-add" ${off}>+ Add language</button>`);
+            const from = projectLanguages?.[here]?.from, tracked = from && projectLanguages[from];
+            const name = `<b>${esc(languageName(here))}</b>`;
+            const remove = codes.length > 1 && here ? `<button type="button" id="lang-remove" ${off}>Remove</button>` : '';
+            langNote.classList.toggle('stale', !!changes[here]);
+            setHtml(langNote, codes.length === 1 ? `Write the guide in ${name} first, then add other languages.`
+                : !here ? 'Choose the version to edit.'
+                : changes[here] ? `You are editing ${name}. ${esc(languageName(from))} has changed since it was translated. <button type="button" id="lang-update" ${off}>Update ${changes[here]} ${changes[here] === 1 ? 'text' : 'texts'}</button>${remove}`
+                : tracked ? `You are editing ${name}, translated from ${esc(languageName(from))} and up to date. ${remove}`
+                : `You are editing ${name}. Its texts and voices are its own; pictures and effects are shared by all languages. ${remove}`);
+            document.getElementById('meta-lang').disabled = langBusy;
+        }
+        langChips.onclick = (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+            if (button.id === 'lang-add') openFlow();
+            else if (button.dataset.lang !== activeLang) openLanguage(button.dataset.lang);
+        };
+        langNote.onclick = (e) => {
+            if (e.target.id === 'lang-update') openFlow(activeLang);
+            if (e.target.id === 'lang-remove') removeLanguage();
+        };
+
+        function openLanguage(code) {
+            const L = projectLanguages && projectLanguages[code];
             if (!L) return;
-            closeTranslation();
             if (activeLang) projectLanguages[activeLang] = currentVariant();
             const oldNarration = audioTracks[0]?.src;
-            activeLang = e.target.value;
+            activeLang = code;
             document.getElementById('meta-title').value = L.title || '';
             document.getElementById('meta-artist').value = L.artist || '';
             document.getElementById('meta-lang').value = activeLang;
@@ -1382,9 +1540,10 @@
             else if (audioTracks[0]?.src !== oldNarration || isSilence(oldNarration)) clips = [];
             renderClips();
             syncPlayerMetadata();
-        };
+            renderLanguages();
+        }
 
-        document.getElementById('meta-lang').addEventListener('change', () => { closeTranslation(); renderLanguageSelect(); renderClips(); });
+        document.getElementById('meta-lang').addEventListener('change', () => { renderLanguages(); renderClips(); });
         // Editing the ISO code of a variant renames that variant.
         document.getElementById('meta-lang').onchange = (e) => {
             if (!activeLang) return;
@@ -1392,8 +1551,9 @@
             if (code === activeLang) return;
             if (!code || Object.hasOwn(projectLanguages, code)) { e.target.value = activeLang; return; }
             projectLanguages = Object.fromEntries(Object.entries(projectLanguages).map(([c, L]) => [c === activeLang ? code : c, L]));
+            Object.values(projectLanguages).forEach(L => { if (L.from === activeLang) L.from = code; });
             activeLang = code;
-            renderLanguageSelect();
+            renderLanguages();
         };
 
         // Reassigning the same src would restart playback from 0.
@@ -1412,7 +1572,7 @@
                 }
                 projectLanguages = (data.languages && typeof data.languages === 'object') ? data.languages : null;
                 activeLang = projectLanguages && Object.hasOwn(projectLanguages, data.metadata?.language ?? '') ? data.metadata.language : null;
-                renderLanguageSelect();
+                closeFlow();
                 if (Array.isArray(data.mediaCues)) { mediaCues = data.mediaCues; activeCueKey = ''; renderMediaCues(); }
                 if (Array.isArray(data.textCues)) { textCues = data.textCues; renderTextCues(); }
                 clips = clipsFromTiming(data.timing);
@@ -1422,6 +1582,7 @@
                     renderAudioTracks();
                 }
                 renderClips();
+                renderLanguages();
                 data = data.annotations || [];
             }
             if (Array.isArray(data) && data.length > 0 && data[0].keyframes) {
@@ -1480,6 +1641,7 @@
             const snap = serializeProject();
             if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
             writeAutosave(snap);
+            renderLanguages();
             historyStack = historyStack.slice(0, historyIdx + 1);
             historyStack.push(snap);
             if (historyStack.length > 50) historyStack.shift();
@@ -1524,7 +1686,7 @@
             localStorage.setItem(BLANK_KEY, '1');
             clips = [];
             projectLanguages = null; activeLang = null;
-            renderLanguageSelect();
+            closeFlow();
             ['meta-title', 'meta-artist', 'meta-lang', 'meta-desc'].forEach(id => { const f = document.getElementById(id); f.value = f.defaultValue; });
             syncPlayerMetadata();
             setMainAudio('silence:30');
@@ -1533,7 +1695,7 @@
             textCues = [];
             annotationTracks = [{ id: 'anno-1', name: 'Annotation 1', keyframes: [] }];
             activeAnnoIdx = 0; activeKeyframes = annotationTracks[0].keyframes; selectedIdx = -1;
-            renderMediaCues(); renderAudioTracks(); renderTextCues(); renderClips(); render();
+            renderMediaCues(); renderAudioTracks(); renderTextCues(); renderClips(); render(); renderLanguages();
         };
 
         async function blobToDataUrl(url) {
@@ -1554,6 +1716,59 @@
             a.download = filename;
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        }
+
+        const onTouch = () => matchMedia('(pointer: coarse)').matches;
+        // On phones the share sheet offers AirDrop, Files, Drive, mail... Elsewhere, or if it cannot take the file, download it.
+        async function saveOrShare(blob, filename) {
+            const file = new File([blob], filename, { type: blob.type });
+            if (onTouch() && navigator.canShare && navigator.canShare({ files: [file] })) {
+                try { return await navigator.share({ files: [file] }); }
+                catch (err) { if (err.name === 'AbortError') return; }
+            }
+            downloadBlob(blob, filename);
+        }
+
+        // An edit link holds the whole project, compressed, after the #: that part of an address is not sent to the server.
+        const pipe = (bytes, through) => new Response(new Blob([bytes]).stream().pipeThrough(through)).arrayBuffer();
+        async function packProject(project) {
+            const bytes = new Uint8Array(await pipe(new TextEncoder().encode(JSON.stringify(project)), new CompressionStream('deflate-raw')));
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+        async function unpackProject(text) {
+            const bytes = Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+            return JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw'))));
+        }
+        document.getElementById('edit-link').onclick = async () => {
+            const project = buildProject();
+            const { found, names } = collectSources(project, src => isLocalUpload(src) || src.startsWith('data:'));
+            if (found.length) return alert(`A link has no room for files stored on this device (${[...new Set(found.map(f => names[f]))].slice(0, 4).join(', ')}). Use Export Project instead.`);
+            const url = new URL('editor.html', location.href);
+            url.hash = `edit=${await packProject(project)}`;
+            if (url.href.length > 60000) return alert('This project is too long for a link. Use Export Project instead.');
+            if (onTouch() && navigator.share) {
+                try { return await navigator.share({ url: url.href }); }
+                catch (err) { if (err.name === 'AbortError') return; }
+            }
+            try {
+                await navigator.clipboard.writeText(url.href);
+                alert('Edit link copied. Open it on the other device to continue there. It holds the project as it is now: changes made later need a new link.');
+            } catch (_) { prompt('Copy this link:', url.href); }
+        };
+        let hadWork = false; // something was saved in this browser before
+        const hasContent = () => mediaCues.length + textCues.length + clips.length + activeKeyframes.length > 0;
+        async function openEditLink() {
+            if (!location.hash.startsWith('#edit=')) return;
+            const packed = location.hash.slice(6);
+            history.replaceState(null, '', location.pathname + location.search); // so that a reload keeps the work done since
+            let project;
+            try { project = await unpackProject(packed); if (!project || typeof project !== 'object') throw new Error(); }
+            catch (_) { return alert('This edit link is damaged or incomplete. Copy it again on the other device.'); }
+            if ((hadWork || historyStack.length > 1) && hasContent() && !confirm('Open the guide in this link? It replaces the one in this browser (Undo brings it back).')) return;
+            loadAnnotationsData(project);
+            saveSnapshot();
         }
 
         // Read files as data URLs. Returns { src: dataUrl } and the ones that could not be read.
@@ -1584,7 +1799,7 @@
                 const { found, names } = collectSources(project, isLocalUpload);
                 const { data, failed } = await readSources(found);
                 const portable = mapSources(project, src => data[src] || src);
-                downloadBlob(new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' }), 'audioguide.json');
+                await saveOrShare(new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' }), 'audioguide.json');
                 warnMissing(failed, names);
             } catch (err) { alert('Error exporting project: ' + err.message); }
         };
@@ -1914,12 +2129,11 @@
         }
         // Give clips a voice. Natural voices take a few seconds per clip: one after the other, in the order they are heard.
         let voicing = Promise.resolve(), voicingCount = 0;
-        const langControls = ['editor-lang-select', 'meta-lang', 'tr-start', 'tr-create', 'lang-remove'].map(id => document.getElementById(id));
         function voiceClips(list, value) {
             if (list.some(c => voiceOf(c) === 'main') && !cutRecording()) { renderClips(); return voicing; }
             if (!value.startsWith('natural:')) { list.forEach(c => setClipVoice(c, value)); renderClips(); saveSnapshot(); return voicing; }
             voicingCount++;
-            langControls.forEach(el => { el.disabled = true; });
+            langBusy = true; renderLanguages();
             voicing = voicing.then(async () => {
                 let problem = '';
                 try {
@@ -1928,9 +2142,10 @@
                         if (clips.includes(clip)) await makeVoice(clip, value.slice(8));
                     }
                 } catch (err) { problem = `The voice could not be made: ${err.message}. Is studio.py still running?`; }
-                if (--voicingCount === 0) langControls.forEach(el => { el.disabled = false; });
+                if (--voicingCount === 0) langBusy = false;
                 setStudioStatus(problem);
-                renderAudioTracks(); renderClips(); saveSnapshot();
+                renderAudioTracks(); renderClips(); saveSnapshot(); renderLanguages();
+                return !problem;
             });
             return voicing;
         }
@@ -1949,25 +2164,6 @@
             scriptVoice.selectedIndex = 0;
         }
 
-        // Translation: the texts of the guide side by side with their translation, then a new language made from them.
-        const trPanel = document.getElementById('tr-panel'), trRows = document.getElementById('tr-rows');
-        let translation = null; // { from, to, items }
-        const metaField = (id) => document.getElementById(id).value;
-        function guideTexts() {
-            return [
-                { what: 'Title', key: 'title', text: metaField('meta-title') },
-                { what: 'Artist / Author', key: 'artist', text: metaField('meta-artist') },
-                { what: 'Description', key: 'description', text: metaField('meta-desc') },
-                ...textCues.map(c => ({ what: 'Text on screen', cue: c, text: c.text || '' })),
-                ...audioTracks.filter(t => t.type === 'tts' && !t.clip).map(t => ({ what: 'Voice synth', track: t, text: t.ttsText || '' })),
-                ...[...clips].sort((a, b) => a.start - b.start).map((c, i) => ({ what: `Clip ${i + 1}`, clip: c, text: clipText(c) })),
-            ].filter(item => item.text.trim());
-        }
-        function closeTranslation() {
-            translation = null;
-            trPanel.classList.add('hidden');
-            trRows.innerHTML = '';
-        }
         // Translate with the local model behind studio.py, else with the browser's own translator (Chrome). Null if there is neither.
         async function autoTranslate(texts, from, to) {
             if (studio.translator) {
@@ -1990,93 +2186,253 @@
             engine.destroy();
             return out;
         }
-        document.getElementById('tr-start').onclick = async (e) => {
-            const button = e.target, from = guideLang(), to = document.getElementById('tr-lang').value, items = guideTexts();
-            if (items.length === 0) return alert('There is nothing to translate yet.');
-            closeTranslation();
-            const mine = translation = { from, to, items };
-            button.disabled = true;
+        // Adding a language, or updating one after the original changed, one step at a time.
+        const pane = document.getElementById('control-pane'), flowEl = document.getElementById('lang-flow'), trRows = document.getElementById('tr-rows');
+        const flowPart = (id) => document.getElementById(id);
+        const plain = (text) => text.replace(/\u00a0/g, ' ');
+        const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+        const FLOW_STEPS = ['Language', 'Check the text', 'Voice', 'Listen'];
+        function showStep(step) {
+            flow.step = step;
+            flowEl.classList.remove('hidden');
+            pane.classList.add('in-flow');
+            const steps = flow.update ? FLOW_STEPS.slice(1) : FLOW_STEPS, at = flow.update ? step - 2 : step - 1;
+            flowPart('flow-steps').innerHTML = steps.map((name, i) => `<li class="${i < at ? 'done' : ''}" ${i === at ? 'aria-current="step"' : ''}><b>${i < at ? '✓' : i + 1}</b>${name}</li>`).join('');
+            flowEl.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('hidden', +el.dataset.step !== step));
+            flowPart('flow-title').textContent = flow.update ? `Update ${languageName(flow.to)}` : flow.to ? `Add ${languageName(flow.to)}` : 'Add a language';
+            flowPart('flow-close').classList.toggle('hidden', step === 4);
+            flowPart('flow-back-1').classList.toggle('hidden', flow.update);
+            renderLanguages();
+            pane.scrollTop = 0;
+            flowPart('flow-title').focus({ preventScroll: true });
+        }
+        function closeFlow() {
+            if (!flow) return;
+            flow = null;
+            flowPart('lang-flow').classList.add('hidden');
+            document.getElementById('control-pane').classList.remove('in-flow');
+            renderLanguages();
+        }
+        function openFlow(update) {
+            const from = update ? projectLanguages[update].from : projectLanguages ? activeLang : guideLang();
+            if (!from) return alert('Choose the version to translate from first.');
+            const items = update ? changesFor(update) : textsOf(currentVariant());
+            if (items.length === 0) return alert('There is nothing to translate yet. Write the title or the narration first.');
+            setStudioStatus('');
+            flow = { from, to: update || null, update: !!update, items };
+            if (update) return translateFlow();
+            const taken = projectLanguages ? Object.keys(projectLanguages).map(c => c.toLowerCase().split('-')[0]) : [from];
+            const free = Object.keys(LANGUAGE_NAMES).filter(c => !taken.includes(c));
+            flowPart('flow-intro').innerHTML = `Makes a new version of this guide from <b>${esc(languageName(from))}</b>: ${count(items.length, 'text')} to translate. The pictures, zooms and effects are shared.`;
+            flowPart('flow-lang-grid').innerHTML = free.map(c => `<label><input type="radio" name="tr-lang" value="${c}">${esc(LANGUAGE_NAMES[c])}</label>`).join('');
+            pickLanguage(null);
+            showStep(1);
+        }
+        function pickLanguage(code) {
+            flowPart('tr-start').disabled = !code;
+            flowPart('tr-start').textContent = code ? `Translate into ${LANGUAGE_NAMES[code]}` : 'Choose a language';
+        }
+        flowPart('flow-lang-grid').onchange = (e) => pickLanguage(e.target.value);
+        flowPart('tr-start').onclick = () => {
+            const to = flowEl.querySelector('[name="tr-lang"]:checked').value;
+            if (flow.texts && flow.to === to) return showStep(2); // back from having a look at step 1
+            Object.assign(flow, { to, texts: null });
+            translateFlow();
+        };
+
+        async function translateFlow() {
+            const mine = flow, { from, to, update, items } = flow, wanted = items.filter(i => i.change !== 'removed');
+            flowPart('flow-check').textContent = `Translating ${count(wanted.length, 'text')} from ${languageName(from)} into ${languageName(to)}…`;
+            trRows.innerHTML = '';
+            flowPart('flow-to-voice').disabled = true;
+            showStep(2);
             let texts = null, note = '';
             try {
-                texts = await autoTranslate(items.map(i => i.text.replace(/\u00a0/g, ' ')), from, to);
+                texts = wanted.length ? await autoTranslate(wanted.map(i => plain(i.text)), from, to) : [];
                 if (!texts) note = 'This browser cannot translate by itself. Type or paste the translation below, or open the editor with studio.py or Chrome.';
             } catch (err) { note = `Automatic translation failed: ${err.message}. You can type or paste the translation below.`; }
-            button.disabled = voicingCount > 0;
+            if (flow !== mine) { if (!flow) setStudioStatus(''); return; }
             setStudioStatus(note);
-            if (translation !== mine) return setStudioStatus('');
-            trRows.innerHTML = '';
+            flow.texts = true;
+            flowPart('flow-to-voice').disabled = false;
+            const original = languageName(from);
+            flowPart('flow-check').textContent = update
+                ? `${count(items.length, 'text')} changed in ${original}. Check the new translation of each; the rest of the guide stays as it is.`
+                : `Read the ${count(items.length, 'text')} below and change what does not sound right. Click a clip to see its picture.`;
             items.forEach((item, i) => {
-                const row = document.createElement('div');
+                const row = document.createElement('div'), id = `tr-text-${i}`;
                 row.className = 'cue-card';
-                row.innerHTML = `<label for="tr-text-${i}">${esc(item.what)}</label><p class="hint">${esc(item.text)}</p>
-                    <textarea id="tr-text-${i}" class="tr-text" lang="${to}" rows="${item.text.length > 60 ? 3 : 1}">${esc(texts ? texts[i] : '')}</textarea>`;
+                if (item.change === 'removed') {
+                    row.innerHTML = `<label>Removed from ${esc(original)}</label><p class="orig">${esc(item.text)}</p>
+                        <div class="inline-check"><input type="checkbox" class="tr-drop" id="${id}" checked><label for="${id}" style="margin:0">Remove it here too: “${esc(item.current)}”</label></div>`;
+                } else {
+                    const text = texts ? texts[wanted.indexOf(item)] : item.current || '';
+                    row.innerHTML = `<label for="${id}">${esc(item.what)}${item.change === 'new' ? ' (new)' : ''}</label>
+                        ${item.before ? `<p class="orig"><small>${esc(original)}, before</small>${esc(item.before)}</p>` : ''}
+                        <p class="orig"><small>${esc(original)}${item.before ? ', now' : ''}</small>${esc(item.text)}</p>
+                        <textarea id="${id}" class="tr-text" lang="${esc(to)}" rows="${item.text.length > 60 ? 3 : 1}">${esc(text)}</textarea>
+                        ${item.current && texts && item.current !== text ? `<button type="button" class="keep">Keep the current one: “${esc(item.current)}”</button>` : ''}`;
+                    const box = row.querySelector('textarea'), keep = row.querySelector('.keep');
+                    box.onfocus = () => { if (item.start !== undefined) player.seek(item.start); };
+                    box.oninput = () => box.classList.remove('missing');
+                    if (keep) keep.onclick = () => { box.value = item.current; };
+                }
                 trRows.appendChild(row);
             });
+            const spoken = items.some(i => i.kind === 'clip' && i.change !== 'removed');
+            flowPart('flow-to-voice').textContent = spoken ? 'Next: choose the voice' : update ? `Update ${languageName(to)}` : `Create ${languageName(to)}`;
             const system = 'speechSynthesis' in window ? window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(to)) : null;
-            document.getElementById('tr-voice').innerHTML = optionList([...naturalVoices(to), [`device:${system ? system.voiceURI : ''}`, `Device voice${system ? `: ${system.name}` : ''}`], ['none', 'Nobody yet (subtitles only)']]);
-            trPanel.classList.remove('hidden');
+            const voices = [...naturalVoices(to.toLowerCase().split('-')[0]), [`device:${system ? system.voiceURI : ''}`, `Device voice${system ? `: ${system.name}` : ''}`], ['none', 'Nobody yet (subtitles only)']];
+            // An updated clip keeps speaking with the voice it had.
+            const L = update && variantOf(to), had = L && ((L.audioTracks || []).find(t => t.clip && items.some(i => i.target === t.clip)) || (L.audioTracks || []).find(t => t.clip));
+            const same = had ? (had.type === 'tts' ? `device:${had.voiceURI || ''}` : had.natural ? `natural:${had.natural}` : 'none') : voices[0][0];
+            if (same.startsWith('device:') && !voices.some(([v]) => v === same)) voices.push([same, 'Device voice used so far']);
+            flowPart('tr-voice').innerHTML = optionList(voices, same);
+            flowPart('flow-voice-lead').textContent = `Who reads the ${languageName(to)} text? ${naturalVoices(to.toLowerCase().split('-')[0]).length ? 'A natural voice takes a few seconds per clip to make.' : ''}`;
+            flowPart('tr-create').textContent = update ? `Update ${languageName(to)}` : `Create ${languageName(to)}`;
+        }
+        flowPart('flow-to-voice').onclick = (e) => {
+            const empty = [...trRows.querySelectorAll('.tr-text')].filter(t => !t.value.trim());
+            empty.forEach(t => t.classList.add('missing'));
+            if (empty.length) { setStudioStatus(`${count(empty.length, 'text')} still to translate.`); return empty[0].focus(); }
+            setStudioStatus('');
+            if (flow.items.some(i => i.kind === 'clip' && i.change !== 'removed')) showStep(3);
+            else finishFlow('none');
         };
-        document.getElementById('tr-cancel').onclick = () => { closeTranslation(); setStudioStatus(''); };
-        document.getElementById('tr-create').onclick = () => {
-            const { from, to, items } = translation;
-            const texts = [...trRows.querySelectorAll('.tr-text')].map(t => t.value.trim());
-            if (texts.some(t => !t)) return alert('Some texts are not translated yet.');
-            const textOf = (match) => { const i = items.findIndex(match); return i === -1 ? '' : texts[i]; };
-            const voice = document.getElementById('tr-voice').value;
-            // Clips keep the times of the original, so that they go with the same pictures and effects.
-            const list = clips.filter(c => items.some(i => i.clip === c)).map(c => makeClip(textOf(i => i.clip === c), c.start, c.end - c.start));
+        flowPart('flow-back-1').onclick = () => { setStudioStatus(''); showStep(1); };
+        flowPart('flow-back-2').onclick = () => showStep(2);
+        flowPart('flow-close').onclick = () => {
+            if (flow.texts && !confirm('Discard this translation?')) return;
+            closeFlow(); setStudioStatus('');
+        };
+        flowPart('tr-create').onclick = () => finishFlow(flowPart('tr-voice').value);
+        flowPart('flow-listen').onclick = () => { player.seek(0); player.play(); };
+        flowPart('flow-fix').onclick = () => { closeFlow(); switchTab('script'); };
+        flowPart('flow-again').onclick = () => {
+            const from = flow.from; // translate from the original again, not from the translation
+            closeFlow(); openLanguage(from); openFlow();
+        };
+        flowPart('flow-done').onclick = closeFlow;
+
+        async function finishFlow(voice) {
+            const mine = flow, { to, update } = flow;
+            const items = flow.items.map((item, i) => {
+                const field = flowPart(`tr-text-${i}`);
+                return item.change === 'removed' ? { ...item, drop: field.checked } : { ...item, to: field.value.trim() };
+            });
+            const toVoice = update ? updateLanguage(items) : createLanguage(items);
+            renderLanguages();
+            saveSnapshot();
+            const name = languageName(to), next = flowPart('flow-next');
+            showStep(4);
+            const voices = voice !== 'none' && toVoice.length > 0;
+            next.classList.add('hidden');
+            flowPart('flow-ready').textContent = `Making the ${name} voice…`;
+            const ok = voice === 'none' && !update ? true : toVoice.length ? await voiceClips(toVoice, voice) : true;
+            if (flow !== mine) return;
+            next.classList.remove('hidden');
+            flowPart('flow-listen').classList.toggle('hidden', !clips.some(c => voiceOf(c) !== 'none'));
+            flowPart('flow-ready').innerHTML = ok === false ? `The ${esc(name)} text is in place, but its voice could not be made. Try again with “Give Every Clip This Voice” in the Script tab.`
+                : `<b>${esc(name)} is ${update ? 'up to date' : 'ready'}.</b> ${voices ? 'Listen to it once: if a sentence sounds wrong, correct its text and its voice is made again.' : 'You are now editing this version.'}`;
+        }
+
+        // Clips keep the times of the original, so that they go with the same pictures and effects.
+        function createLanguage(items) {
+            const { from, to } = flow, source = [];
+            const made = (kind, id, newId) => {
+                const item = items.find(i => i.kind === kind && i.id === id);
+                if (item) source.push({ kind, of: id, id: newId, text: item.text });
+                return item ? item.to : '';
+            };
+            const list = clips.filter(c => items.some(i => i.id === c.id)).map(c => {
+                const clip = makeClip(items.find(i => i.id === c.id).to, c.start, c.end - c.start);
+                made('clip', c.id, clip.id);
+                return clip;
+            });
             const main = stripTrack(audioTracks[0]);
             if (list.length) Object.assign(main, { src: isSilence(main.src) ? main.src : `silence:${Math.ceil(player.duration || 30)}`, name: 'Main Narration' });
             const others = audioTracks.slice(1).filter(t => !t.clip).map(t => {
                 const copy = { ...stripTrack(t), id: `${t.id}-${to}` };
-                return t.type === 'tts' ? { ...copy, ttsText: textOf(i => i.track === t), lang: to, voiceURI: '' } : copy;
+                return t.type === 'tts' ? { ...copy, ttsText: made('track', t.id, copy.id), lang: to, voiceURI: '' } : copy;
             });
             if (!projectLanguages) {
                 activeLang = from;
-                projectLanguages = { [from]: { label: LANGUAGE_NAMES[from] || from.toUpperCase() } };
+                projectLanguages = { [from]: { label: languageName(from) } };
             }
             projectLanguages[to] = {
-                label: LANGUAGE_NAMES[to] || to.toUpperCase(),
-                title: textOf(i => i.key === 'title'), artist: textOf(i => i.key === 'artist'), description: textOf(i => i.key === 'description'),
-                textCues: textCues.map(c => ({ ...c, id: `${c.id}-${to}`, text: textOf(i => i.cue === c) })),
+                label: LANGUAGE_NAMES[to], from, source,
+                title: made('title'), artist: made('artist'), description: made('description'),
+                textCues: textCues.map(c => ({ ...c, id: `${c.id}-${to}`, text: made('cue', c.id, `${c.id}-${to}`) })),
                 audioTracks: [main, ...others],
                 timing: timingFromClips(list) || undefined
             };
-            setStudioStatus('');
-            renderLanguageSelect();
-            const select = document.getElementById('editor-lang-select');
-            select.value = to;
-            select.onchange({ target: select }); // open it, which also closes the panel
-            renderLanguageSelect();
-            saveSnapshot();
-            if (voice !== 'none') voiceClips([...clips], voice);
-        };
-        document.getElementById('lang-remove').onclick = () => {
-            const code = activeLang, rest = Object.keys(projectLanguages).filter(c => c !== code);
-            if (!confirm(`Remove ${projectLanguages[code].label || code} from this guide?`)) return;
-            const select = document.getElementById('editor-lang-select');
-            select.value = rest[0];
-            select.onchange({ target: select });
+            openLanguage(to);
+            return [...clips];
+        }
+        // Bring over only what changed. Returns the clips that need a new voice.
+        function updateLanguage(items) {
+            const { from, to } = flow, original = cloneJson(variantOf(from)), toVoice = [];
+            if (activeLang !== to) openLanguage(to);
+            const L = projectLanguages[to];
+            let source = L.source;
+            items.forEach(item => {
+                const { kind, id, target } = item, same = (x) => x.id === target;
+                source = source.filter(rec => !(rec.kind === kind && rec.of === id));
+                if (item.change === 'removed') {
+                    if (!item.drop) return; // now a text of its own
+                    if (kind === 'clip') { clips.filter(same).forEach(dropVoice); clips = clips.filter(c => !same(c)); }
+                    if (kind === 'cue') textCues = textCues.filter(c => !same(c));
+                    if (kind === 'track') audioTracks = audioTracks.filter(t => !same(t));
+                    return;
+                }
+                let newId = target;
+                if (kind === 'clip') {
+                    let clip = clips.find(same);
+                    if (!clip) { clip = makeClip(item.to, item.start, item.end - item.start); clips.push(clip); makeRoom(clip); toVoice.push(clip); }
+                    else if (clipText(clip) !== item.to) { setClipText(clip, item.to); toVoice.push(clip); }
+                    newId = clip.id;
+                } else if (kind === 'cue' || kind === 'track') {
+                    const list = kind === 'cue' ? textCues : audioTracks, field = kind === 'cue' ? 'text' : 'ttsText';
+                    let own = list.find(same);
+                    if (!own) {
+                        own = { ...(kind === 'cue' ? original.textCues : original.audioTracks).find(x => x.id === id), id: `${id}-${to}` };
+                        if (kind === 'track') Object.assign(own, { lang: to, voiceURI: '', el: null });
+                        list.push(own);
+                    }
+                    own[field] = item.to;
+                    newId = own.id;
+                } else document.getElementById({ title: 'meta-title', artist: 'meta-artist', description: 'meta-desc' }[kind]).value = item.to;
+                source.push({ kind, of: id, id: newId, text: item.text });
+            });
+            L.source = source;
+            renderTextCues(); renderAudioTracks(); renderClips(); syncPlayerMetadata();
+            return toVoice.sort((a, b) => a.start - b.start);
+        }
+        function removeLanguage() {
+            const code = activeLang;
+            if (!confirm(`Remove ${languageName(code)} from this guide?`)) return;
+            openLanguage(projectLanguages[code].from in projectLanguages ? projectLanguages[code].from : Object.keys(projectLanguages).find(c => c !== code));
             delete projectLanguages[code];
-            renderLanguageSelect();
+            renderLanguages();
             saveSnapshot();
-        };
+        }
 
-        function speakClip(clip, voiceURI) {
+        const spokenSeconds = (clip, rate = trackOf(clip)?.rate || 1) => speechSeconds(clipText(clip)) / rate;
+        function speakClip(clip, voiceURI, rate = trackOf(clip)?.rate || 1) {
             dropVoice(clip);
             const voice = 'speechSynthesis' in window && window.speechSynthesis.getVoices().find(v => v.voiceURI === voiceURI);
-            audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, type: 'tts', name: 'Narration', ttsText: clipText(clip), voiceURI, lang: voice ? voice.lang : undefined, rate: 1, src: '', start: clip.start, trimStart: 0, duration: parseFloat((clip.end - clip.start).toFixed(2)), volume: audioTracks[0].volume ?? 1, el: null });
+            audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, type: 'tts', name: 'Narration', ttsText: clipText(clip), voiceURI, lang: voice ? voice.lang : undefined, rate, src: '', start: clip.start, trimStart: 0, duration: parseFloat((clip.end - clip.start).toFixed(2)), volume: audioTracks[0].volume ?? 1, el: null });
         }
         function setClipVoice(clip, value) {
             if (voiceOf(clip) === 'main' && !cutRecording()) return;
             if (value.startsWith('device:')) {
                 speakClip(clip, value.slice(7));
-                fitClip(clip, speechSeconds(clipText(clip)));
+                fitClip(clip, spokenSeconds(clip));
             } else if (value === 'none') dropVoice(clip);
             renderAudioTracks();
         }
-        function addScript(atEnd) {
-            const box = document.getElementById('script-text');
+        // Put the text of a box on the timeline, one clip per paragraph, with its voice and subtitles.
+        function addClips(box, atEnd, voice, rate = 1) {
             const parts = box.value.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean);
             if (parts.length === 0) return alert('Write some narration first.');
             let at = player.currentTime || 0;
@@ -2084,9 +2440,9 @@
             else { const under = clips.find(c => at >= c.start && at < c.end); if (under) at = under.end + 0.3; }
             const added = [];
             for (const text of parts) {
-                const clip = makeClip(text, at);
+                const clip = makeClip(text, at, speechSeconds(text) / rate);
                 clips.push(clip); added.push(clip);
-                if (scriptVoice.value.startsWith('device:')) speakClip(clip, scriptVoice.value.slice(7));
+                if (voice.startsWith('device:')) speakClip(clip, voice.slice(7), rate);
                 if (!makeRoom(clip)) {
                     added.forEach(dropVoice);
                     clips = clips.filter(c => !added.includes(c));
@@ -2097,10 +2453,10 @@
             if (clips.includes(added[0])) { selectedClip = added[0]; box.value = ''; }
             renderAudioTracks(); renderClips();
             saveSnapshot();
-            if (clips.includes(added[0]) && scriptVoice.value.startsWith('natural:')) voiceClips(added, scriptVoice.value);
+            if (clips.includes(added[0]) && voice.startsWith('natural:')) voiceClips(added, voice);
         }
-        document.getElementById('script-add-end').onclick = () => addScript(true);
-        document.getElementById('script-insert').onclick = () => addScript(false);
+        document.getElementById('script-add-end').onclick = () => addClips(document.getElementById('script-text'), true, scriptVoice.value);
+        document.getElementById('script-insert').onclick = () => addClips(document.getElementById('script-text'), false, scriptVoice.value);
         document.getElementById('script-split').onclick = () => {
             const t = player.currentTime || 0, clip = clips.find(c => t > c.start && t < c.end), tr = clip && trackOf(clip);
             const cut = clip && splitClip(clip, t);
@@ -2108,7 +2464,7 @@
             clips.push(cut.second);
             if (tr && tr.type === 'tts') {
                 speakClip(clip, tr.voiceURI);
-                speakClip(cut.second, tr.voiceURI);
+                speakClip(cut.second, tr.voiceURI, tr.rate);
             } else if (tr) {
                 const into = cut.cut - tr.start;
                 audioTracks.push({ ...tr, id: `voice-${cut.second.id}`, clip: cut.second.id, start: cut.cut, trimStart: parseFloat((tr.trimStart + into).toFixed(2)), duration: parseFloat((tr.duration - into).toFixed(2)) });
@@ -2179,7 +2535,7 @@
                     const now = voiceOf(clip);
                     if (canMakeVoice(now) && trackOf(clip).spoken !== clipText(clip)) voiceClips([clip], now);
                     if (!now.startsWith('device:')) return;
-                    fitClip(clip, speechSeconds(clipText(clip)));
+                    fitClip(clip, spokenSeconds(clip));
                     renderClips();
                 };
                 card.querySelector('.sc-start').onchange = e => { selectedClip = clip; moveClip(clip, parseFloat(e.target.value) || 0); renderClips(); };
@@ -2224,17 +2580,7 @@
         document.getElementById('tts-add').onclick = () => {
             const txt = document.getElementById('tts-text').value.trim();
             if (!txt) return alert('Enter text to synthesize!');
-            const startT = parseFloat((player.currentTime || 0).toFixed(1));
-            const rate = parseFloat(document.getElementById('tts-rate').value) || 1;
-            const estDur = Math.max(2, parseFloat((txt.split(/\s+/).length * 0.45 / rate).toFixed(1)));
-            audioTracks.push({
-                id: `tts-${Date.now()}`, type: 'tts',
-                name: `TTS: ${txt.slice(0, 18)}`,
-                ttsText: txt, voiceURI: ttsVoiceSel.value, rate,
-                src: '', start: startT, trimStart: 0, duration: estDur, volume: 1, el: null, _spoken: false
-            });
-            renderAudioTracks();
-            saveSnapshot();
+            addClips(document.getElementById('tts-text'), false, `device:${ttsVoiceSel.value}`, parseFloat(document.getElementById('tts-rate').value) || 1);
         };
 
         // Captions / VTT Import
@@ -2290,6 +2636,7 @@
 
         try {
             const saved = localStorage.getItem(AUTOSAVE_KEY);
+            hadWork = !!saved;
             if (saved && (localStorage.getItem(BLANK_KEY) || !isUntouched(parseSnapshot(saved)))) {
                 await restoreStoredFiles(saved);
                 applySnapshot(saved);
@@ -2297,8 +2644,10 @@
         } catch (err) { console.error('Could not restore autosave:', err); }
         autosaveReady = true;
         saveSnapshot();
-        renderLanguageSelect();
+        renderLanguages();
         findStudio();
+        await openEditLink();
+        window.addEventListener('hashchange', openEditLink);
 
         // Multi-Track Timeline Logic
 
@@ -2655,6 +3004,12 @@
             updatePlayhead(player.currentTime || 0);
         }
 
+        document.getElementById('tl-toggle').onclick = (e) => {
+            const open = document.body.classList.toggle('timeline-open');
+            e.target.textContent = open ? 'Hide timeline' : 'Show timeline';
+            e.target.setAttribute('aria-expanded', open);
+            renderTimeline();
+        };
         // Ruler Scrubbing
         tlRuler.onpointerdown = (e) => {
             const scrub = (clientX) => {

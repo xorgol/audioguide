@@ -107,15 +107,15 @@ test('edits to a language are kept when switching and reloading', async ({ page 
   await page.click('.tab-btn[data-tab="text"]');
   await page.fill('.tc-text', 'ciao bis');
   await page.click('.tab-btn[data-tab="info"]');
-  await page.selectOption('#editor-lang-select', 'en');
+  await page.click('#lang-chip-en');
   await expect(page.locator('#meta-title')).toHaveValue('One');
   await page.fill('#meta-title', 'One bis');
 
   await page.reload();
-  await expect(page.locator('#editor-lang-select')).toHaveValue('en');
+  await expect(page.locator('#lang-chip-en')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#meta-title')).toHaveValue('One bis');
   await page.click('.tab-btn[data-tab="info"]');
-  await page.selectOption('#editor-lang-select', 'it');
+  await page.click('#lang-chip-it');
   await expect(page.locator('#meta-title')).toHaveValue('Uno bis');
   await expect(page.locator('.tc-text')).toHaveValue('ciao bis');
 });

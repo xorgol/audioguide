@@ -85,6 +85,39 @@ test('written narration becomes clips that are spoken and subtitled in order', a
   await expect(player.locator('#subtitle-container')).toContainText('grande vaso');
 });
 
+test('Voice Synth adds its subtitles along with the voice', async ({ page, context }) => {
+  await newProject(page);
+  const add = async (rate: string) => {
+    await page.click('.tab-btn[data-tab="audio"]');
+    await page.fill('#tts-text', 'Questi sono i risultati di un test sul riconoscimento dei colori');
+    await page.fill('#tts-rate', rate);
+    await page.click('#tts-add');
+  };
+  await add('1');
+  await expect(page.locator('#subtitle-preview')).toContainText('Questi sono');
+  await add('2'); // the playhead is still on the first one: this goes after it
+  await expect(page.locator('.tl-clip.type-voice')).toHaveCount(2);
+  const p = await saved(page);
+  const [a, b] = p.timing.clips, [, va, vb] = p.audioTracks;
+  expect(p.timing.words.slice(0, a.count).map((w: any) => w.word).join(' ')).toBe(va.ttsText);
+  expect([va.clip, vb.clip, va.rate, vb.rate]).toEqual([a.id, b.id, 1, 2]);
+  expect(b.start).toBeGreaterThan(a.end);
+  expect(b.end - b.start).toBeCloseTo((a.end - a.start) / 2, 1);
+
+  // Changing the text keeps the speed.
+  await page.click('.tab-btn[data-tab="script"]');
+  await card(page, 1).locator('textarea').fill('Questi sono i risultati di un test sul riconoscimento dei suoni!');
+  await card(page, 1).locator('textarea').blur();
+  const after = await saved(page);
+  expect(after.audioTracks[2].rate).toBe(2);
+  expect(after.audioTracks[2].duration).toBeCloseTo((a.end - a.start) / 2, 1);
+
+  const player = await context.newPage();
+  await player.addInitScript((proj) => { (window as any).__EMBEDDED_PROJECT__ = proj; }, after);
+  await player.goto('/');
+  await expect(player.locator('#subtitle-container')).toContainText('Questi sono i risultati');
+});
+
 test('editing the text keeps voice and subtitles together', async ({ page }) => {
   await newProject(page);
   await page.fill('#script-text', 'Uno due.\nTre quattro.');
@@ -217,7 +250,7 @@ test.describe('demo', () => {
     await expect.poll(() => page.locator('.tl-clip.type-voice').count()).toBeGreaterThan(15);
     await page.click('.tab-btn[data-tab="info"]');
     for (const [lang, text] of [['en', 'Hello!'], ['fr', 'Bonjour'], ['it', 'Ciao!']]) {
-      await page.selectOption('#editor-lang-select', lang);
+      await page.click(`#lang-chip-${lang}`);
       await expect(clip(page, 0)).toContainText(text);
     }
     await page.click('.tab-btn[data-tab="script"]');
