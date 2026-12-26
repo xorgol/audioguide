@@ -460,9 +460,14 @@
                 <button id="publish-html" type="button" style="background:#0f766e">Publish HTML Page</button>
                 <button id="publish-link" type="button" style="background:#1d4ed8">Publish Link</button>
             </div>
+            <p class="out-title">Load a demo</p>
+            <p class="out-note">Replaces the guide you are editing. Undo brings it back.</p>
+            <div class="out-row">
+                <button id="load-default-json" type="button" style="background:#555">The Ducal Garden</button>
+                <button id="load-shepherds" type="button" style="background:#555">Adoration of the Shepherds</button>
+            </div>
             <p class="out-title">More</p>
             <div class="out-row" style="margin-bottom:0;">
-                <button id="load-default-json" type="button" style="background:#555">Load Demo</button>
                 <button id="export-json" type="button" style="background:#555">Export Annotations</button>
             </div>
         </section>
@@ -1817,6 +1822,14 @@
             try {
                 if (!await loadDemo()) alert('Could not load audioguide.json or annotations.json');
             } catch (e) { alert('Error loading the demo project'); }
+        };
+        document.getElementById('load-shepherds').onclick = async () => {
+            try {
+                const res = await fetch('shepherds/audioguide.json');
+                if (!res.ok) throw new Error();
+                loadAnnotationsData(await res.json());
+                saveSnapshot();
+            } catch (_) { alert('Could not load the Shepherds demo.'); }
         };
         async function loadDemo() {
             let res = await fetch('audioguide.json');

@@ -41,7 +41,7 @@ An interactive, browser-based multimedia audioguide player and multitrack timeli
 - **Audio Tab:** Layer multiple audio sources, record voiceover directly from your microphone (`Record Mic`), add text read by the device voice, with its subtitles (`Voice Synth`; edit it afterwards in the Script tab), or mix tracks into a downloadable `.wav` (`Mix WAV`).
 - **Text Tab:** Add timed text overlays such as titles.
 - **Phones and tablets:** the picture stays on top, the tabs sit at the bottom of the screen, and the timeline folds away.
-- **Demo Project:** Opens on the first visit; `Load Demo` brings it back at any time, and `New` starts empty.
+- **Demo Project:** Opens on the first visit; `Load a demo` brings it back at any time, or opens the *Adoration of the Shepherds* (`shepherds/`), with natural voices in three languages. `New` starts empty.
 - **Autosave & Undo/Redo:** Automatically saves every edit to `localStorage` (uploaded files and recordings go to IndexedDB) with a 50-step undo/redo history.
 
 ## Natural Voices and Translation (`studio.py`)

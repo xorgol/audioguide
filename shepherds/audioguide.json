@@ -1,0 +1,4317 @@
+{
+ "version": 1,
+ "metadata": {
+  "title": "Adoration of the Shepherds",
+  "artist": "Unknown Ukrainian artist, 1650-1700",
+  "language": "en",
+  "description": "Tempera on wood, from an iconostasis. Ivan Honchar Museum, Kyiv. Image: Google Art Project via Wikimedia Commons, public domain."
+ },
+ "audioTracks": [
+  {
+   "id": "track-1",
+   "name": "Main Narration",
+   "src": "silence:66",
+   "start": 0,
+   "trimStart": 0,
+   "duration": 0,
+   "volume": 1
+  },
+  {
+   "id": "voice-clip-my3mtah9-m",
+   "clip": "clip-my3mtah9-m",
+   "name": "Narration",
+   "src": "shepherds/en-1.mp3",
+   "natural": "en-woman",
+   "spoken": "This is the Adoration of the Shepherds, painted in Ukraine in the second half of the seventeenth century. We don't know the artist's name. It is tempera on wood, and it once belonged to an iconostasis, the wall of icons in front of a church altar.",
+   "start": 0,
+   "trimStart": 0,
+   "duration": 13.21,
+   "volume": 1
+  },
+  {
+   "id": "voice-clip-my3mtah9-n",
+   "clip": "clip-my3mtah9-n",
+   "name": "Narration",
+   "src": "shepherds/en-2.mp3",
+   "natural": "en-woman",
+   "spoken": "Start near the centre. The newborn Jesus is wrapped tightly in white cloth, lying in a manger of green hay.",
+   "start": 16.44,
+   "trimStart": 0,
+   "duration": 6.66,
+   "volume": 1
+  },
+  {
+   "id": "voice-clip-my3mtah9-o",
+   "clip": "clip-my3mtah9-o",
+   "name": "Narration",
+   "src": "shepherds/en-3.mp3",
+   "natural": "en-woman",
+   "spoken": "Mary sits beside him in a bright red cloak, her hands joined. Behind her stands Joseph, holding his staff.",
+   "start": 24.65,
+   "trimStart": 0,
+   "duration": 6.69,
+   "volume": 1
+  },
+  {
+   "id": "voice-clip-my3mtah9-p",
+   "clip": "clip-my3mtah9-p",
+   "name": "Narration",
+   "src": "shepherds/en-4.mp3",
+   "natural": "en-woman",
+   "spoken": "On the right come the shepherds, in simple brown coats. One raises his hat in greeting. Another points up at the sky.",
+   "start": 33.94,
+   "trimStart": 0,
+   "duration": 6.88,
+   "volume": 1
+  },
+  {
+   "id": "voice-clip-my3mtah9-q",
+   "clip": "clip-my3mtah9-q",
+   "name": "Narration",
+   "src": "shepherds/en-5.mp3",
+   "natural": "en-woman",
+   "spoken": "Follow his finger. An angel leans out of the clouds with a scroll that reads: Glory to God in the highest.",
+   "start": 42.54,
+   "trimStart": 0,
+   "duration": 6.91,
+   "volume": 1
+  },
+  {
+   "id": "voice-clip-my3mtah9-r",
+   "clip": "clip-my3mtah9-r",
+   "name": "Narration",
+   "src": "shepherds/en-6.mp3",
+   "natural": "en-woman",
+   "spoken": "And don't miss the animals. The donkey lowers its head to the hay, while the ox rests in the foreground.",
+   "start": 50.37,
+   "trimStart": 0,
+   "duration": 5.35,
+   "volume": 1
+  },
+  {
+   "id": "voice-clip-my3mtah9-s",
+   "clip": "clip-my3mtah9-s",
+   "name": "Narration",
+   "src": "shepherds/en-7.mp3",
+   "natural": "en-woman",
+   "spoken": "Today the painting is in the Ivan Honchar Museum in Kyiv. Take one last look: which face will you remember?",
+   "start": 57.87,
+   "trimStart": 0,
+   "duration": 6.52,
+   "volume": 1
+  }
+ ],
+ "mediaCues": [
+  {
+   "id": "cue-1798241887953",
+   "type": "image",
+   "label": "Adoration of the Shepherds",
+   "src": "https://en.wikipedia.org/wiki/Main_Page#/media/File:Shepherds_Bow_-_Google_Art_Project.jpg",
+   "start": 0,
+   "end": 15,
+   "muted": true,
+   "autoRotate": true
+  }
+ ],
+ "textCues": [],
+ "timing": {
+  "words": [
+   {
+    "word": "This",
+    "start": 0,
+    "end": 0.27
+   },
+   {
+    "word": "is",
+    "start": 0.27,
+    "end": 0.45
+   },
+   {
+    "word": "the",
+    "start": 0.45,
+    "end": 0.67
+   },
+   {
+    "word": "Adoration",
+    "start": 0.67,
+    "end": 1.17
+   },
+   {
+    "word": "of",
+    "start": 1.17,
+    "end": 1.35
+   },
+   {
+    "word": "the",
+    "start": 1.35,
+    "end": 1.57
+   },
+   {
+    "word": "Shepherds,",
+    "start": 1.57,
+    "end": 2.11
+   },
+   {
+    "word": "painted",
+    "start": 2.11,
+    "end": 2.51
+   },
+   {
+    "word": "in",
+    "start": 2.51,
+    "end": 2.69
+   },
+   {
+    "word": "Ukraine",
+    "start": 2.69,
+    "end": 3.1
+   },
+   {
+    "word": "in",
+    "start": 3.1,
+    "end": 3.28
+   },
+   {
+    "word": "the",
+    "start": 3.28,
+    "end": 3.51
+   },
+   {
+    "word": "second",
+    "start": 3.51,
+    "end": 3.86
+   },
+   {
+    "word": "half",
+    "start": 3.86,
+    "end": 4.14
+   },
+   {
+    "word": "of",
+    "start": 4.14,
+    "end": 4.32
+   },
+   {
+    "word": "the",
+    "start": 4.32,
+    "end": 4.54
+   },
+   {
+    "word": "seventeenth",
+    "start": 4.54,
+    "end": 5.12
+   },
+   {
+    "word": "century.",
+    "start": 5.12,
+    "end": 5.57
+   },
+   {
+    "word": "We",
+    "start": 5.57,
+    "end": 5.75
+   },
+   {
+    "word": "don't",
+    "start": 5.75,
+    "end": 6.07
+   },
+   {
+    "word": "know",
+    "start": 6.07,
+    "end": 6.33
+   },
+   {
+    "word": "the",
+    "start": 6.33,
+    "end": 6.56
+   },
+   {
+    "word": "artist's",
+    "start": 6.56,
+    "end": 7.01
+   },
+   {
+    "word": "name.",
+    "start": 7.01,
+    "end": 7.33
+   },
+   {
+    "word": "It",
+    "start": 7.33,
+    "end": 7.51
+   },
+   {
+    "word": "is",
+    "start": 7.51,
+    "end": 7.68
+   },
+   {
+    "word": "tempera",
+    "start": 7.68,
+    "end": 8.09
+   },
+   {
+    "word": "on",
+    "start": 8.09,
+    "end": 8.26
+   },
+   {
+    "word": "wood,",
+    "start": 8.26,
+    "end": 8.59
+   },
+   {
+    "word": "and",
+    "start": 8.59,
+    "end": 8.81
+   },
+   {
+    "word": "it",
+    "start": 8.81,
+    "end": 8.99
+   },
+   {
+    "word": "once",
+    "start": 8.99,
+    "end": 9.26
+   },
+   {
+    "word": "belonged",
+    "start": 9.26,
+    "end": 9.71
+   },
+   {
+    "word": "to",
+    "start": 9.71,
+    "end": 9.89
+   },
+   {
+    "word": "an",
+    "start": 9.89,
+    "end": 10.07
+   },
+   {
+    "word": "iconostasis,",
+    "start": 10.07,
+    "end": 10.7
+   },
+   {
+    "word": "the",
+    "start": 10.7,
+    "end": 10.92
+   },
+   {
+    "word": "wall",
+    "start": 10.92,
+    "end": 11.19
+   },
+   {
+    "word": "of",
+    "start": 11.19,
+    "end": 11.37
+   },
+   {
+    "word": "icons",
+    "start": 11.37,
+    "end": 11.68
+   },
+   {
+    "word": "in",
+    "start": 11.68,
+    "end": 11.86
+   },
+   {
+    "word": "front",
+    "start": 11.86,
+    "end": 12.18
+   },
+   {
+    "word": "of",
+    "start": 12.18,
+    "end": 12.36
+   },
+   {
+    "word": "a",
+    "start": 12.36,
+    "end": 12.49
+   },
+   {
+    "word": "church",
+    "start": 12.49,
+    "end": 12.86
+   },
+   {
+    "word": "altar.",
+    "start": 12.86,
+    "end": 13.21
+   },
+   {
+    "word": "Start",
+    "start": 16.44,
+    "end": 16.81
+   },
+   {
+    "word": "near",
+    "start": 16.81,
+    "end": 17.12
+   },
+   {
+    "word": "the",
+    "start": 17.12,
+    "end": 17.38
+   },
+   {
+    "word": "centre.",
+    "start": 17.38,
+    "end": 17.85
+   },
+   {
+    "word": "The",
+    "start": 17.85,
+    "end": 18.11
+   },
+   {
+    "word": "newborn",
+    "start": 18.11,
+    "end": 18.58
+   },
+   {
+    "word": "Jesus",
+    "start": 18.58,
+    "end": 18.93
+   },
+   {
+    "word": "is",
+    "start": 18.93,
+    "end": 19.15
+   },
+   {
+    "word": "wrapped",
+    "start": 19.15,
+    "end": 19.62
+   },
+   {
+    "word": "tightly",
+    "start": 19.62,
+    "end": 20.08
+   },
+   {
+    "word": "in",
+    "start": 20.08,
+    "end": 20.3
+   },
+   {
+    "word": "white",
+    "start": 20.3,
+    "end": 20.66
+   },
+   {
+    "word": "cloth,",
+    "start": 20.66,
+    "end": 21.07
+   },
+   {
+    "word": "lying",
+    "start": 21.07,
+    "end": 21.43
+   },
+   {
+    "word": "in",
+    "start": 21.43,
+    "end": 21.65
+   },
+   {
+    "word": "a",
+    "start": 21.65,
+    "end": 21.8
+   },
+   {
+    "word": "manger",
+    "start": 21.8,
+    "end": 22.21
+   },
+   {
+    "word": "of",
+    "start": 22.21,
+    "end": 22.43
+   },
+   {
+    "word": "green",
+    "start": 22.43,
+    "end": 22.79
+   },
+   {
+    "word": "hay.",
+    "start": 22.79,
+    "end": 23.1
+   },
+   {
+    "word": "Mary",
+    "start": 24.65,
+    "end": 24.97
+   },
+   {
+    "word": "sits",
+    "start": 24.97,
+    "end": 25.29
+   },
+   {
+    "word": "beside",
+    "start": 25.29,
+    "end": 25.71
+   },
+   {
+    "word": "him",
+    "start": 25.71,
+    "end": 25.98
+   },
+   {
+    "word": "in",
+    "start": 25.98,
+    "end": 26.19
+   },
+   {
+    "word": "a",
+    "start": 26.19,
+    "end": 26.35
+   },
+   {
+    "word": "bright",
+    "start": 26.35,
+    "end": 26.78
+   },
+   {
+    "word": "red",
+    "start": 26.78,
+    "end": 27.04
+   },
+   {
+    "word": "cloak,",
+    "start": 27.04,
+    "end": 27.46
+   },
+   {
+    "word": "her",
+    "start": 27.46,
+    "end": 27.73
+   },
+   {
+    "word": "hands",
+    "start": 27.73,
+    "end": 28.1
+   },
+   {
+    "word": "joined.",
+    "start": 28.1,
+    "end": 28.58
+   },
+   {
+    "word": "Behind",
+    "start": 28.58,
+    "end": 29
+   },
+   {
+    "word": "her",
+    "start": 29,
+    "end": 29.26
+   },
+   {
+    "word": "stands",
+    "start": 29.26,
+    "end": 29.69
+   },
+   {
+    "word": "Joseph,",
+    "start": 29.69,
+    "end": 30.17
+   },
+   {
+    "word": "holding",
+    "start": 30.17,
+    "end": 30.65
+   },
+   {
+    "word": "his",
+    "start": 30.65,
+    "end": 30.92
+   },
+   {
+    "word": "staff.",
+    "start": 30.92,
+    "end": 31.34
+   },
+   {
+    "word": "On",
+    "start": 33.94,
+    "end": 34.13
+   },
+   {
+    "word": "the",
+    "start": 34.13,
+    "end": 34.38
+   },
+   {
+    "word": "right",
+    "start": 34.38,
+    "end": 34.73
+   },
+   {
+    "word": "come",
+    "start": 34.73,
+    "end": 35.01
+   },
+   {
+    "word": "the",
+    "start": 35.01,
+    "end": 35.26
+   },
+   {
+    "word": "shepherds,",
+    "start": 35.26,
+    "end": 35.86
+   },
+   {
+    "word": "in",
+    "start": 35.86,
+    "end": 36.05
+   },
+   {
+    "word": "simple",
+    "start": 36.05,
+    "end": 36.44
+   },
+   {
+    "word": "brown",
+    "start": 36.44,
+    "end": 36.79
+   },
+   {
+    "word": "coats.",
+    "start": 36.79,
+    "end": 37.18
+   },
+   {
+    "word": "One",
+    "start": 37.18,
+    "end": 37.43
+   },
+   {
+    "word": "raises",
+    "start": 37.43,
+    "end": 37.83
+   },
+   {
+    "word": "his",
+    "start": 37.83,
+    "end": 38.07
+   },
+   {
+    "word": "hat",
+    "start": 38.07,
+    "end": 38.32
+   },
+   {
+    "word": "in",
+    "start": 38.32,
+    "end": 38.51
+   },
+   {
+    "word": "greeting.",
+    "start": 38.51,
+    "end": 39.05
+   },
+   {
+    "word": "Another",
+    "start": 39.05,
+    "end": 39.5
+   },
+   {
+    "word": "points",
+    "start": 39.5,
+    "end": 39.89
+   },
+   {
+    "word": "up",
+    "start": 39.89,
+    "end": 40.08
+   },
+   {
+    "word": "at",
+    "start": 40.08,
+    "end": 40.28
+   },
+   {
+    "word": "the",
+    "start": 40.28,
+    "end": 40.52
+   },
+   {
+    "word": "sky.",
+    "start": 40.52,
+    "end": 40.82
+   },
+   {
+    "word": "Follow",
+    "start": 42.54,
+    "end": 42.98
+   },
+   {
+    "word": "his",
+    "start": 42.98,
+    "end": 43.25
+   },
+   {
+    "word": "finger.",
+    "start": 43.25,
+    "end": 43.73
+   },
+   {
+    "word": "An",
+    "start": 43.73,
+    "end": 43.95
+   },
+   {
+    "word": "angel",
+    "start": 43.95,
+    "end": 44.32
+   },
+   {
+    "word": "leans",
+    "start": 44.32,
+    "end": 44.7
+   },
+   {
+    "word": "out",
+    "start": 44.7,
+    "end": 44.97
+   },
+   {
+    "word": "of",
+    "start": 44.97,
+    "end": 45.19
+   },
+   {
+    "word": "the",
+    "start": 45.19,
+    "end": 45.46
+   },
+   {
+    "word": "clouds",
+    "start": 45.46,
+    "end": 45.89
+   },
+   {
+    "word": "with",
+    "start": 45.89,
+    "end": 46.21
+   },
+   {
+    "word": "a",
+    "start": 46.21,
+    "end": 46.38
+   },
+   {
+    "word": "scroll",
+    "start": 46.38,
+    "end": 46.81
+   },
+   {
+    "word": "that",
+    "start": 46.81,
+    "end": 47.13
+   },
+   {
+    "word": "reads:",
+    "start": 47.13,
+    "end": 47.56
+   },
+   {
+    "word": "Glory",
+    "start": 47.56,
+    "end": 47.94
+   },
+   {
+    "word": "to",
+    "start": 47.94,
+    "end": 48.15
+   },
+   {
+    "word": "God",
+    "start": 48.15,
+    "end": 48.43
+   },
+   {
+    "word": "in",
+    "start": 48.43,
+    "end": 48.65
+   },
+   {
+    "word": "the",
+    "start": 48.65,
+    "end": 48.91
+   },
+   {
+    "word": "highest.",
+    "start": 48.91,
+    "end": 49.45
+   },
+   {
+    "word": "And",
+    "start": 50.37,
+    "end": 50.58
+   },
+   {
+    "word": "don't",
+    "start": 50.58,
+    "end": 50.89
+   },
+   {
+    "word": "miss",
+    "start": 50.89,
+    "end": 51.13
+   },
+   {
+    "word": "the",
+    "start": 51.13,
+    "end": 51.35
+   },
+   {
+    "word": "animals.",
+    "start": 51.35,
+    "end": 51.78
+   },
+   {
+    "word": "The",
+    "start": 51.78,
+    "end": 51.99
+   },
+   {
+    "word": "donkey",
+    "start": 51.99,
+    "end": 52.34
+   },
+   {
+    "word": "lowers",
+    "start": 52.34,
+    "end": 52.68
+   },
+   {
+    "word": "its",
+    "start": 52.68,
+    "end": 52.89
+   },
+   {
+    "word": "head",
+    "start": 52.89,
+    "end": 53.15
+   },
+   {
+    "word": "to",
+    "start": 53.15,
+    "end": 53.32
+   },
+   {
+    "word": "the",
+    "start": 53.32,
+    "end": 53.53
+   },
+   {
+    "word": "hay,",
+    "start": 53.53,
+    "end": 53.79
+   },
+   {
+    "word": "while",
+    "start": 53.79,
+    "end": 54.1
+   },
+   {
+    "word": "the",
+    "start": 54.1,
+    "end": 54.31
+   },
+   {
+    "word": "ox",
+    "start": 54.31,
+    "end": 54.48
+   },
+   {
+    "word": "rests",
+    "start": 54.48,
+    "end": 54.77
+   },
+   {
+    "word": "in",
+    "start": 54.77,
+    "end": 54.95
+   },
+   {
+    "word": "the",
+    "start": 54.95,
+    "end": 55.17
+   },
+   {
+    "word": "foreground.",
+    "start": 55.17,
+    "end": 55.72
+   },
+   {
+    "word": "Today",
+    "start": 57.87,
+    "end": 58.23
+   },
+   {
+    "word": "the",
+    "start": 58.23,
+    "end": 58.49
+   },
+   {
+    "word": "painting",
+    "start": 58.49,
+    "end": 58.99
+   },
+   {
+    "word": "is",
+    "start": 58.99,
+    "end": 59.19
+   },
+   {
+    "word": "in",
+    "start": 59.19,
+    "end": 59.4
+   },
+   {
+    "word": "the",
+    "start": 59.4,
+    "end": 59.66
+   },
+   {
+    "word": "Ivan",
+    "start": 59.66,
+    "end": 59.97
+   },
+   {
+    "word": "Honchar",
+    "start": 59.97,
+    "end": 60.42
+   },
+   {
+    "word": "Museum",
+    "start": 60.42,
+    "end": 60.83
+   },
+   {
+    "word": "in",
+    "start": 60.83,
+    "end": 61.03
+   },
+   {
+    "word": "Kyiv.",
+    "start": 61.03,
+    "end": 61.39
+   },
+   {
+    "word": "Take",
+    "start": 61.39,
+    "end": 61.7
+   },
+   {
+    "word": "one",
+    "start": 61.7,
+    "end": 61.95
+   },
+   {
+    "word": "last",
+    "start": 61.95,
+    "end": 62.25
+   },
+   {
+    "word": "look:",
+    "start": 62.25,
+    "end": 62.6
+   },
+   {
+    "word": "which",
+    "start": 62.6,
+    "end": 62.97
+   },
+   {
+    "word": "face",
+    "start": 62.97,
+    "end": 63.27
+   },
+   {
+    "word": "will",
+    "start": 63.27,
+    "end": 63.57
+   },
+   {
+    "word": "you",
+    "start": 63.57,
+    "end": 63.83
+   },
+   {
+    "word": "remember?",
+    "start": 63.83,
+    "end": 64.39
+   }
+  ],
+  "clips": [
+   {
+    "id": "clip-my3mtah9-m",
+    "start": 0,
+    "end": 13.21,
+    "count": 46
+   },
+   {
+    "id": "clip-my3mtah9-n",
+    "start": 16.44,
+    "end": 23.1,
+    "count": 20
+   },
+   {
+    "id": "clip-my3mtah9-o",
+    "start": 24.65,
+    "end": 31.34,
+    "count": 19
+   },
+   {
+    "id": "clip-my3mtah9-p",
+    "start": 33.94,
+    "end": 40.82,
+    "count": 22
+   },
+   {
+    "id": "clip-my3mtah9-q",
+    "start": 42.54,
+    "end": 49.45,
+    "count": 21
+   },
+   {
+    "id": "clip-my3mtah9-r",
+    "start": 50.37,
+    "end": 55.72,
+    "count": 20
+   },
+   {
+    "id": "clip-my3mtah9-s",
+    "start": 57.87,
+    "end": 64.39,
+    "count": 20
+   }
+  ]
+ },
+ "languages": {
+  "en": {
+   "label": "English",
+   "title": "Adoration of the Shepherds",
+   "artist": "Unknown Ukrainian artist, 1650-1700",
+   "description": "Tempera on wood, from an iconostasis. Ivan Honchar Museum, Kyiv. Image: Google Art Project via Wikimedia Commons, public domain.",
+   "textCues": [],
+   "audioTracks": [
+    {
+     "id": "track-1",
+     "name": "Main Narration",
+     "src": "silence:66",
+     "start": 0,
+     "trimStart": 0,
+     "duration": 0,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3mtah9-m",
+     "clip": "clip-my3mtah9-m",
+     "name": "Narration",
+     "src": "shepherds/en-1.mp3",
+     "natural": "en-woman",
+     "spoken": "This is the Adoration of the Shepherds, painted in Ukraine in the second half of the seventeenth century. We don't know the artist's name. It is tempera on wood, and it once belonged to an iconostasis, the wall of icons in front of a church altar.",
+     "start": 0,
+     "trimStart": 0,
+     "duration": 13.21,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3mtah9-n",
+     "clip": "clip-my3mtah9-n",
+     "name": "Narration",
+     "src": "shepherds/en-2.mp3",
+     "natural": "en-woman",
+     "spoken": "Start near the centre. The newborn Jesus is wrapped tightly in white cloth, lying in a manger of green hay.",
+     "start": 16.44,
+     "trimStart": 0,
+     "duration": 6.66,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3mtah9-o",
+     "clip": "clip-my3mtah9-o",
+     "name": "Narration",
+     "src": "shepherds/en-3.mp3",
+     "natural": "en-woman",
+     "spoken": "Mary sits beside him in a bright red cloak, her hands joined. Behind her stands Joseph, holding his staff.",
+     "start": 24.65,
+     "trimStart": 0,
+     "duration": 6.69,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3mtah9-p",
+     "clip": "clip-my3mtah9-p",
+     "name": "Narration",
+     "src": "shepherds/en-4.mp3",
+     "natural": "en-woman",
+     "spoken": "On the right come the shepherds, in simple brown coats. One raises his hat in greeting. Another points up at the sky.",
+     "start": 33.94,
+     "trimStart": 0,
+     "duration": 6.88,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3mtah9-q",
+     "clip": "clip-my3mtah9-q",
+     "name": "Narration",
+     "src": "shepherds/en-5.mp3",
+     "natural": "en-woman",
+     "spoken": "Follow his finger. An angel leans out of the clouds with a scroll that reads: Glory to God in the highest.",
+     "start": 42.54,
+     "trimStart": 0,
+     "duration": 6.91,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3mtah9-r",
+     "clip": "clip-my3mtah9-r",
+     "name": "Narration",
+     "src": "shepherds/en-6.mp3",
+     "natural": "en-woman",
+     "spoken": "And don't miss the animals. The donkey lowers its head to the hay, while the ox rests in the foreground.",
+     "start": 50.37,
+     "trimStart": 0,
+     "duration": 5.35,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3mtah9-s",
+     "clip": "clip-my3mtah9-s",
+     "name": "Narration",
+     "src": "shepherds/en-7.mp3",
+     "natural": "en-woman",
+     "spoken": "Today the painting is in the Ivan Honchar Museum in Kyiv. Take one last look: which face will you remember?",
+     "start": 57.87,
+     "trimStart": 0,
+     "duration": 6.52,
+     "volume": 1
+    }
+   ],
+   "timing": {
+    "words": [
+     {
+      "word": "This",
+      "start": 0,
+      "end": 0.27
+     },
+     {
+      "word": "is",
+      "start": 0.27,
+      "end": 0.45
+     },
+     {
+      "word": "the",
+      "start": 0.45,
+      "end": 0.67
+     },
+     {
+      "word": "Adoration",
+      "start": 0.67,
+      "end": 1.17
+     },
+     {
+      "word": "of",
+      "start": 1.17,
+      "end": 1.35
+     },
+     {
+      "word": "the",
+      "start": 1.35,
+      "end": 1.57
+     },
+     {
+      "word": "Shepherds,",
+      "start": 1.57,
+      "end": 2.11
+     },
+     {
+      "word": "painted",
+      "start": 2.11,
+      "end": 2.51
+     },
+     {
+      "word": "in",
+      "start": 2.51,
+      "end": 2.69
+     },
+     {
+      "word": "Ukraine",
+      "start": 2.69,
+      "end": 3.1
+     },
+     {
+      "word": "in",
+      "start": 3.1,
+      "end": 3.28
+     },
+     {
+      "word": "the",
+      "start": 3.28,
+      "end": 3.51
+     },
+     {
+      "word": "second",
+      "start": 3.51,
+      "end": 3.86
+     },
+     {
+      "word": "half",
+      "start": 3.86,
+      "end": 4.14
+     },
+     {
+      "word": "of",
+      "start": 4.14,
+      "end": 4.32
+     },
+     {
+      "word": "the",
+      "start": 4.32,
+      "end": 4.54
+     },
+     {
+      "word": "seventeenth",
+      "start": 4.54,
+      "end": 5.12
+     },
+     {
+      "word": "century.",
+      "start": 5.12,
+      "end": 5.57
+     },
+     {
+      "word": "We",
+      "start": 5.57,
+      "end": 5.75
+     },
+     {
+      "word": "don't",
+      "start": 5.75,
+      "end": 6.07
+     },
+     {
+      "word": "know",
+      "start": 6.07,
+      "end": 6.33
+     },
+     {
+      "word": "the",
+      "start": 6.33,
+      "end": 6.56
+     },
+     {
+      "word": "artist's",
+      "start": 6.56,
+      "end": 7.01
+     },
+     {
+      "word": "name.",
+      "start": 7.01,
+      "end": 7.33
+     },
+     {
+      "word": "It",
+      "start": 7.33,
+      "end": 7.51
+     },
+     {
+      "word": "is",
+      "start": 7.51,
+      "end": 7.68
+     },
+     {
+      "word": "tempera",
+      "start": 7.68,
+      "end": 8.09
+     },
+     {
+      "word": "on",
+      "start": 8.09,
+      "end": 8.26
+     },
+     {
+      "word": "wood,",
+      "start": 8.26,
+      "end": 8.59
+     },
+     {
+      "word": "and",
+      "start": 8.59,
+      "end": 8.81
+     },
+     {
+      "word": "it",
+      "start": 8.81,
+      "end": 8.99
+     },
+     {
+      "word": "once",
+      "start": 8.99,
+      "end": 9.26
+     },
+     {
+      "word": "belonged",
+      "start": 9.26,
+      "end": 9.71
+     },
+     {
+      "word": "to",
+      "start": 9.71,
+      "end": 9.89
+     },
+     {
+      "word": "an",
+      "start": 9.89,
+      "end": 10.07
+     },
+     {
+      "word": "iconostasis,",
+      "start": 10.07,
+      "end": 10.7
+     },
+     {
+      "word": "the",
+      "start": 10.7,
+      "end": 10.92
+     },
+     {
+      "word": "wall",
+      "start": 10.92,
+      "end": 11.19
+     },
+     {
+      "word": "of",
+      "start": 11.19,
+      "end": 11.37
+     },
+     {
+      "word": "icons",
+      "start": 11.37,
+      "end": 11.68
+     },
+     {
+      "word": "in",
+      "start": 11.68,
+      "end": 11.86
+     },
+     {
+      "word": "front",
+      "start": 11.86,
+      "end": 12.18
+     },
+     {
+      "word": "of",
+      "start": 12.18,
+      "end": 12.36
+     },
+     {
+      "word": "a",
+      "start": 12.36,
+      "end": 12.49
+     },
+     {
+      "word": "church",
+      "start": 12.49,
+      "end": 12.86
+     },
+     {
+      "word": "altar.",
+      "start": 12.86,
+      "end": 13.21
+     },
+     {
+      "word": "Start",
+      "start": 16.44,
+      "end": 16.81
+     },
+     {
+      "word": "near",
+      "start": 16.81,
+      "end": 17.12
+     },
+     {
+      "word": "the",
+      "start": 17.12,
+      "end": 17.38
+     },
+     {
+      "word": "centre.",
+      "start": 17.38,
+      "end": 17.85
+     },
+     {
+      "word": "The",
+      "start": 17.85,
+      "end": 18.11
+     },
+     {
+      "word": "newborn",
+      "start": 18.11,
+      "end": 18.58
+     },
+     {
+      "word": "Jesus",
+      "start": 18.58,
+      "end": 18.93
+     },
+     {
+      "word": "is",
+      "start": 18.93,
+      "end": 19.15
+     },
+     {
+      "word": "wrapped",
+      "start": 19.15,
+      "end": 19.62
+     },
+     {
+      "word": "tightly",
+      "start": 19.62,
+      "end": 20.08
+     },
+     {
+      "word": "in",
+      "start": 20.08,
+      "end": 20.3
+     },
+     {
+      "word": "white",
+      "start": 20.3,
+      "end": 20.66
+     },
+     {
+      "word": "cloth,",
+      "start": 20.66,
+      "end": 21.07
+     },
+     {
+      "word": "lying",
+      "start": 21.07,
+      "end": 21.43
+     },
+     {
+      "word": "in",
+      "start": 21.43,
+      "end": 21.65
+     },
+     {
+      "word": "a",
+      "start": 21.65,
+      "end": 21.8
+     },
+     {
+      "word": "manger",
+      "start": 21.8,
+      "end": 22.21
+     },
+     {
+      "word": "of",
+      "start": 22.21,
+      "end": 22.43
+     },
+     {
+      "word": "green",
+      "start": 22.43,
+      "end": 22.79
+     },
+     {
+      "word": "hay.",
+      "start": 22.79,
+      "end": 23.1
+     },
+     {
+      "word": "Mary",
+      "start": 24.65,
+      "end": 24.97
+     },
+     {
+      "word": "sits",
+      "start": 24.97,
+      "end": 25.29
+     },
+     {
+      "word": "beside",
+      "start": 25.29,
+      "end": 25.71
+     },
+     {
+      "word": "him",
+      "start": 25.71,
+      "end": 25.98
+     },
+     {
+      "word": "in",
+      "start": 25.98,
+      "end": 26.19
+     },
+     {
+      "word": "a",
+      "start": 26.19,
+      "end": 26.35
+     },
+     {
+      "word": "bright",
+      "start": 26.35,
+      "end": 26.78
+     },
+     {
+      "word": "red",
+      "start": 26.78,
+      "end": 27.04
+     },
+     {
+      "word": "cloak,",
+      "start": 27.04,
+      "end": 27.46
+     },
+     {
+      "word": "her",
+      "start": 27.46,
+      "end": 27.73
+     },
+     {
+      "word": "hands",
+      "start": 27.73,
+      "end": 28.1
+     },
+     {
+      "word": "joined.",
+      "start": 28.1,
+      "end": 28.58
+     },
+     {
+      "word": "Behind",
+      "start": 28.58,
+      "end": 29
+     },
+     {
+      "word": "her",
+      "start": 29,
+      "end": 29.26
+     },
+     {
+      "word": "stands",
+      "start": 29.26,
+      "end": 29.69
+     },
+     {
+      "word": "Joseph,",
+      "start": 29.69,
+      "end": 30.17
+     },
+     {
+      "word": "holding",
+      "start": 30.17,
+      "end": 30.65
+     },
+     {
+      "word": "his",
+      "start": 30.65,
+      "end": 30.92
+     },
+     {
+      "word": "staff.",
+      "start": 30.92,
+      "end": 31.34
+     },
+     {
+      "word": "On",
+      "start": 33.94,
+      "end": 34.13
+     },
+     {
+      "word": "the",
+      "start": 34.13,
+      "end": 34.38
+     },
+     {
+      "word": "right",
+      "start": 34.38,
+      "end": 34.73
+     },
+     {
+      "word": "come",
+      "start": 34.73,
+      "end": 35.01
+     },
+     {
+      "word": "the",
+      "start": 35.01,
+      "end": 35.26
+     },
+     {
+      "word": "shepherds,",
+      "start": 35.26,
+      "end": 35.86
+     },
+     {
+      "word": "in",
+      "start": 35.86,
+      "end": 36.05
+     },
+     {
+      "word": "simple",
+      "start": 36.05,
+      "end": 36.44
+     },
+     {
+      "word": "brown",
+      "start": 36.44,
+      "end": 36.79
+     },
+     {
+      "word": "coats.",
+      "start": 36.79,
+      "end": 37.18
+     },
+     {
+      "word": "One",
+      "start": 37.18,
+      "end": 37.43
+     },
+     {
+      "word": "raises",
+      "start": 37.43,
+      "end": 37.83
+     },
+     {
+      "word": "his",
+      "start": 37.83,
+      "end": 38.07
+     },
+     {
+      "word": "hat",
+      "start": 38.07,
+      "end": 38.32
+     },
+     {
+      "word": "in",
+      "start": 38.32,
+      "end": 38.51
+     },
+     {
+      "word": "greeting.",
+      "start": 38.51,
+      "end": 39.05
+     },
+     {
+      "word": "Another",
+      "start": 39.05,
+      "end": 39.5
+     },
+     {
+      "word": "points",
+      "start": 39.5,
+      "end": 39.89
+     },
+     {
+      "word": "up",
+      "start": 39.89,
+      "end": 40.08
+     },
+     {
+      "word": "at",
+      "start": 40.08,
+      "end": 40.28
+     },
+     {
+      "word": "the",
+      "start": 40.28,
+      "end": 40.52
+     },
+     {
+      "word": "sky.",
+      "start": 40.52,
+      "end": 40.82
+     },
+     {
+      "word": "Follow",
+      "start": 42.54,
+      "end": 42.98
+     },
+     {
+      "word": "his",
+      "start": 42.98,
+      "end": 43.25
+     },
+     {
+      "word": "finger.",
+      "start": 43.25,
+      "end": 43.73
+     },
+     {
+      "word": "An",
+      "start": 43.73,
+      "end": 43.95
+     },
+     {
+      "word": "angel",
+      "start": 43.95,
+      "end": 44.32
+     },
+     {
+      "word": "leans",
+      "start": 44.32,
+      "end": 44.7
+     },
+     {
+      "word": "out",
+      "start": 44.7,
+      "end": 44.97
+     },
+     {
+      "word": "of",
+      "start": 44.97,
+      "end": 45.19
+     },
+     {
+      "word": "the",
+      "start": 45.19,
+      "end": 45.46
+     },
+     {
+      "word": "clouds",
+      "start": 45.46,
+      "end": 45.89
+     },
+     {
+      "word": "with",
+      "start": 45.89,
+      "end": 46.21
+     },
+     {
+      "word": "a",
+      "start": 46.21,
+      "end": 46.38
+     },
+     {
+      "word": "scroll",
+      "start": 46.38,
+      "end": 46.81
+     },
+     {
+      "word": "that",
+      "start": 46.81,
+      "end": 47.13
+     },
+     {
+      "word": "reads:",
+      "start": 47.13,
+      "end": 47.56
+     },
+     {
+      "word": "Glory",
+      "start": 47.56,
+      "end": 47.94
+     },
+     {
+      "word": "to",
+      "start": 47.94,
+      "end": 48.15
+     },
+     {
+      "word": "God",
+      "start": 48.15,
+      "end": 48.43
+     },
+     {
+      "word": "in",
+      "start": 48.43,
+      "end": 48.65
+     },
+     {
+      "word": "the",
+      "start": 48.65,
+      "end": 48.91
+     },
+     {
+      "word": "highest.",
+      "start": 48.91,
+      "end": 49.45
+     },
+     {
+      "word": "And",
+      "start": 50.37,
+      "end": 50.58
+     },
+     {
+      "word": "don't",
+      "start": 50.58,
+      "end": 50.89
+     },
+     {
+      "word": "miss",
+      "start": 50.89,
+      "end": 51.13
+     },
+     {
+      "word": "the",
+      "start": 51.13,
+      "end": 51.35
+     },
+     {
+      "word": "animals.",
+      "start": 51.35,
+      "end": 51.78
+     },
+     {
+      "word": "The",
+      "start": 51.78,
+      "end": 51.99
+     },
+     {
+      "word": "donkey",
+      "start": 51.99,
+      "end": 52.34
+     },
+     {
+      "word": "lowers",
+      "start": 52.34,
+      "end": 52.68
+     },
+     {
+      "word": "its",
+      "start": 52.68,
+      "end": 52.89
+     },
+     {
+      "word": "head",
+      "start": 52.89,
+      "end": 53.15
+     },
+     {
+      "word": "to",
+      "start": 53.15,
+      "end": 53.32
+     },
+     {
+      "word": "the",
+      "start": 53.32,
+      "end": 53.53
+     },
+     {
+      "word": "hay,",
+      "start": 53.53,
+      "end": 53.79
+     },
+     {
+      "word": "while",
+      "start": 53.79,
+      "end": 54.1
+     },
+     {
+      "word": "the",
+      "start": 54.1,
+      "end": 54.31
+     },
+     {
+      "word": "ox",
+      "start": 54.31,
+      "end": 54.48
+     },
+     {
+      "word": "rests",
+      "start": 54.48,
+      "end": 54.77
+     },
+     {
+      "word": "in",
+      "start": 54.77,
+      "end": 54.95
+     },
+     {
+      "word": "the",
+      "start": 54.95,
+      "end": 55.17
+     },
+     {
+      "word": "foreground.",
+      "start": 55.17,
+      "end": 55.72
+     },
+     {
+      "word": "Today",
+      "start": 57.87,
+      "end": 58.23
+     },
+     {
+      "word": "the",
+      "start": 58.23,
+      "end": 58.49
+     },
+     {
+      "word": "painting",
+      "start": 58.49,
+      "end": 58.99
+     },
+     {
+      "word": "is",
+      "start": 58.99,
+      "end": 59.19
+     },
+     {
+      "word": "in",
+      "start": 59.19,
+      "end": 59.4
+     },
+     {
+      "word": "the",
+      "start": 59.4,
+      "end": 59.66
+     },
+     {
+      "word": "Ivan",
+      "start": 59.66,
+      "end": 59.97
+     },
+     {
+      "word": "Honchar",
+      "start": 59.97,
+      "end": 60.42
+     },
+     {
+      "word": "Museum",
+      "start": 60.42,
+      "end": 60.83
+     },
+     {
+      "word": "in",
+      "start": 60.83,
+      "end": 61.03
+     },
+     {
+      "word": "Kyiv.",
+      "start": 61.03,
+      "end": 61.39
+     },
+     {
+      "word": "Take",
+      "start": 61.39,
+      "end": 61.7
+     },
+     {
+      "word": "one",
+      "start": 61.7,
+      "end": 61.95
+     },
+     {
+      "word": "last",
+      "start": 61.95,
+      "end": 62.25
+     },
+     {
+      "word": "look:",
+      "start": 62.25,
+      "end": 62.6
+     },
+     {
+      "word": "which",
+      "start": 62.6,
+      "end": 62.97
+     },
+     {
+      "word": "face",
+      "start": 62.97,
+      "end": 63.27
+     },
+     {
+      "word": "will",
+      "start": 63.27,
+      "end": 63.57
+     },
+     {
+      "word": "you",
+      "start": 63.57,
+      "end": 63.83
+     },
+     {
+      "word": "remember?",
+      "start": 63.83,
+      "end": 64.39
+     }
+    ],
+    "clips": [
+     {
+      "id": "clip-my3mtah9-m",
+      "start": 0,
+      "end": 13.21,
+      "count": 46
+     },
+     {
+      "id": "clip-my3mtah9-n",
+      "start": 16.44,
+      "end": 23.1,
+      "count": 20
+     },
+     {
+      "id": "clip-my3mtah9-o",
+      "start": 24.65,
+      "end": 31.34,
+      "count": 19
+     },
+     {
+      "id": "clip-my3mtah9-p",
+      "start": 33.94,
+      "end": 40.82,
+      "count": 22
+     },
+     {
+      "id": "clip-my3mtah9-q",
+      "start": 42.54,
+      "end": 49.45,
+      "count": 21
+     },
+     {
+      "id": "clip-my3mtah9-r",
+      "start": 50.37,
+      "end": 55.72,
+      "count": 20
+     },
+     {
+      "id": "clip-my3mtah9-s",
+      "start": 57.87,
+      "end": 64.39,
+      "count": 20
+     }
+    ]
+   }
+  },
+  "it": {
+   "label": "Italiano",
+   "title": "Adorazione dei pastori",
+   "artist": "Artista ucraino sconosciuto, 1650-1700",
+   "description": "Tempera su legno, proveniente da un'iconostasi. Museo Ivan Hončar, Kiev. Immagine: Google Art Project tramite Wikimedia Commons, pubblico dominio.",
+   "textCues": [],
+   "audioTracks": [
+    {
+     "id": "track-1",
+     "name": "Main Narration",
+     "src": "silence:67",
+     "start": 0,
+     "trimStart": 0,
+     "duration": 0,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3opfk6-m",
+     "clip": "clip-my3opfk6-m",
+     "name": "Narration",
+     "src": "shepherds/it-1.mp3",
+     "natural": "it-man",
+     "spoken": "Questa è l'Adorazione dei pastori, dipinta in Ucraina nella seconda metà del Seicento. Non conosciamo il nome dell'artista. È una tempera su legno e faceva parte di un'iconostasi, la parete di icone situata davanti all'altare della chiesa.",
+     "start": 0,
+     "trimStart": 0,
+     "duration": 14.78,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3opfk6-n",
+     "clip": "clip-my3opfk6-n",
+     "name": "Narration",
+     "src": "shepherds/it-2.mp3",
+     "natural": "it-man",
+     "spoken": "Iniziamo dal centro. Il neonato Gesù è avvolto strettamente in un panno bianco, disteso in una mangiatoia di fieno verde.",
+     "start": 16.44,
+     "trimStart": 0,
+     "duration": 7.91,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3opfk6-o",
+     "clip": "clip-my3opfk6-o",
+     "name": "Narration",
+     "src": "shepherds/it-3.mp3",
+     "natural": "it-man",
+     "spoken": "Maria è seduta accanto a lui, con un mantello rosso vivo, le mani giunte. Dietro di lei sta Giuseppe, che tiene in mano il suo bastone.",
+     "start": 24.65,
+     "trimStart": 0,
+     "duration": 8.99,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3opfk6-p",
+     "clip": "clip-my3opfk6-p",
+     "name": "Narration",
+     "src": "shepherds/it-4.mp3",
+     "natural": "it-man",
+     "spoken": "A destra arrivano i pastori, con semplici cappotti marroni. Uno alza il cappello in segno di saluto. L'altro indica il cielo.",
+     "start": 33.94,
+     "trimStart": 0,
+     "duration": 8.03,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3opfk6-q",
+     "clip": "clip-my3opfk6-q",
+     "name": "Narration",
+     "src": "shepherds/it-5.mp3",
+     "natural": "it-man",
+     "spoken": "Seguite il suo dito. Un angelo sporge dalle nuvole con un rotolo che recita: Gloria a Dio nel più alto dei cieli.",
+     "start": 42.54,
+     "trimStart": 0,
+     "duration": 7.53,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3opfk6-r",
+     "clip": "clip-my3opfk6-r",
+     "name": "Narration",
+     "src": "shepherds/it-6.mp3",
+     "natural": "it-man",
+     "spoken": "E non perdete gli animali. L'asino abbassa la testa verso il fieno, mentre il bue riposa in primo piano.",
+     "start": 50.37,
+     "trimStart": 0,
+     "duration": 5.74,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3opfk6-s",
+     "clip": "clip-my3opfk6-s",
+     "name": "Narration",
+     "src": "shepherds/it-7.mp3",
+     "natural": "it-man",
+     "spoken": "Oggi il dipinto si trova nel Museo Ivan Hončar a Kiev. Date un'ultima occhiata: quale volto ricorderete?",
+     "start": 57.87,
+     "trimStart": 0,
+     "duration": 6.92,
+     "volume": 1
+    }
+   ],
+   "timing": {
+    "words": [
+     {
+      "word": "Questa",
+      "start": 0,
+      "end": 0.43
+     },
+     {
+      "word": "è",
+      "start": 0.43,
+      "end": 0.58
+     },
+     {
+      "word": "l'Adorazione",
+      "start": 0.58,
+      "end": 1.33
+     },
+     {
+      "word": "dei",
+      "start": 1.33,
+      "end": 1.6
+     },
+     {
+      "word": "pastori,",
+      "start": 1.6,
+      "end": 2.14
+     },
+     {
+      "word": "dipinta",
+      "start": 2.14,
+      "end": 2.62
+     },
+     {
+      "word": "in",
+      "start": 2.62,
+      "end": 2.83
+     },
+     {
+      "word": "Ucraina",
+      "start": 2.83,
+      "end": 3.31
+     },
+     {
+      "word": "nella",
+      "start": 3.31,
+      "end": 3.68
+     },
+     {
+      "word": "seconda",
+      "start": 3.68,
+      "end": 4.16
+     },
+     {
+      "word": "metà",
+      "start": 4.16,
+      "end": 4.49
+     },
+     {
+      "word": "del",
+      "start": 4.49,
+      "end": 4.74
+     },
+     {
+      "word": "Seicento.",
+      "start": 4.74,
+      "end": 5.34
+     },
+     {
+      "word": "Non",
+      "start": 5.34,
+      "end": 5.6
+     },
+     {
+      "word": "conosciamo",
+      "start": 5.6,
+      "end": 6.24
+     },
+     {
+      "word": "il",
+      "start": 6.24,
+      "end": 6.45
+     },
+     {
+      "word": "nome",
+      "start": 6.45,
+      "end": 6.78
+     },
+     {
+      "word": "dell'artista.",
+      "start": 6.78,
+      "end": 7.57
+     },
+     {
+      "word": "È",
+      "start": 7.57,
+      "end": 7.73
+     },
+     {
+      "word": "una",
+      "start": 7.73,
+      "end": 8
+     },
+     {
+      "word": "tempera",
+      "start": 8,
+      "end": 8.48
+     },
+     {
+      "word": "su",
+      "start": 8.48,
+      "end": 8.69
+     },
+     {
+      "word": "legno",
+      "start": 8.69,
+      "end": 9.07
+     },
+     {
+      "word": "e",
+      "start": 9.07,
+      "end": 9.23
+     },
+     {
+      "word": "faceva",
+      "start": 9.23,
+      "end": 9.65
+     },
+     {
+      "word": "parte",
+      "start": 9.65,
+      "end": 10.03
+     },
+     {
+      "word": "di",
+      "start": 10.03,
+      "end": 10.25
+     },
+     {
+      "word": "un'iconostasi,",
+      "start": 10.25,
+      "end": 11.1
+     },
+     {
+      "word": "la",
+      "start": 11.1,
+      "end": 11.31
+     },
+     {
+      "word": "parete",
+      "start": 11.31,
+      "end": 11.73
+     },
+     {
+      "word": "di",
+      "start": 11.73,
+      "end": 11.95
+     },
+     {
+      "word": "icone",
+      "start": 11.95,
+      "end": 12.33
+     },
+     {
+      "word": "situata",
+      "start": 12.33,
+      "end": 12.81
+     },
+     {
+      "word": "davanti",
+      "start": 12.81,
+      "end": 13.28
+     },
+     {
+      "word": "all'altare",
+      "start": 13.28,
+      "end": 13.93
+     },
+     {
+      "word": "della",
+      "start": 13.93,
+      "end": 14.29
+     },
+     {
+      "word": "chiesa.",
+      "start": 14.29,
+      "end": 14.78
+     },
+     {
+      "word": "Iniziamo",
+      "start": 16.44,
+      "end": 17
+     },
+     {
+      "word": "dal",
+      "start": 17,
+      "end": 17.27
+     },
+     {
+      "word": "centro.",
+      "start": 17.27,
+      "end": 17.78
+     },
+     {
+      "word": "Il",
+      "start": 17.78,
+      "end": 18
+     },
+     {
+      "word": "neonato",
+      "start": 18,
+      "end": 18.51
+     },
+     {
+      "word": "Gesù",
+      "start": 18.51,
+      "end": 18.84
+     },
+     {
+      "word": "è",
+      "start": 18.84,
+      "end": 19.01
+     },
+     {
+      "word": "avvolto",
+      "start": 19.01,
+      "end": 19.5
+     },
+     {
+      "word": "strettamente",
+      "start": 19.5,
+      "end": 20.29
+     },
+     {
+      "word": "in",
+      "start": 20.29,
+      "end": 20.5
+     },
+     {
+      "word": "un",
+      "start": 20.5,
+      "end": 20.73
+     },
+     {
+      "word": "panno",
+      "start": 20.73,
+      "end": 21.12
+     },
+     {
+      "word": "bianco,",
+      "start": 21.12,
+      "end": 21.62
+     },
+     {
+      "word": "disteso",
+      "start": 21.62,
+      "end": 22.12
+     },
+     {
+      "word": "in",
+      "start": 22.12,
+      "end": 22.34
+     },
+     {
+      "word": "una",
+      "start": 22.34,
+      "end": 22.63
+     },
+     {
+      "word": "mangiatoia",
+      "start": 22.63,
+      "end": 23.29
+     },
+     {
+      "word": "di",
+      "start": 23.29,
+      "end": 23.52
+     },
+     {
+      "word": "fieno",
+      "start": 23.52,
+      "end": 23.9
+     },
+     {
+      "word": "verde.",
+      "start": 23.9,
+      "end": 24.35
+     },
+     {
+      "word": "Maria",
+      "start": 24.65,
+      "end": 25.04
+     },
+     {
+      "word": "è",
+      "start": 25.04,
+      "end": 25.2
+     },
+     {
+      "word": "seduta",
+      "start": 25.2,
+      "end": 25.64
+     },
+     {
+      "word": "accanto",
+      "start": 25.64,
+      "end": 26.14
+     },
+     {
+      "word": "a",
+      "start": 26.14,
+      "end": 26.32
+     },
+     {
+      "word": "lui,",
+      "start": 26.32,
+      "end": 26.65
+     },
+     {
+      "word": "con",
+      "start": 26.65,
+      "end": 26.92
+     },
+     {
+      "word": "un",
+      "start": 26.92,
+      "end": 27.15
+     },
+     {
+      "word": "mantello",
+      "start": 27.15,
+      "end": 27.7
+     },
+     {
+      "word": "rosso",
+      "start": 27.7,
+      "end": 28.09
+     },
+     {
+      "word": "vivo,",
+      "start": 28.09,
+      "end": 28.48
+     },
+     {
+      "word": "le",
+      "start": 28.48,
+      "end": 28.69
+     },
+     {
+      "word": "mani",
+      "start": 28.69,
+      "end": 29.03
+     },
+     {
+      "word": "giunte.",
+      "start": 29.03,
+      "end": 29.53
+     },
+     {
+      "word": "Dietro",
+      "start": 29.53,
+      "end": 29.97
+     },
+     {
+      "word": "di",
+      "start": 29.97,
+      "end": 30.2
+     },
+     {
+      "word": "lei",
+      "start": 30.2,
+      "end": 30.48
+     },
+     {
+      "word": "sta",
+      "start": 30.48,
+      "end": 30.75
+     },
+     {
+      "word": "Giuseppe,",
+      "start": 30.75,
+      "end": 31.37
+     },
+     {
+      "word": "che",
+      "start": 31.37,
+      "end": 31.64
+     },
+     {
+      "word": "tiene",
+      "start": 31.64,
+      "end": 32.03
+     },
+     {
+      "word": "in",
+      "start": 32.03,
+      "end": 32.25
+     },
+     {
+      "word": "mano",
+      "start": 32.25,
+      "end": 32.59
+     },
+     {
+      "word": "il",
+      "start": 32.59,
+      "end": 32.81
+     },
+     {
+      "word": "suo",
+      "start": 32.81,
+      "end": 33.09
+     },
+     {
+      "word": "bastone.",
+      "start": 33.09,
+      "end": 33.64
+     },
+     {
+      "word": "A",
+      "start": 33.94,
+      "end": 34.1
+     },
+     {
+      "word": "destra",
+      "start": 34.1,
+      "end": 34.54
+     },
+     {
+      "word": "arrivano",
+      "start": 34.54,
+      "end": 35.08
+     },
+     {
+      "word": "i",
+      "start": 35.08,
+      "end": 35.25
+     },
+     {
+      "word": "pastori,",
+      "start": 35.25,
+      "end": 35.8
+     },
+     {
+      "word": "con",
+      "start": 35.8,
+      "end": 36.08
+     },
+     {
+      "word": "semplici",
+      "start": 36.08,
+      "end": 36.61
+     },
+     {
+      "word": "cappotti",
+      "start": 36.61,
+      "end": 37.16
+     },
+     {
+      "word": "marroni.",
+      "start": 37.16,
+      "end": 37.71
+     },
+     {
+      "word": "Uno",
+      "start": 37.71,
+      "end": 37.98
+     },
+     {
+      "word": "alza",
+      "start": 37.98,
+      "end": 38.3
+     },
+     {
+      "word": "il",
+      "start": 38.3,
+      "end": 38.53
+     },
+     {
+      "word": "cappello",
+      "start": 38.53,
+      "end": 39.07
+     },
+     {
+      "word": "in",
+      "start": 39.07,
+      "end": 39.3
+     },
+     {
+      "word": "segno",
+      "start": 39.3,
+      "end": 39.67
+     },
+     {
+      "word": "di",
+      "start": 39.67,
+      "end": 39.89
+     },
+     {
+      "word": "saluto.",
+      "start": 39.89,
+      "end": 40.38
+     },
+     {
+      "word": "L'altro",
+      "start": 40.38,
+      "end": 40.87
+     },
+     {
+      "word": "indica",
+      "start": 40.87,
+      "end": 41.32
+     },
+     {
+      "word": "il",
+      "start": 41.32,
+      "end": 41.54
+     },
+     {
+      "word": "cielo.",
+      "start": 41.54,
+      "end": 41.97
+     },
+     {
+      "word": "Seguite",
+      "start": 42.54,
+      "end": 43.04
+     },
+     {
+      "word": "il",
+      "start": 43.04,
+      "end": 43.26
+     },
+     {
+      "word": "suo",
+      "start": 43.26,
+      "end": 43.53
+     },
+     {
+      "word": "dito.",
+      "start": 43.53,
+      "end": 43.92
+     },
+     {
+      "word": "Un",
+      "start": 43.92,
+      "end": 44.14
+     },
+     {
+      "word": "angelo",
+      "start": 44.14,
+      "end": 44.59
+     },
+     {
+      "word": "sporge",
+      "start": 44.59,
+      "end": 45.03
+     },
+     {
+      "word": "dalle",
+      "start": 45.03,
+      "end": 45.42
+     },
+     {
+      "word": "nuvole",
+      "start": 45.42,
+      "end": 45.86
+     },
+     {
+      "word": "con",
+      "start": 45.86,
+      "end": 46.13
+     },
+     {
+      "word": "un",
+      "start": 46.13,
+      "end": 46.36
+     },
+     {
+      "word": "rotolo",
+      "start": 46.36,
+      "end": 46.8
+     },
+     {
+      "word": "che",
+      "start": 46.8,
+      "end": 47.08
+     },
+     {
+      "word": "recita:",
+      "start": 47.08,
+      "end": 47.57
+     },
+     {
+      "word": "Gloria",
+      "start": 47.57,
+      "end": 48.02
+     },
+     {
+      "word": "a",
+      "start": 48.02,
+      "end": 48.18
+     },
+     {
+      "word": "Dio",
+      "start": 48.18,
+      "end": 48.47
+     },
+     {
+      "word": "nel",
+      "start": 48.47,
+      "end": 48.74
+     },
+     {
+      "word": "più",
+      "start": 48.74,
+      "end": 49.01
+     },
+     {
+      "word": "alto",
+      "start": 49.01,
+      "end": 49.35
+     },
+     {
+      "word": "dei",
+      "start": 49.35,
+      "end": 49.62
+     },
+     {
+      "word": "cieli.",
+      "start": 49.62,
+      "end": 50.07
+     },
+     {
+      "word": "E",
+      "start": 50.37,
+      "end": 50.51
+     },
+     {
+      "word": "non",
+      "start": 50.51,
+      "end": 50.75
+     },
+     {
+      "word": "perdete",
+      "start": 50.75,
+      "end": 51.15
+     },
+     {
+      "word": "gli",
+      "start": 51.15,
+      "end": 51.39
+     },
+     {
+      "word": "animali.",
+      "start": 51.39,
+      "end": 51.85
+     },
+     {
+      "word": "L'asino",
+      "start": 51.85,
+      "end": 52.27
+     },
+     {
+      "word": "abbassa",
+      "start": 52.27,
+      "end": 52.69
+     },
+     {
+      "word": "la",
+      "start": 52.69,
+      "end": 52.87
+     },
+     {
+      "word": "testa",
+      "start": 52.87,
+      "end": 53.19
+     },
+     {
+      "word": "verso",
+      "start": 53.19,
+      "end": 53.51
+     },
+     {
+      "word": "il",
+      "start": 53.51,
+      "end": 53.71
+     },
+     {
+      "word": "fieno,",
+      "start": 53.71,
+      "end": 54.07
+     },
+     {
+      "word": "mentre",
+      "start": 54.07,
+      "end": 54.45
+     },
+     {
+      "word": "il",
+      "start": 54.45,
+      "end": 54.63
+     },
+     {
+      "word": "bue",
+      "start": 54.63,
+      "end": 54.87
+     },
+     {
+      "word": "riposa",
+      "start": 54.87,
+      "end": 55.23
+     },
+     {
+      "word": "in",
+      "start": 55.23,
+      "end": 55.41
+     },
+     {
+      "word": "primo",
+      "start": 55.41,
+      "end": 55.74
+     },
+     {
+      "word": "piano.",
+      "start": 55.74,
+      "end": 56.11
+     },
+     {
+      "word": "Oggi",
+      "start": 57.87,
+      "end": 58.21
+     },
+     {
+      "word": "il",
+      "start": 58.21,
+      "end": 58.43
+     },
+     {
+      "word": "dipinto",
+      "start": 58.43,
+      "end": 58.95
+     },
+     {
+      "word": "si",
+      "start": 58.95,
+      "end": 59.18
+     },
+     {
+      "word": "trova",
+      "start": 59.18,
+      "end": 59.57
+     },
+     {
+      "word": "nel",
+      "start": 59.57,
+      "end": 59.85
+     },
+     {
+      "word": "Museo",
+      "start": 59.85,
+      "end": 60.25
+     },
+     {
+      "word": "Ivan",
+      "start": 60.25,
+      "end": 60.6
+     },
+     {
+      "word": "Hončar",
+      "start": 60.6,
+      "end": 61.04
+     },
+     {
+      "word": "a",
+      "start": 61.04,
+      "end": 61.21
+     },
+     {
+      "word": "Kiev.",
+      "start": 61.21,
+      "end": 61.62
+     },
+     {
+      "word": "Date",
+      "start": 61.62,
+      "end": 61.96
+     },
+     {
+      "word": "un'ultima",
+      "start": 61.96,
+      "end": 62.58
+     },
+     {
+      "word": "occhiata:",
+      "start": 62.58,
+      "end": 63.2
+     },
+     {
+      "word": "quale",
+      "start": 63.2,
+      "end": 63.6
+     },
+     {
+      "word": "volto",
+      "start": 63.6,
+      "end": 63.99
+     },
+     {
+      "word": "ricorderete?",
+      "start": 63.99,
+      "end": 64.79
+     }
+    ],
+    "clips": [
+     {
+      "id": "clip-my3opfk6-m",
+      "start": 0,
+      "end": 14.78,
+      "count": 37
+     },
+     {
+      "id": "clip-my3opfk6-n",
+      "start": 16.44,
+      "end": 24.35,
+      "count": 20
+     },
+     {
+      "id": "clip-my3opfk6-o",
+      "start": 24.65,
+      "end": 33.64,
+      "count": 26
+     },
+     {
+      "id": "clip-my3opfk6-p",
+      "start": 33.94,
+      "end": 41.97,
+      "count": 21
+     },
+     {
+      "id": "clip-my3opfk6-q",
+      "start": 42.54,
+      "end": 50.07,
+      "count": 22
+     },
+     {
+      "id": "clip-my3opfk6-r",
+      "start": 50.37,
+      "end": 56.11,
+      "count": 19
+     },
+     {
+      "id": "clip-my3opfk6-s",
+      "start": 57.87,
+      "end": 64.79,
+      "count": 17
+     }
+    ]
+   },
+   "from": "en",
+   "source": [
+    {
+     "kind": "title",
+     "text": "Adoration of the Shepherds"
+    },
+    {
+     "kind": "artist",
+     "text": "Unknown Ukrainian artist, 1650-1700"
+    },
+    {
+     "kind": "description",
+     "text": "Tempera on wood, from an iconostasis. Ivan Honchar Museum, Kyiv. Image: Google Art Project via Wikimedia Commons, public domain."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-m",
+     "id": "clip-my3opfk6-m",
+     "text": "This is the Adoration of the Shepherds, painted in Ukraine in the second half of the seventeenth century. We don't know the artist's name. It is tempera on wood, and it once belonged to an iconostasis, the wall of icons in front of a church altar."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-n",
+     "id": "clip-my3opfk6-n",
+     "text": "Start near the centre. The newborn Jesus is wrapped tightly in white cloth, lying in a manger of green hay."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-o",
+     "id": "clip-my3opfk6-o",
+     "text": "Mary sits beside him in a bright red cloak, her hands joined. Behind her stands Joseph, holding his staff."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-p",
+     "id": "clip-my3opfk6-p",
+     "text": "On the right come the shepherds, in simple brown coats. One raises his hat in greeting. Another points up at the sky."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-q",
+     "id": "clip-my3opfk6-q",
+     "text": "Follow his finger. An angel leans out of the clouds with a scroll that reads: Glory to God in the highest."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-r",
+     "id": "clip-my3opfk6-r",
+     "text": "And don't miss the animals. The donkey lowers its head to the hay, while the ox rests in the foreground."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-s",
+     "id": "clip-my3opfk6-s",
+     "text": "Today the painting is in the Ivan Honchar Museum in Kyiv. Take one last look: which face will you remember?"
+    }
+   ]
+  },
+  "fr": {
+   "label": "Français",
+   "title": "L'Adoration des bergers",
+   "artist": "Artiste ukrainien inconnu, 1650-1700",
+   "description": "Tempéra sur bois, provenant d'un iconostase. Musée Ivan Hončar, Kiev. Image : Google Art Project via Wikimedia Commons, domaine public.",
+   "textCues": [],
+   "audioTracks": [
+    {
+     "id": "track-1",
+     "name": "Main Narration",
+     "src": "silence:67",
+     "start": 0,
+     "trimStart": 0,
+     "duration": 0,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3ortzp-t",
+     "clip": "clip-my3ortzp-t",
+     "name": "Narration",
+     "src": "shepherds/fr-1.mp3",
+     "natural": "fr-woman",
+     "spoken": "Voici l'Adoration des bergers, peinte en Ukraine dans la seconde moitié du XVIIe siècle. Nous ne connaissons pas le nom de l'artiste. C'est une tempéra sur bois qui faisait partie d'un iconostase, c'est-à-dire le mur d'icônes situé devant l'autel de l'église.",
+     "start": 0,
+     "trimStart": 0,
+     "duration": 13.96,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3ortzp-v",
+     "clip": "clip-my3ortzp-v",
+     "name": "Narration",
+     "src": "shepherds/fr-3.mp3",
+     "natural": "fr-woman",
+     "spoken": "Marie est assise à côté de lui, avec un manteau rouge vif, les mains jointes. Derrière elle se tient Joseph, qui tient son bâton à la main.",
+     "start": 24.65,
+     "trimStart": 0,
+     "duration": 7.91,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3ortzp-w",
+     "clip": "clip-my3ortzp-w",
+     "name": "Narration",
+     "src": "shepherds/fr-4.mp3",
+     "natural": "fr-woman",
+     "spoken": "À droite, les bergers arrivent, avec de simples manteaux marron. L'un d'eux lève son chapeau en signe de salut. L'autre pointe vers le ciel.",
+     "start": 33.94,
+     "trimStart": 0,
+     "duration": 8.3,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3ortzp-x",
+     "clip": "clip-my3ortzp-x",
+     "name": "Narration",
+     "src": "shepherds/fr-5.mp3",
+     "natural": "fr-woman",
+     "spoken": "Suivez son doigt. Un ange se penche depuis les nuages avec un rouleau qui porte l'inscription : Gloire à Dieu au plus haut des cieux.",
+     "start": 42.54,
+     "trimStart": 0,
+     "duration": 7.41,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3ortzp-z",
+     "clip": "clip-my3ortzp-z",
+     "name": "Narration",
+     "src": "shepherds/fr-7.mp3",
+     "natural": "fr-woman",
+     "spoken": "Aujourd'hui, le tableau se trouve au Musée Ivan Hončar à Kiev. Jetez un dernier coup d'œil : quel visage retiendrez-vous ?",
+     "start": 57.87,
+     "trimStart": 0,
+     "duration": 7.98,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3ortzp-u",
+     "clip": "clip-my3ortzp-u",
+     "name": "Narration",
+     "src": "shepherds/fr-2.mp3",
+     "natural": "fr-woman",
+     "spoken": "Commençons par le centre. Le nouveau-né Jésus est serré dans un linge blanc, étendu dans une crèche de foin vert.",
+     "start": 16.44,
+     "trimStart": 0,
+     "duration": 6.58,
+     "volume": 1
+    },
+    {
+     "id": "voice-clip-my3ortzp-y",
+     "clip": "clip-my3ortzp-y",
+     "name": "Narration",
+     "src": "shepherds/fr-6.mp3",
+     "natural": "fr-woman",
+     "spoken": "Et ne manquez pas les animaux. L'âne baisse la tête vers le foin, tandis que le bœuf se repose au premier plan.",
+     "start": 50.37,
+     "trimStart": 0,
+     "duration": 5.67,
+     "volume": 1
+    }
+   ],
+   "timing": {
+    "words": [
+     {
+      "word": "Voici",
+      "start": 0,
+      "end": 0.32
+     },
+     {
+      "word": "l'Adoration",
+      "start": 0.32,
+      "end": 0.93
+     },
+     {
+      "word": "des",
+      "start": 0.93,
+      "end": 1.16
+     },
+     {
+      "word": "bergers,",
+      "start": 1.16,
+      "end": 1.62
+     },
+     {
+      "word": "peinte",
+      "start": 1.62,
+      "end": 1.99
+     },
+     {
+      "word": "en",
+      "start": 1.99,
+      "end": 2.18
+     },
+     {
+      "word": "Ukraine",
+      "start": 2.18,
+      "end": 2.6
+     },
+     {
+      "word": "dans",
+      "start": 2.6,
+      "end": 2.87
+     },
+     {
+      "word": "la",
+      "start": 2.87,
+      "end": 3.06
+     },
+     {
+      "word": "seconde",
+      "start": 3.06,
+      "end": 3.48
+     },
+     {
+      "word": "moitié",
+      "start": 3.48,
+      "end": 3.85
+     },
+     {
+      "word": "du",
+      "start": 3.85,
+      "end": 4.03
+     },
+     {
+      "word": "XVIIe",
+      "start": 4.03,
+      "end": 4.36
+     },
+     {
+      "word": "siècle.",
+      "start": 4.36,
+      "end": 4.78
+     },
+     {
+      "word": "Nous",
+      "start": 4.78,
+      "end": 5.05
+     },
+     {
+      "word": "ne",
+      "start": 5.05,
+      "end": 5.24
+     },
+     {
+      "word": "connaissons",
+      "start": 5.24,
+      "end": 5.85
+     },
+     {
+      "word": "pas",
+      "start": 5.85,
+      "end": 6.07
+     },
+     {
+      "word": "le",
+      "start": 6.07,
+      "end": 6.26
+     },
+     {
+      "word": "nom",
+      "start": 6.26,
+      "end": 6.49
+     },
+     {
+      "word": "de",
+      "start": 6.49,
+      "end": 6.68
+     },
+     {
+      "word": "l'artiste.",
+      "start": 6.68,
+      "end": 7.24
+     },
+     {
+      "word": "C'est",
+      "start": 7.24,
+      "end": 7.56
+     },
+     {
+      "word": "une",
+      "start": 7.56,
+      "end": 7.79
+     },
+     {
+      "word": "tempéra",
+      "start": 7.79,
+      "end": 8.21
+     },
+     {
+      "word": "sur",
+      "start": 8.21,
+      "end": 8.45
+     },
+     {
+      "word": "bois",
+      "start": 8.45,
+      "end": 8.72
+     },
+     {
+      "word": "qui",
+      "start": 8.72,
+      "end": 8.96
+     },
+     {
+      "word": "faisait",
+      "start": 8.96,
+      "end": 9.37
+     },
+     {
+      "word": "partie",
+      "start": 9.37,
+      "end": 9.74
+     },
+     {
+      "word": "d'un",
+      "start": 9.74,
+      "end": 10.02
+     },
+     {
+      "word": "iconostase,",
+      "start": 10.02,
+      "end": 10.62
+     },
+     {
+      "word": "c'est-à-dire",
+      "start": 10.62,
+      "end": 11.27
+     },
+     {
+      "word": "le",
+      "start": 11.27,
+      "end": 11.46
+     },
+     {
+      "word": "mur",
+      "start": 11.46,
+      "end": 11.69
+     },
+     {
+      "word": "d'icônes",
+      "start": 11.69,
+      "end": 12.15
+     },
+     {
+      "word": "situé",
+      "start": 12.15,
+      "end": 12.48
+     },
+     {
+      "word": "devant",
+      "start": 12.48,
+      "end": 12.85
+     },
+     {
+      "word": "l'autel",
+      "start": 12.85,
+      "end": 13.26
+     },
+     {
+      "word": "de",
+      "start": 13.26,
+      "end": 13.45
+     },
+     {
+      "word": "l'église.",
+      "start": 13.45,
+      "end": 13.96
+     },
+     {
+      "word": "Commençons",
+      "start": 16.44,
+      "end": 17.01
+     },
+     {
+      "word": "par",
+      "start": 17.01,
+      "end": 17.26
+     },
+     {
+      "word": "le",
+      "start": 17.26,
+      "end": 17.45
+     },
+     {
+      "word": "centre.",
+      "start": 17.45,
+      "end": 17.88
+     },
+     {
+      "word": "Le",
+      "start": 17.88,
+      "end": 18.07
+     },
+     {
+      "word": "nouveau-né",
+      "start": 18.07,
+      "end": 18.65
+     },
+     {
+      "word": "Jésus",
+      "start": 18.65,
+      "end": 18.99
+     },
+     {
+      "word": "est",
+      "start": 18.99,
+      "end": 19.22
+     },
+     {
+      "word": "serré",
+      "start": 19.22,
+      "end": 19.56
+     },
+     {
+      "word": "dans",
+      "start": 19.56,
+      "end": 19.85
+     },
+     {
+      "word": "un",
+      "start": 19.85,
+      "end": 20.04
+     },
+     {
+      "word": "linge",
+      "start": 20.04,
+      "end": 20.38
+     },
+     {
+      "word": "blanc,",
+      "start": 20.38,
+      "end": 20.77
+     },
+     {
+      "word": "étendu",
+      "start": 20.77,
+      "end": 21.15
+     },
+     {
+      "word": "dans",
+      "start": 21.15,
+      "end": 21.43
+     },
+     {
+      "word": "une",
+      "start": 21.43,
+      "end": 21.67
+     },
+     {
+      "word": "crèche",
+      "start": 21.67,
+      "end": 22.06
+     },
+     {
+      "word": "de",
+      "start": 22.06,
+      "end": 22.25
+     },
+     {
+      "word": "foin",
+      "start": 22.25,
+      "end": 22.63
+     },
+     {
+      "word": "vert.",
+      "start": 22.63,
+      "end": 23.02
+     },
+     {
+      "word": "Marie",
+      "start": 24.65,
+      "end": 24.98
+     },
+     {
+      "word": "est",
+      "start": 24.98,
+      "end": 25.22
+     },
+     {
+      "word": "assise",
+      "start": 25.22,
+      "end": 25.6
+     },
+     {
+      "word": "à",
+      "start": 25.6,
+      "end": 25.74
+     },
+     {
+      "word": "côté",
+      "start": 25.74,
+      "end": 26.02
+     },
+     {
+      "word": "de",
+      "start": 26.02,
+      "end": 26.22
+     },
+     {
+      "word": "lui,",
+      "start": 26.22,
+      "end": 26.5
+     },
+     {
+      "word": "avec",
+      "start": 26.5,
+      "end": 26.78
+     },
+     {
+      "word": "un",
+      "start": 26.78,
+      "end": 26.97
+     },
+     {
+      "word": "manteau",
+      "start": 26.97,
+      "end": 27.39
+     },
+     {
+      "word": "rouge",
+      "start": 27.39,
+      "end": 27.73
+     },
+     {
+      "word": "vif,",
+      "start": 27.73,
+      "end": 28.01
+     },
+     {
+      "word": "les",
+      "start": 28.01,
+      "end": 28.25
+     },
+     {
+      "word": "mains",
+      "start": 28.25,
+      "end": 28.58
+     },
+     {
+      "word": "jointes.",
+      "start": 28.58,
+      "end": 29.06
+     },
+     {
+      "word": "Derrière",
+      "start": 29.06,
+      "end": 29.52
+     },
+     {
+      "word": "elle",
+      "start": 29.52,
+      "end": 29.81
+     },
+     {
+      "word": "se",
+      "start": 29.81,
+      "end": 30
+     },
+     {
+      "word": "tient",
+      "start": 30,
+      "end": 30.33
+     },
+     {
+      "word": "Joseph,",
+      "start": 30.33,
+      "end": 30.75
+     },
+     {
+      "word": "qui",
+      "start": 30.75,
+      "end": 30.99
+     },
+     {
+      "word": "tient",
+      "start": 30.99,
+      "end": 31.32
+     },
+     {
+      "word": "son",
+      "start": 31.32,
+      "end": 31.56
+     },
+     {
+      "word": "bâton",
+      "start": 31.56,
+      "end": 31.9
+     },
+     {
+      "word": "à",
+      "start": 31.9,
+      "end": 32.04
+     },
+     {
+      "word": "la",
+      "start": 32.04,
+      "end": 32.22
+     },
+     {
+      "word": "main.",
+      "start": 32.22,
+      "end": 32.56
+     },
+     {
+      "word": "À",
+      "start": 33.94,
+      "end": 34.09
+     },
+     {
+      "word": "droite,",
+      "start": 34.09,
+      "end": 34.54
+     },
+     {
+      "word": "les",
+      "start": 34.54,
+      "end": 34.8
+     },
+     {
+      "word": "bergers",
+      "start": 34.8,
+      "end": 35.25
+     },
+     {
+      "word": "arrivent,",
+      "start": 35.25,
+      "end": 35.8
+     },
+     {
+      "word": "avec",
+      "start": 35.8,
+      "end": 36.1
+     },
+     {
+      "word": "de",
+      "start": 36.1,
+      "end": 36.31
+     },
+     {
+      "word": "simples",
+      "start": 36.31,
+      "end": 36.76
+     },
+     {
+      "word": "manteaux",
+      "start": 36.76,
+      "end": 37.26
+     },
+     {
+      "word": "marron.",
+      "start": 37.26,
+      "end": 37.71
+     },
+     {
+      "word": "L'un",
+      "start": 37.71,
+      "end": 38.01
+     },
+     {
+      "word": "d'eux",
+      "start": 38.01,
+      "end": 38.36
+     },
+     {
+      "word": "lève",
+      "start": 38.36,
+      "end": 38.66
+     },
+     {
+      "word": "son",
+      "start": 38.66,
+      "end": 38.92
+     },
+     {
+      "word": "chapeau",
+      "start": 38.92,
+      "end": 39.37
+     },
+     {
+      "word": "en",
+      "start": 39.37,
+      "end": 39.57
+     },
+     {
+      "word": "signe",
+      "start": 39.57,
+      "end": 39.92
+     },
+     {
+      "word": "de",
+      "start": 39.92,
+      "end": 40.13
+     },
+     {
+      "word": "salut.",
+      "start": 40.13,
+      "end": 40.53
+     },
+     {
+      "word": "L'autre",
+      "start": 40.53,
+      "end": 40.97
+     },
+     {
+      "word": "pointe",
+      "start": 40.97,
+      "end": 41.38
+     },
+     {
+      "word": "vers",
+      "start": 41.38,
+      "end": 41.68
+     },
+     {
+      "word": "le",
+      "start": 41.68,
+      "end": 41.88
+     },
+     {
+      "word": "ciel.",
+      "start": 41.88,
+      "end": 42.24
+     },
+     {
+      "word": "Suivez",
+      "start": 42.54,
+      "end": 42.91
+     },
+     {
+      "word": "son",
+      "start": 42.91,
+      "end": 43.15
+     },
+     {
+      "word": "doigt.",
+      "start": 43.15,
+      "end": 43.52
+     },
+     {
+      "word": "Un",
+      "start": 43.52,
+      "end": 43.71
+     },
+     {
+      "word": "ange",
+      "start": 43.71,
+      "end": 44
+     },
+     {
+      "word": "se",
+      "start": 44,
+      "end": 44.18
+     },
+     {
+      "word": "penche",
+      "start": 44.18,
+      "end": 44.56
+     },
+     {
+      "word": "depuis",
+      "start": 44.56,
+      "end": 44.93
+     },
+     {
+      "word": "les",
+      "start": 44.93,
+      "end": 45.17
+     },
+     {
+      "word": "nuages",
+      "start": 45.17,
+      "end": 45.54
+     },
+     {
+      "word": "avec",
+      "start": 45.54,
+      "end": 45.83
+     },
+     {
+      "word": "un",
+      "start": 45.83,
+      "end": 46.01
+     },
+     {
+      "word": "rouleau",
+      "start": 46.01,
+      "end": 46.44
+     },
+     {
+      "word": "qui",
+      "start": 46.44,
+      "end": 46.66
+     },
+     {
+      "word": "porte",
+      "start": 46.66,
+      "end": 47
+     },
+     {
+      "word": "l'inscription :",
+      "start": 47,
+      "end": 47.79
+     },
+     {
+      "word": "Gloire",
+      "start": 47.79,
+      "end": 48.17
+     },
+     {
+      "word": "à",
+      "start": 48.17,
+      "end": 48.31
+     },
+     {
+      "word": "Dieu",
+      "start": 48.31,
+      "end": 48.59
+     },
+     {
+      "word": "au",
+      "start": 48.59,
+      "end": 48.78
+     },
+     {
+      "word": "plus",
+      "start": 48.78,
+      "end": 49.05
+     },
+     {
+      "word": "haut",
+      "start": 49.05,
+      "end": 49.34
+     },
+     {
+      "word": "des",
+      "start": 49.34,
+      "end": 49.57
+     },
+     {
+      "word": "cieux.",
+      "start": 49.57,
+      "end": 49.95
+     },
+     {
+      "word": "Et",
+      "start": 50.37,
+      "end": 50.54
+     },
+     {
+      "word": "ne",
+      "start": 50.54,
+      "end": 50.71
+     },
+     {
+      "word": "manquez",
+      "start": 50.71,
+      "end": 51.08
+     },
+     {
+      "word": "pas",
+      "start": 51.08,
+      "end": 51.29
+     },
+     {
+      "word": "les",
+      "start": 51.29,
+      "end": 51.5
+     },
+     {
+      "word": "animaux.",
+      "start": 51.5,
+      "end": 51.91
+     },
+     {
+      "word": "L'âne",
+      "start": 51.91,
+      "end": 52.21
+     },
+     {
+      "word": "baisse",
+      "start": 52.21,
+      "end": 52.54
+     },
+     {
+      "word": "la",
+      "start": 52.54,
+      "end": 52.7
+     },
+     {
+      "word": "tête",
+      "start": 52.7,
+      "end": 52.95
+     },
+     {
+      "word": "vers",
+      "start": 52.95,
+      "end": 53.21
+     },
+     {
+      "word": "le",
+      "start": 53.21,
+      "end": 53.37
+     },
+     {
+      "word": "foin,",
+      "start": 53.37,
+      "end": 53.75
+     },
+     {
+      "word": "tandis",
+      "start": 53.75,
+      "end": 54.08
+     },
+     {
+      "word": "que",
+      "start": 54.08,
+      "end": 54.29
+     },
+     {
+      "word": "le",
+      "start": 54.29,
+      "end": 54.46
+     },
+     {
+      "word": "bœuf",
+      "start": 54.46,
+      "end": 54.7
+     },
+     {
+      "word": "se",
+      "start": 54.7,
+      "end": 54.88
+     },
+     {
+      "word": "repose",
+      "start": 54.88,
+      "end": 55.21
+     },
+     {
+      "word": "au",
+      "start": 55.21,
+      "end": 55.37
+     },
+     {
+      "word": "premier",
+      "start": 55.37,
+      "end": 55.74
+     },
+     {
+      "word": "plan.",
+      "start": 55.74,
+      "end": 56.04
+     },
+     {
+      "word": "Aujourd'hui,",
+      "start": 57.87,
+      "end": 58.65
+     },
+     {
+      "word": "le",
+      "start": 58.65,
+      "end": 58.89
+     },
+     {
+      "word": "tableau",
+      "start": 58.89,
+      "end": 59.39
+     },
+     {
+      "word": "se",
+      "start": 59.39,
+      "end": 59.61
+     },
+     {
+      "word": "trouve",
+      "start": 59.61,
+      "end": 60.06
+     },
+     {
+      "word": "au",
+      "start": 60.06,
+      "end": 60.29
+     },
+     {
+      "word": "Musée",
+      "start": 60.29,
+      "end": 60.68
+     },
+     {
+      "word": "Ivan",
+      "start": 60.68,
+      "end": 61.02
+     },
+     {
+      "word": "Hončar",
+      "start": 61.02,
+      "end": 61.47
+     },
+     {
+      "word": "à",
+      "start": 61.47,
+      "end": 61.64
+     },
+     {
+      "word": "Kiev.",
+      "start": 61.64,
+      "end": 62.03
+     },
+     {
+      "word": "Jetez",
+      "start": 62.03,
+      "end": 62.43
+     },
+     {
+      "word": "un",
+      "start": 62.43,
+      "end": 62.65
+     },
+     {
+      "word": "dernier",
+      "start": 62.65,
+      "end": 63.15
+     },
+     {
+      "word": "coup",
+      "start": 63.15,
+      "end": 63.49
+     },
+     {
+      "word": "d'œil :",
+      "start": 63.49,
+      "end": 64
+     },
+     {
+      "word": "quel",
+      "start": 64,
+      "end": 64.33
+     },
+     {
+      "word": "visage",
+      "start": 64.33,
+      "end": 64.78
+     },
+     {
+      "word": "retiendrez-vous ?",
+      "start": 64.78,
+      "end": 65.85
+     }
+    ],
+    "clips": [
+     {
+      "id": "clip-my3ortzp-t",
+      "start": 0,
+      "end": 13.96,
+      "count": 41
+     },
+     {
+      "id": "clip-my3ortzp-u",
+      "start": 16.44,
+      "end": 23.02,
+      "count": 20
+     },
+     {
+      "id": "clip-my3ortzp-v",
+      "start": 24.65,
+      "end": 32.56,
+      "count": 27
+     },
+     {
+      "id": "clip-my3ortzp-w",
+      "start": 33.94,
+      "end": 42.24,
+      "count": 24
+     },
+     {
+      "id": "clip-my3ortzp-x",
+      "start": 42.54,
+      "end": 49.95,
+      "count": 24
+     },
+     {
+      "id": "clip-my3ortzp-y",
+      "start": 50.37,
+      "end": 56.04,
+      "count": 22
+     },
+     {
+      "id": "clip-my3ortzp-z",
+      "start": 57.87,
+      "end": 65.85,
+      "count": 19
+     }
+    ]
+   },
+   "from": "en",
+   "source": [
+    {
+     "kind": "title",
+     "text": "Adoration of the Shepherds"
+    },
+    {
+     "kind": "artist",
+     "text": "Unknown Ukrainian artist, 1650-1700"
+    },
+    {
+     "kind": "description",
+     "text": "Tempera on wood, from an iconostasis. Ivan Honchar Museum, Kyiv. Image: Google Art Project via Wikimedia Commons, public domain."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-m",
+     "id": "clip-my3ortzp-t",
+     "text": "This is the Adoration of the Shepherds, painted in Ukraine in the second half of the seventeenth century. We don't know the artist's name. It is tempera on wood, and it once belonged to an iconostasis, the wall of icons in front of a church altar."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-n",
+     "id": "clip-my3ortzp-u",
+     "text": "Start near the centre. The newborn Jesus is wrapped tightly in white cloth, lying in a manger of green hay."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-o",
+     "id": "clip-my3ortzp-v",
+     "text": "Mary sits beside him in a bright red cloak, her hands joined. Behind her stands Joseph, holding his staff."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-p",
+     "id": "clip-my3ortzp-w",
+     "text": "On the right come the shepherds, in simple brown coats. One raises his hat in greeting. Another points up at the sky."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-q",
+     "id": "clip-my3ortzp-x",
+     "text": "Follow his finger. An angel leans out of the clouds with a scroll that reads: Glory to God in the highest."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-r",
+     "id": "clip-my3ortzp-y",
+     "text": "And don't miss the animals. The donkey lowers its head to the hay, while the ox rests in the foreground."
+    },
+    {
+     "kind": "clip",
+     "of": "clip-my3mtah9-s",
+     "id": "clip-my3ortzp-z",
+     "text": "Today the painting is in the Ivan Honchar Museum in Kyiv. Take one last look: which face will you remember?"
+    }
+   ]
+  }
+ },
+ "annotations": [
+  {
+   "name": "Annotation 1",
+   "keyframes": [
+    {
+     "time": 14.92,
+     "x": 50,
+     "y": 49.8,
+     "zoom": 1,
+     "radius": 5,
+     "type": "none",
+     "effect": "none",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 16.44,
+     "x": 48.9,
+     "y": 75.9,
+     "zoom": 1.9,
+     "radius": 11,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 23.85,
+     "x": 48.9,
+     "y": 75.9,
+     "zoom": 1.9,
+     "radius": 11,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 24.67,
+     "x": 25.2,
+     "y": 50.3,
+     "zoom": 1.4,
+     "radius": 24.9,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 33.33,
+     "x": 25.2,
+     "y": 50.3,
+     "zoom": 1.4,
+     "radius": 24.9,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 33.94,
+     "x": 83,
+     "y": 55,
+     "zoom": 1.5,
+     "radius": 20.1,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 41.83,
+     "x": 83,
+     "y": 55,
+     "zoom": 1.5,
+     "radius": 20.1,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 42.54,
+     "x": 80.5,
+     "y": 6.4,
+     "zoom": 1.9,
+     "radius": 14.3,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 49.64,
+     "x": 80.5,
+     "y": 6.4,
+     "zoom": 1.9,
+     "radius": 14.3,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 50.34,
+     "x": 57.8,
+     "y": 73.1,
+     "zoom": 1.5,
+     "radius": 21.9,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 57.25,
+     "x": 57.8,
+     "y": 73.1,
+     "zoom": 1.5,
+     "radius": 21.9,
+     "type": "circle",
+     "effect": "blur",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    },
+    {
+     "time": 58.46,
+     "x": 50,
+     "y": 49.8,
+     "zoom": 1,
+     "radius": 5,
+     "type": "none",
+     "effect": "none",
+     "color": "#ffd700",
+     "alpha": 1,
+     "thickness": 2.5,
+     "vSize": 1.5,
+     "easing": "linear",
+     "points": [],
+     "cameraOrbit": "",
+     "cameraTarget": ""
+    }
+   ]
+  }
+ ]
+}

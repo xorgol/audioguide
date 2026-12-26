@@ -222,3 +222,24 @@ test('after the original changes, the translation says what to update and only t
   await page.reload();
   await expect(page.locator('#lang-note')).toContainText('up to date');
 });
+
+test('the Shepherds demo loads with its three languages and voices, and Undo brings the old guide back', async ({ page }) => {
+  await fakeStudio(page);
+  await openProject(page);
+  await saved(page);
+  await page.click('#load-shepherds');
+  await expect(page.locator('#meta-title')).toHaveValue('Adoration of the Shepherds');
+  await page.click('#undo-action');
+  await expect(page.locator('#meta-title')).toHaveValue('Guide');
+  await page.click('#redo-action');
+  await expect(page.locator('#meta-title')).toHaveValue('Adoration of the Shepherds');
+  await expect(page.locator('#lang-chips button')).toHaveText(['English (original)', 'Italiano', 'Français', '+ Add language']);
+  await expect(page.locator('.tl-clip.type-voice')).toHaveCount(7);
+  await page.click('#lang-chip-fr');
+  await expect(page.locator('#lang-note')).toContainText('up to date');
+  await page.click('#lang-chip-en');
+  const p = await saved(page);
+  const files = Object.values(p.languages).flatMap((l: any) => l.audioTracks.filter((t: any) => t.clip).map((t: any) => t.src));
+  expect(new Set(files).size).toBe(21);
+  for (const f of files) expect((await page.request.get('/' + f)).status(), f).toBe(200);
+});
