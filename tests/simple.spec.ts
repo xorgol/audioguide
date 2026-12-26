@@ -225,3 +225,28 @@ test('the step and the button to publish have names of their own', async ({ page
   await expect(page.locator('#path-0')).toHaveAccessibleName('Step 1: Picture, done');
   await expect(page.locator('#path-4')).toHaveAccessibleName('Step 5: Publish');
 });
+
+test('after a click on “Point at it”, the arrow keys move the circle and the space bar keeps it', async ({ page }) => {
+  await start(page);
+  const vase = parts(page).nth(1);
+  await vase.locator('.p-point').click();
+  await expect(page.locator('#viewport-container')).toBeFocused();
+  for (const key of ['ArrowRight', 'ArrowRight', 'Space']) await page.keyboard.press(key);
+  await expect(vase.locator('.p-point')).toHaveText('✓ Points at it');
+  await expect(vase.locator('.p-point')).toBeFocused();
+  await expect(page.locator('body')).not.toHaveClass(/pointing/);
+  expect(await page.evaluate(() => (document.querySelector('#simple-listen') as HTMLElement).textContent)).toBe('Listen from the start'); // not playing
+  expect((await saved(page)).annotations[0].keyframes.some((k: any) => k.zoom === 2 && k.x === 52)).toBe(true);
+});
+
+test('the link to a guide is compressed, opens the guide, and says when it is long', async ({ page, context }) => {
+  await page.goto('/editor.html');
+  await page.click('#example-shepherds');
+  await expect(page.locator('#simple-title')).toHaveValue(/Shepherds/);
+  await page.click('#publish');
+  await expect(page.locator('#publish-link-note')).toContainText('some messaging apps cut it');
+  const [guide] = await Promise.all([context.waitForEvent('page'), page.click('#publish-link')]);
+  await expect(guide.locator('#artwork-title')).toContainText('Shepherds');
+  expect(guide.url()).toContain('#guide=');
+  expect(guide.url().length).toBeLessThan(20000);
+});

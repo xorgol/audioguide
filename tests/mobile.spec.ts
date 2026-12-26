@@ -28,6 +28,9 @@ test.describe('on a phone', () => {
     for (const tab of ['info', 'script', 'media', 'audio', 'text', 'annotate']) {
       await page.tap(`.tab-btn[data-tab="${tab}"]`);
       await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+      // What the tab holds is at the top, with nothing over it but the tabs.
+      const panel = (await page.locator(`#tab-${tab}`).boundingBox())!, pane = (await page.locator('#control-pane').boundingBox())!;
+      expect(panel.y - pane.y).toBeLessThan(20);
       await page.locator('#control-pane').evaluate((el) => el.scrollTo(0, 1e6));
       await expect(page.locator('.tab-btn').first()).toBeInViewport({ ratio: 1 });
       // Nothing sticks out sideways, and nothing ends up under the tabs.

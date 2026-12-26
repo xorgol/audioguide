@@ -612,13 +612,15 @@
             });
 
             let projectData = window.__EMBEDDED_PROJECT__ || null;
-            if (!projectData && window.location.hash.startsWith('#project=')) {
+            const packed = projectData ? null : window.location.hash.match(/^#(guide|project)=(.*)/); // project= is the older, uncompressed kind
+            if (packed) {
               try {
-                const b64 = window.location.hash.slice(9).replace(/-/g, '+').replace(/_/g, '/');
-                const bin = atob(b64);
+                const bin = atob(packed[2].replace(/-/g, '+').replace(/_/g, '/'));
                 const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-                projectData = JSON.parse(new TextDecoder().decode(bytes));
-              } catch (err) { console.error('Invalid project hash:', err); }
+                const plain = packed[1] === 'project' ? bytes
+                  : await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+                projectData = JSON.parse(new TextDecoder().decode(plain));
+              } catch (err) { console.error('Invalid guide in the link:', err); }
             }
             if (!projectData) {
               const projectUrl = new URLSearchParams(window.location.search).get('project') || 'audioguide.json';

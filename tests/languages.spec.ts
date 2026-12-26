@@ -324,3 +324,16 @@ test('where nothing can translate, the wizard says so before starting', async ({
   await expect(page.locator('#tr-who')).toContainText('you write the text yourself');
   await expect(page.locator('#tr-manual')).toBeHidden();
 });
+
+test('the wizard says who translates before it can start, even if the browser never answers', async ({ page }) => {
+  await fakeStudio(page, null);
+  await page.addInitScript(() => { (window as any).Translator = { availability: () => new Promise(() => {}) }; });
+  await openProject(page);
+  await page.click('#lang-add');
+  await expect(page.locator('#tr-who')).toContainText('not sent to a website');
+  await page.check('[name="tr-lang"][value="pl"]');
+  await expect(page.locator('#tr-who')).toContainText('Checking');
+  await expect(page.locator('#tr-start')).toBeDisabled();
+  await expect(page.locator('#tr-start')).toHaveText('Write the Polski text', { timeout: 7000 });
+  await expect(page.locator('#tr-start')).toBeEnabled();
+});

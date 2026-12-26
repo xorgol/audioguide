@@ -239,7 +239,8 @@
         @media (max-width: 900px), (max-width: 950px) and (max-height: 500px) {
             .tabs { position: fixed; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px; background: #fff; border-top: 1px solid #ccc; }
             .tab-btn { min-height: 46px; }
-            #control-pane { scroll-padding-bottom: 150px; }
+            #control-pane { scroll-padding-bottom: 86px; }
+            body:not(.simple) #publish-bar { position: static; } /* the tabs are at the bottom already */
             #control-pane.in-flow, #control-pane.in-publish, body.simple #control-pane { padding-bottom: 12px; scroll-padding-bottom: 76px; }
             body.simple #publish-bar { bottom: -12px; }
             #path button { min-height: 44px; font-size: 0.72rem; }
@@ -679,7 +680,12 @@
         }
         const tabButtons = [...document.querySelectorAll('.tab-btn')];
         tabButtons.forEach((btn, i) => {
-            btn.onclick = () => { switchTab(btn.dataset.tab); document.getElementById('control-pane').scrollTop = 0; };
+            btn.onclick = () => { switchTab(btn.dataset.tab);
+                const pane = document.getElementById('control-pane'), panel = document.getElementById(`tab-${btn.dataset.tab}`);
+                pane.scrollTop = 0;
+                // With the tabs at the bottom of the screen there is little room: go straight to what the tab holds.
+                if (getComputedStyle(btn.parentElement).position === 'fixed') pane.scrollTop = panel.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12;
+            };
             btn.onkeydown = (e) => {
                 const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabButtons.length - 1 }[e.key];
                 if (next === undefined) return;
@@ -2122,19 +2128,20 @@
             importInput.value = '';
         };
 
+        let lastLink = {};
+        async function guideLink(project) {
+            const url = new URL('index.html', location.href), json = JSON.stringify(project);
+            url.hash = `guide=${await packProject(project)}`;
+            lastLink = { json, href: url.href };
+            return url.href;
+        }
         document.getElementById('publish-link').onclick = async () => {
             const proj = buildProject();
             const hasBlobs = JSON.stringify(proj).includes('"blob:');
             if (hasBlobs) alert('Note: Locally uploaded files (blob: URLs) only work on this browser session. Use "Publish HTML Page" for a self-contained file.');
-            const json = JSON.stringify(proj);
-            const bytes = new TextEncoder().encode(json);
-            let bin = '';
-            bytes.forEach(b => { bin += String.fromCharCode(b); });
-            const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-            const url = new URL('index.html', window.location.href);
-            url.hash = `project=${b64}`;
-            const shareUrl = url.toString();
-            try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+            // Made when the panel opened: Safari only copies and opens right after the click.
+            const shareUrl = lastLink.json === JSON.stringify(proj) ? lastLink.href : await guideLink(proj);
+            try { await navigator.clipboard.writeText(shareUrl); } catch (_) { prompt('Copy this link:', shareUrl); }
             window.open(shareUrl, '_blank');
         };
 
@@ -2471,8 +2478,13 @@
         // Who would translate: the model behind studio.py, the browser, or null for nobody. Both work on this device.
         async function whoTranslates(from, to) {
             if (studio.translator) return 'studio';
-            try { return 'Translator' in self && await Translator.availability({ sourceLanguage: from, targetLanguage: to }) !== 'unavailable' ? 'browser' : null; }
-            catch { return null; }
+            return await browserTranslates({ sourceLanguage: from, targetLanguage: to }) ? 'browser' : null;
+        }
+        // Some browsers have the translator but never answer: that counts as no.
+        async function browserTranslates(pair) {
+            if (!('Translator' in self)) return false;
+            try { return await Promise.race([Translator.availability(pair), new Promise(done => setTimeout(done, 4000, 'unavailable'))]) !== 'unavailable'; }
+            catch { return false; }
         }
         const TRANSLATED_BY = {
             studio: 'The translation is made on this computer, by the language model that studio.py uses. Your text is not sent to a website.',
@@ -2489,7 +2501,7 @@
                 return out;
             }
             const pair = { sourceLanguage: from, targetLanguage: to };
-            if (!('Translator' in self) || await Translator.availability(pair) === 'unavailable') return null;
+            if (!await browserTranslates(pair)) return null;
             setStudioStatus('Preparing the translator of this browser…');
             const engine = await Translator.create(pair);
             const out = [];
@@ -2544,15 +2556,16 @@
         }
         async function pickLanguage(code) {
             const mine = flow, start = flowPart('tr-start'), manual = flowPart('tr-manual'), who = flowPart('tr-who');
-            start.disabled = !code;
+            start.disabled = true; // until it is known, and said, who translates
             start.textContent = code ? `Translate into ${LANGUAGE_NAMES[code]}` : 'Choose a language';
             start.classList.remove('hidden');
             manual.classList.toggle('hidden', !code);
-            who.textContent = '';
+            who.textContent = code ? 'Checking what can translate here…' : 'If it is translated for you, that happens on this device: your text is not sent to a website.';
             if (!code) return;
             const by = await whoTranslates(mine.from, code);
             if (flow !== mine || flowEl.querySelector('[name="tr-lang"]:checked')?.value !== code) return; // another one was picked meanwhile
             who.textContent = TRANSLATED_BY[by] || `Nothing here can translate into ${LANGUAGE_NAMES[code]}, so you write the text yourself. Chrome on a computer can translate many languages.`;
+            start.disabled = false;
             if (by) return;
             start.textContent = `Write the ${LANGUAGE_NAMES[code]} text`;
             manual.classList.add('hidden');
@@ -3059,9 +3072,11 @@
             if (!pointing || e.target !== viewport || e.ctrlKey || e.metaKey || e.altKey) return;
             const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], size = { '+': 1, '=': 1, '-': -1 }[e.key];
             const clip = pointing;
-            if (e.key === 'Escape' || (e.key === 'Enter' && aim)) { e.preventDefault(); return stopPointing(); }
-            if (!move && !size && e.key !== 'Enter') return;
+            const enter = e.key === 'Enter' || e.key === ' ';
+            if (!move && !size && !enter && e.key !== 'Escape') return;
             e.preventDefault();
+            e.stopPropagation(); // here the space bar does not play
+            if (e.key === 'Escape' || (enter && aim)) return stopPointing();
             if (!aim) aim = { ...WHOLE, zoom: 2, radius: 12, type: 'circle' }; // the first key puts it in the middle
             else if (move) { const by = e.shiftKey ? 10 : 2; aim.x = clamp(aim.x + move[0] * by, 0, 100); aim.y = clamp(aim.y + move[1] * by, 0, 100); }
             else if (size) aim.radius = clamp(aim.radius + size, 2, 50);
@@ -3073,8 +3088,8 @@
                 el('point-said').textContent = `${Math.round(aim.x)}% from the left, ${Math.round(aim.y)}% from the top, size ${Math.round(aim.radius)}`;
             }, 350);
         });
-        // Pressed with a key instead of a click, the pointing goes on from the keyboard.
-        const keysToPicture = (e) => { if (pointing && e && e.detail === 0) viewport.focus({ preventScroll: true }); };
+        // However it was started, by key or by click, the arrow keys go to the picture from here on.
+        const keysToPicture = () => { if (pointing) viewport.focus({ preventScroll: true }); };
 
         function playPart(clip) {
             stopPointing();
@@ -3136,7 +3151,7 @@
                 clips = clips.filter(c => c !== clip);
                 renderAudioTracks(); renderClips();
             };
-            q('.p-point').onclick = (e) => { if (pointing === clip) return stopPointing(); startPointing(clip); keysToPicture(e); };
+            q('.p-point').onclick = () => { if (pointing === clip) return stopPointing(); startPointing(clip); keysToPicture(); };
             q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
             q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? 'Stop' : 'Record'; q('.p-rec').classList.toggle('rec', on); }); };
             q('.p-look').onchange = (e) => { [aim.type, aim.effect] = e.target.value.split(' '); commitAim(); };
@@ -3215,7 +3230,7 @@
             banner.classList.toggle('hidden', !pointing || !!aim);
             banner.textContent = onTouch() ? 'Tap what this part is about' : 'Click what this part is about, or use the arrow keys';
         }
-        el('path').onclick = (e) => { const b = e.target.closest('button'); if (b) { STEPS[+b.id.slice(5)][2](); if (b.id === 'path-2') keysToPicture(e); } };
+        el('path').onclick = (e) => { const b = e.target.closest('button'); if (b) { STEPS[+b.id.slice(5)][2](); if (b.id === 'path-2') keysToPicture(); } };
         function listen() {
             if (!clips.length) return;
             stopPointing();
@@ -3315,6 +3330,9 @@
             ].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
             el('publish-link').disabled = uploads > 0;
             el('publish-link-note').textContent = uploads ? 'Not possible for this guide: a link has no room for uploaded files, recordings or natural voices.' : 'The guide travels inside the link itself. Nothing to download or upload.';
+            if (!uploads) guideLink(buildProject()).then(({ length }) => {
+                if (length > 2000) el('publish-link-note').textContent += ` That makes it long, ${length.toLocaleString('en')} characters: some messaging apps cut it, and it does not fit in a QR code. For those, put the downloaded guide on a website.`;
+            });
             pane.classList.add('in-publish');
             el('publish-panel').classList.remove('hidden');
             pane.scrollTop = 0;

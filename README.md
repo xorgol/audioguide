@@ -94,7 +94,7 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
   - To continue on another device, open that file there with `Import Project`. On phones, `Export Project` opens the share sheet.
 - **Copy Edit Link:** Packs the project into a link that opens in the editor on another device. It holds the project as it was when copied, and has no room for uploaded files, recordings or natural voices: use `Export Project` for those.
 - **Export Annotations (`annotations.json`):** Exports only the annotation keyframes.
-- **Publish › Copy and open the link:** Encodes the project into `index.html#project=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
+- **Publish › Copy and open the link:** Compresses the project into `index.html#guide=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
 - **Publish › Download the guide:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.
 
 ## Project Structure
