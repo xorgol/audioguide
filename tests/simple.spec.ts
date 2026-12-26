@@ -176,3 +176,52 @@ test.describe('on a phone', () => {
     await expect(page.locator('#publish-html')).toBeInViewport({ ratio: 1 });
   });
 });
+
+test('a part can be pointed at with the keyboard alone', async ({ page }) => {
+  await start(page);
+  const vase = parts(page).nth(1);
+  await vase.locator('.p-point').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#viewport-container')).toBeFocused();
+  await page.keyboard.press('ArrowRight'); // appears in the middle
+  for (const key of ['ArrowRight', 'ArrowRight', 'Shift+ArrowUp', '+', '+', '-']) await page.keyboard.press(key);
+  await expect(page.locator('#point-said')).toHaveText('54% from the left, 40% from the top, size 13');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter'); // done at once, without losing the last step
+  await expect(vase.locator('.p-point')).toBeFocused();
+  await expect(vase.locator('.p-point')).toHaveText('✓ Points at it');
+  const keys = (await saved(page)).annotations[0].keyframes.filter((k: any) => k.zoom === 2);
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toMatchObject({ x: 52, y: 40, radius: 13, type: 'circle' });
+
+  await parts(page).nth(0).locator('.p-point').press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(parts(page).nth(0).locator('.p-point')).toHaveText('Point at it');
+  await expect(page.locator('#viewport-container')).not.toHaveAttribute('tabindex');
+});
+
+for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 760 }]) {
+  test(`what has the focus is not behind the bottom bar at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await start(page);
+    const hidden = async () => page.evaluate(async () => {
+      const out: string[] = [], bar = document.querySelector('#publish-bar')!;
+      document.querySelector('#control-pane')!.scrollTop = 0;
+      for (const e of document.querySelectorAll<HTMLElement>('#control-pane input, #control-pane select, #control-pane textarea, #control-pane button')) {
+        if (!e.getClientRects().length || (e as any).disabled || bar.contains(e)) continue;
+        e.focus();
+        await new Promise((r) => requestAnimationFrame(r));
+        if (document.activeElement === e && e.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) out.push(e.id || e.className);
+      }
+      return out;
+    });
+    expect(await hidden()).toEqual([]);
+  });
+}
+
+test('the step and the button to publish have names of their own', async ({ page }) => {
+  await start(page);
+  await expect(page.getByRole('button', { name: 'Publish', exact: true })).toHaveCount(1);
+  await expect(page.locator('#path-0')).toHaveAccessibleName('Step 1: Picture, done');
+  await expect(page.locator('#path-4')).toHaveAccessibleName('Step 5: Publish');
+});

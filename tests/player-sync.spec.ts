@@ -12,7 +12,7 @@ const project = (extra = {}) => ({
 async function openPlayer(page: Page, data: unknown) {
   await page.goto('/#project=' + Buffer.from(JSON.stringify(data)).toString('base64url'));
   await expect(page.locator('#artwork-title')).toHaveText('T');
-  await expect(page.locator('#transcript-content')).not.toHaveText('Caricamento trascrizione...');
+  await expect(page.locator('#transcript-content')).not.toHaveText('…');
   await expect.poll(() => page.evaluate(() => (window as any).player.duration)).toBeGreaterThan(0);
 }
 const run = (page: Page, action: string, arg?: number) =>
@@ -329,4 +329,73 @@ test('a video is loaded before its turn, and starts again when it is shorter tha
   expect(Math.min(apart, 2 - apart)).toBeLessThan(0.5);
   expect(paused).toBe(false);
   expect(await page.evaluate(() => (window as any).jumps)).toBeLessThan(8); // it was moved thirty times a second
+});
+
+test('a device voice that says nothing is replaced by the next one', async ({ page }) => {
+  await page.goto('/index.html');
+  const said = await page.evaluate(async () => {
+    const { speakText } = await import('/player.js' as any);
+    const voice = (name: string, localService = true) => ({ name, lang: 'fr-FR', voiceURI: name, default: false, localService });
+    const said: string[] = [];
+    speechSynthesis.getVoices = () => [voice('Google français', false), voice('Daniel (French (France))'), voice('Marie'), voice('Thomas')] as any;
+    speechSynthesis.cancel = () => {};
+    Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { writable: true, value: null });
+    speechSynthesis.speak = (u: any) => {
+      said.push(u.voice.name);
+      if (u.voice.name.startsWith('Google')) return; // offline: never starts
+      setTimeout(() => {
+        u.onstart();
+        if (u.voice.name === 'Marie') return u.onend(); // listed, but ends at once
+        u.onboundary({ charIndex: 0 });
+        u.onend();
+      }, 10);
+    };
+    const speak = () => new Promise((done) => speakText("C'est votre appareil qui lit.", { lang: 'fr-FR', onend: done }));
+    await speak();
+    await speak(); // the silent ones are not tried again
+    return said;
+  });
+  expect(said).toEqual(['Google français', 'Marie', 'Thomas', 'Thomas']);
+});
+
+test('the controls speak the language of the guide', async ({ page }) => {
+  await page.goto('/index.html');
+  const name = (sel: string) => page.locator(sel).getAttribute('aria-label');
+  await expect(page.locator('#toggle-display')).toHaveText('Mostra trascrizione');
+  await page.selectOption('#lang-select', 'fr');
+  await expect(page.locator('#toggle-display')).toHaveText('Voir la transcription');
+  await page.click('#toggle-display');
+  await expect(page.locator('#toggle-display')).toHaveText('Voir les sous-titres');
+  await expect(page.locator('#toggle-info')).toHaveText('Infos');
+  expect([await name('.em-play'), await name('#lang-select')]).toEqual(['Lecture ou pause', 'Langue']);
+  await page.selectOption('#lang-select', 'en');
+  await expect(page.locator('#toggle-display')).toHaveText('Switch to Subtitles');
+  expect(await name('.em-play')).toBe('Play or pause');
+  // Every language the editor offers has its own words; regions and unknown codes find some too.
+  const missing = await page.evaluate(async () => {
+    const { labelsFor } = await import('/player.js' as any);
+    const editor = await (await fetch('/editor.html')).text();
+    const codes = [...editor.match(/LANGUAGE_NAMES = \{([^}]*)\}/)![1].matchAll(/(\w\w): '/g)].map((m) => m[1]);
+    const same = codes.filter((c) => c !== 'en' && labelsFor(c).play === labelsFor('en').play);
+    return { count: codes.length, same, region: labelsFor('pt-BR').language, unknown: labelsFor('xx').language };
+  });
+  expect(missing).toEqual({ count: 21, same: [], region: 'Idioma', unknown: 'Language' });
+});
+
+test('the buttons fit a small phone in every language', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto('/index.html');
+  await expect(page.locator('#toggle-info')).toBeVisible();
+  expect(await page.evaluate(async () => {
+    const { labelsFor } = await import('/player.js' as any), wide: string[] = [];
+    for (const lang of 'en it fr de es pt ru zh ja ko nl pl uk ro cs el sv da fi hu tr'.split(' ')) {
+      const t = labelsFor(lang);
+      document.querySelector('#toggle-info')!.textContent = t.info;
+      for (const text of [t.toTranscript, t.toSubtitles]) {
+        document.querySelector('#toggle-display')!.textContent = text;
+        if (document.documentElement.scrollWidth > innerWidth) wide.push(`${lang}: ${text}`);
+      }
+    }
+    return wide;
+  })).toEqual([]);
 });

@@ -160,6 +160,13 @@ export class Player {
     }
   }
 
+  // The names of the controls, for those who hear them read out.
+  setLanguage(lang) {
+    const t = labelsFor(lang);
+    [[this._seekEl, t.seek], [this._speedBtn, t.speed], [this._rwBtn, t.back], [this._playBtn, t.play], [this._fwBtn, t.forward]]
+      .forEach(([control, name]) => control && control.setAttribute("aria-label", name));
+  }
+
   _fmt(sec) {
     if (!isFinite(sec) || sec < 0) return "00:00";
     const m = Math.floor(sec / 60);
@@ -308,12 +315,46 @@ export class ShapeNodes {
 // The voice of this device to read a text with. Given only a language, some browsers use the voice of the system's language
 // all the same, so one that speaks it is looked for here. Undefined when the device has none.
 export function pickVoice(voices, voiceURI, lang) {
+  voices = voices.filter((v) => !silentVoices.has(v.voiceURI));
   const chosen = voiceURI && voices.find((v) => v.voiceURI === voiceURI);
   if (chosen || !lang) return chosen || undefined;
   const tag = (l) => String(l).toLowerCase().replace(/_/g, "-"), want = tag(lang), base = want.split("-")[0];
   const score = (v) => (v.default ? 8 : 0) + (tag(v.lang) === want ? 4 : 0) + (/premium|enhanced|natural|siri|google/i.test(v.name) ? 2 : 0)
-    - (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name) ? 6 : 0); // the robotic ones of Apple
+    - (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name) ? 6 : 0) // the robotic ones of Apple
+    - (/\(.+\)/.test(v.name) ? 1 : 0); // "Daniel (French (France))": on some Macs it is listed but says nothing
   return voices.filter((v) => tag(v.lang).split("-")[0] === base).sort((a, b) => score(b) - score(a))[0];
+}
+
+// Voices that turned out to say nothing: listed without being installed, or online ones without a network.
+const silentVoices = new Set();
+
+// Says a text with the best voice there is. When that one stays silent, the next best takes over.
+// `onutterance` gets each attempt, `onword` the position in the text, `onend` is called once at the end.
+export function speakText(text, { lang, voiceURI, rate = 1, volume = 1, onutterance = () => {}, onword = () => {}, onend = () => {} }) {
+  const synth = window.speechSynthesis;
+  const u = new SpeechSynthesisUtterance(text);
+  Object.assign(u, { rate, volume, lang });
+  const voice = pickVoice(synth.getVoices(), voiceURI, lang);
+  if (voice) { u.voice = voice; u.lang = voice.lang; }
+  let startedAt = null, heard = false, over = false, late = 0;
+  const finish = (silent) => {
+    if (over) return;
+    over = true;
+    clearTimeout(late);
+    if (!silent || !voice) return onend(u);
+    if (onutterance(null, u) === false) return; // it was stopped, which says nothing about the voice
+    silentVoices.add(voice.voiceURI);
+    speakText(text, { lang, voiceURI, rate, volume, onutterance, onword, onend });
+  };
+  u.onstart = () => { startedAt = performance.now(); clearTimeout(late); };
+  u.onboundary = (e) => { heard = true; onword(e.charIndex, u); };
+  // Speech takes some 60 ms a letter; far less than that, without a single word reported, was silence.
+  u.onend = () => finish(!heard && startedAt !== null && text.length >= 8 && performance.now() - startedAt < (text.length * 20) / rate);
+  u.onerror = (e) => finish(/^(network|synthesis-|language-|voice-)/.test(e?.error || ""));
+  onutterance(u); // before cancelling, so that the end of the last one is known to be old
+  synth.cancel();
+  synth.speak(u);
+  if (voice && voice.localService === false) late = setTimeout(() => { if (startedAt === null && !synth.paused) finish(true); }, 2500);
 }
 
 // Keeps the extra audio and text-to-speech tracks in step with the main player.
@@ -514,20 +555,17 @@ export class TrackMixer {
   }
 
   _speak(tr, state, time) {
-    const synth = window.speechSynthesis;
     const from = state.pos;
-    const u = new SpeechSynthesisUtterance(tr.ttsText.slice(from));
-    u.rate = Math.min(10, (tr.rate || 1) * this.player.audio.playbackRate);
-    u.lang = tr.lang || this._defaultLang() || "it-IT";
-    u.volume = Math.min(1, (tr.volume ?? 1) * shapeAt(this._shapeOf(tr), time).gain); // a voice keeps the volume it starts with
-    const voice = pickVoice(synth.getVoices(), tr.voiceURI, u.lang);
-    if (voice) { u.voice = voice; u.lang = voice.lang; }
-    const isCurrent = () => this._current && this._current.utterance === u;
-    u.onboundary = (e) => { if (isCurrent()) { state.pos = from + e.charIndex; state.heard = true; } };
-    u.onend = u.onerror = () => { if (isCurrent()) { state.done = true; this._current = null; } };
-    synth.cancel();
-    this._current = { track: tr, utterance: u };
-    synth.speak(u);
+    const isCurrent = (u) => this._current && this._current.utterance === u;
+    speakText(tr.ttsText.slice(from), {
+      lang: tr.lang || this._defaultLang() || "it-IT",
+      voiceURI: tr.voiceURI,
+      rate: Math.min(10, (tr.rate || 1) * this.player.audio.playbackRate),
+      volume: Math.min(1, (tr.volume ?? 1) * shapeAt(this._shapeOf(tr), time).gain), // a voice keeps the volume it starts with
+      onutterance: (u, failed) => { if (!u) return !!isCurrent(failed); this._current = { track: tr, utterance: u }; },
+      onword: (char, u) => { if (isCurrent(u)) { state.pos = from + char; state.heard = true; } },
+      onend: (u) => { if (isCurrent(u)) { state.done = true; this._current = null; } },
+    });
   }
 
   // The time to show subtitles for: that of the word being spoken, when the voice reports its words.
@@ -666,4 +704,35 @@ export function normalizeMediaUrl(url) {
     return direct.href;
   }
   return url;
+}
+
+// The words of the player itself, in the languages the editor offers. Others get the English ones.
+const LABEL_KEYS = ["language", "info", "toTranscript", "toSubtitles", "seek", "speed", "back", "forward", "play", "transcript", "noTranscript", "model"];
+const LABELS = {
+  en: ["Language", "Info", "Switch to Transcript", "Switch to Subtitles", "Seek audio position", "Playback speed", "Rewind 10 seconds", "Forward 10 seconds", "Play or pause", "Audio transcript", "No transcript available.", "3D model of the artwork"],
+  it: ["Lingua", "Info", "Mostra trascrizione", "Mostra sottotitoli", "Posizione nell'audio", "Velocità di riproduzione", "Indietro di 10 secondi", "Avanti di 10 secondi", "Riproduci o metti in pausa", "Trascrizione dell'audio", "Trascrizione non disponibile.", "Modello 3D dell'opera"],
+  fr: ["Langue", "Infos", "Voir la transcription", "Voir les sous-titres", "Position dans l'audio", "Vitesse de lecture", "Reculer de 10 secondes", "Avancer de 10 secondes", "Lecture ou pause", "Transcription de l'audio", "Transcription non disponible.", "Modèle 3D de l'œuvre"],
+  de: ["Sprache", "Info", "Transkript anzeigen", "Untertitel anzeigen", "Position im Audio", "Wiedergabegeschwindigkeit", "10 Sekunden zurück", "10 Sekunden vor", "Wiedergabe oder Pause", "Transkript des Audios", "Kein Transkript verfügbar.", "3D-Modell des Kunstwerks"],
+  es: ["Idioma", "Información", "Ver transcripción", "Ver subtítulos", "Posición en el audio", "Velocidad de reproducción", "Retroceder 10 segundos", "Avanzar 10 segundos", "Reproducir o pausar", "Transcripción del audio", "Transcripción no disponible.", "Modelo 3D de la obra"],
+  pt: ["Idioma", "Informações", "Ver transcrição", "Ver legendas", "Posição no áudio", "Velocidade de reprodução", "Recuar 10 segundos", "Avançar 10 segundos", "Reproduzir ou pausar", "Transcrição do áudio", "Transcrição não disponível.", "Modelo 3D da obra"],
+  ru: ["Язык", "Инфо", "Показать текст", "Показать субтитры", "Позиция воспроизведения", "Скорость воспроизведения", "Назад на 10 секунд", "Вперёд на 10 секунд", "Воспроизведение или пауза", "Текст аудиозаписи", "Текст недоступен.", "3D-модель произведения"],
+  zh: ["语言", "信息", "显示文稿", "显示字幕", "音频播放位置", "播放速度", "后退10秒", "前进10秒", "播放或暂停", "音频文稿", "没有可用的文稿。", "艺术品的3D模型"],
+  ja: ["言語", "情報", "全文を表示", "字幕を表示", "音声の再生位置", "再生速度", "10秒戻る", "10秒進む", "再生または一時停止", "音声の文字起こし", "文字起こしはありません。", "作品の3Dモデル"],
+  ko: ["언어", "정보", "전체 글 보기", "자막 보기", "오디오 재생 위치", "재생 속도", "10초 뒤로", "10초 앞으로", "재생 또는 일시정지", "오디오 전체 글", "전체 글이 없습니다.", "작품의 3D 모델"],
+  nl: ["Taal", "Info", "Transcript tonen", "Ondertitels tonen", "Positie in de audio", "Afspeelsnelheid", "10 seconden terug", "10 seconden vooruit", "Afspelen of pauzeren", "Transcript van de audio", "Geen transcript beschikbaar.", "3D-model van het kunstwerk"],
+  pl: ["Język", "Informacje", "Pokaż transkrypcję", "Pokaż napisy", "Pozycja w nagraniu", "Szybkość odtwarzania", "Cofnij o 10 sekund", "Przewiń o 10 sekund", "Odtwórz lub wstrzymaj", "Transkrypcja nagrania", "Transkrypcja niedostępna.", "Model 3D dzieła"],
+  uk: ["Мова", "Інфо", "Показати текст", "Показати субтитри", "Позиція відтворення", "Швидкість відтворення", "Назад на 10 секунд", "Вперед на 10 секунд", "Відтворити або призупинити", "Текст аудіозапису", "Текст недоступний.", "3D-модель твору"],
+  ro: ["Limbă", "Informații", "Arată transcrierea", "Arată subtitrările", "Poziția în înregistrare", "Viteza de redare", "Înapoi 10 secunde", "Înainte 10 secunde", "Redare sau pauză", "Transcrierea înregistrării", "Transcriere indisponibilă.", "Modelul 3D al operei"],
+  cs: ["Jazyk", "Informace", "Zobrazit přepis", "Zobrazit titulky", "Pozice v nahrávce", "Rychlost přehrávání", "Zpět o 10 sekund", "Vpřed o 10 sekund", "Přehrát nebo pozastavit", "Přepis nahrávky", "Přepis není k dispozici.", "3D model díla"],
+  el: ["Γλώσσα", "Πληροφορίες", "Εμφάνιση κειμένου", "Εμφάνιση υποτίτλων", "Θέση στον ήχο", "Ταχύτητα αναπαραγωγής", "Πίσω 10 δευτερόλεπτα", "Μπροστά 10 δευτερόλεπτα", "Αναπαραγωγή ή παύση", "Κείμενο του ήχου", "Δεν υπάρχει διαθέσιμο κείμενο.", "Τρισδιάστατο μοντέλο του έργου"],
+  sv: ["Språk", "Info", "Visa transkription", "Visa undertexter", "Position i ljudet", "Uppspelningshastighet", "Bakåt 10 sekunder", "Framåt 10 sekunder", "Spela upp eller pausa", "Transkription av ljudet", "Ingen transkription tillgänglig.", "3D-modell av konstverket"],
+  da: ["Sprog", "Info", "Vis transskription", "Vis undertekster", "Position i lyden", "Afspilningshastighed", "10 sekunder tilbage", "10 sekunder frem", "Afspil eller sæt på pause", "Transskription af lyden", "Ingen transskription tilgængelig.", "3D-model af kunstværket"],
+  fi: ["Kieli", "Tiedot", "Näytä teksti", "Näytä tekstitys", "Kohta äänitteessä", "Toistonopeus", "10 sekuntia taaksepäin", "10 sekuntia eteenpäin", "Toista tai keskeytä", "Äänitteen teksti", "Tekstiä ei ole saatavilla.", "Teoksen 3D-malli"],
+  hu: ["Nyelv", "Információ", "Átirat megjelenítése", "Feliratok megjelenítése", "Pozíció a hanganyagban", "Lejátszási sebesség", "Vissza 10 másodpercet", "Előre 10 másodpercet", "Lejátszás vagy szünet", "A hanganyag átirata", "Nincs elérhető átirat.", "A műalkotás 3D-modellje"],
+  tr: ["Dil", "Bilgi", "Metni göster", "Altyazıları göster", "Ses konumu", "Oynatma hızı", "10 saniye geri", "10 saniye ileri", "Oynat veya duraklat", "Sesin metni", "Metin mevcut değil.", "Eserin 3B modeli"],
+};
+export function labelsFor(lang) {
+  const base = String(lang || "").toLowerCase().split(/[-_]/)[0];
+  const words = Object.hasOwn(LABELS, base) ? LABELS[base] : LABELS.en;
+  return Object.fromEntries(LABEL_KEYS.map((key, i) => [key, words[i]]));
 }

@@ -143,6 +143,11 @@
         z-index: 1000;
       }
 
+      .header-tools { display: flex; gap: 6px; align-items: center; }
+      @media (max-width: 480px) { /* some languages have long words: the buttons get a line of their own */
+        header { flex-wrap: wrap; row-gap: 8px; }
+        .header-tools { flex-wrap: wrap; }
+      }
       .mode-toggle {
         padding: 6px 12px;
         background: var(--primary-color);
@@ -174,7 +179,7 @@
         <h1 id="artwork-title" style="margin:0; font-size: 1.1rem;">Il Giardino Ducale</h1>
         <p id="artwork-artist" style="margin: 0; font-size: 0.8rem; color: #666;">Guido Carmignani</p>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
+      <div class="header-tools">
         <select id="lang-select" aria-label="Language" class="hidden" style="padding:5px 8px; border-radius:4px; border:1px solid #ccc; font-size:0.8rem; background:#fff; color:#333;"></select>
         <button id="toggle-info" class="mode-toggle hidden" style="background:#555;">Info</button>
         <button id="toggle-display" class="mode-toggle">Switch to Transcript</button>
@@ -207,7 +212,7 @@
       </div>
 
       <div id="transcript" aria-label="Audio Transcript">
-        <div id="transcript-content">Caricamento trascrizione...</div>
+        <div id="transcript-content">…</div>
       </div>
     </main>
 
@@ -216,7 +221,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, mapTime, sentencesOf, timesIn } from "./player.js";
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -302,19 +307,33 @@
         const videoLayers = new VideoLayers([artworkBgVid, artworkFgVid], player);
         const mixer = new TrackMixer(player);
 
+        // The page speaks the language of the guide, not only its content.
+        let labels = labelsFor('it');
+        const nameToggle = () => { toggleBtn.textContent = displayMode === 'subtitles' ? labels.toTranscript : labels.toSubtitles; };
+        function setPageLanguage(lang) {
+          document.documentElement.lang = lang;
+          labels = labelsFor(lang);
+          nameToggle();
+          document.getElementById('toggle-info').textContent = labels.info;
+          document.getElementById('lang-select').setAttribute('aria-label', labels.language);
+          transcriptPanel.setAttribute('aria-label', labels.transcript);
+          artworkModel3d.setAttribute('aria-label', labels.model);
+          player.setLanguage(lang);
+        }
+        setPageLanguage(document.documentElement.lang);
+
         // Toggle Display Mode
         toggleBtn.onclick = () => {
           if (displayMode === 'subtitles') {
             displayMode = 'transcript';
-            toggleBtn.textContent = 'Switch to Subtitles';
             main.classList.add('transcript-active');
             subOverlay.classList.add('hidden');
           } else {
             displayMode = 'subtitles';
-            toggleBtn.textContent = 'Switch to Transcript';
             main.classList.remove('transcript-active');
             subOverlay.classList.remove('hidden');
           }
+          nameToggle();
         };
 
         const lerp = (a, b, t) => a + (b - a) * t;
@@ -527,7 +546,6 @@
 
         setInterval(() => { updateUI(player.currentTime); }, 33);
 
-        const NO_TRANSCRIPT = 'Trascrizione non disponibile.';
         function setTiming(timing) {
           timingData = timing && Array.isArray(timing.words) ? timing : null;
           clipWords = new Map();
@@ -536,7 +554,7 @@
           lastSubIdx = -2;
           lastActiveWord = null;
           subContainer.textContent = '';
-          transcriptContent.textContent = timingData ? '' : NO_TRANSCRIPT;
+          transcriptContent.textContent = timingData ? '' : labels.noTranscript;
           if (!timingData) return;
           const p = document.createElement('p');
           timingData.words.forEach((w) => {
@@ -618,7 +636,7 @@
                   document.getElementById('artwork-artist').textContent = m.artist;
                 }
                 player.setMeta({ title: m.title, artist: m.artist });
-                if (m.language) document.documentElement.lang = m.language;
+                if (m.language) setPageLanguage(m.language);
                 if (m.description) {
                   const infoBtn = document.getElementById('toggle-info');
                   const infoDrawer = document.getElementById('info-drawer');
@@ -660,7 +678,7 @@
                     }
                     if (L.artist) document.getElementById('artwork-artist').textContent = L.artist;
                     player.setMeta({ title: L.title, artist: L.artist });
-                    document.documentElement.lang = langSel.value;
+                    setPageLanguage(langSel.value);
                     if (L.description) document.getElementById('info-drawer').textContent = L.description;
                     // Whatever a language does not define comes from the project itself.
                     textCues = Array.isArray(L.textCues) ? L.textCues : (projectData.textCues || []);

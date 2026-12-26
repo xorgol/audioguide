@@ -289,3 +289,38 @@ test.describe('in the simple view', () => {
     expect(asked.at(-1)).toMatchObject({ voice: 'it-man', text: 'FOUR FIVE SIX.' });
   });
 });
+
+test('the wizard says who translates, and the text can be written by hand instead', async ({ page }) => {
+  await fakeStudio(page);
+  let asked = 0;
+  page.on('request', (r) => { if (r.url().includes('/api/translate')) asked++; });
+  await openProject(page);
+  await page.click('#lang-add');
+  await expect(page.locator('#tr-manual')).toBeHidden();
+  await page.check('[name="tr-lang"][value="it"]');
+  await expect(page.locator('#tr-who')).toContainText('on this computer');
+  await page.click('#tr-manual');
+  await expect(page.locator('#flow-check')).toContainText('Write the 7 texts below in Italiano');
+  await expect(page.locator('#studio-status')).toBeHidden();
+  await expect(page.locator('.tr-text').first()).toHaveValue('');
+  expect(asked).toBe(0);
+  await page.locator('.tr-text').first().fill('Guida');
+  await page.click('#flow-back-1');
+  await page.click('#tr-manual'); // nothing is lost by going back
+  await expect(page.locator('.tr-text').first()).toHaveValue('Guida');
+  await page.click('#flow-back-1');
+  page.once('dialog', (d) => d.accept());
+  await page.click('#tr-start');
+  await expect(page.locator('.tr-text').first()).toHaveValue('GUIDE');
+});
+
+test('where nothing can translate, the wizard says so before starting', async ({ page }) => {
+  await fakeStudio(page, null);
+  await page.addInitScript(() => { delete (window as any).Translator; });
+  await openProject(page);
+  await page.click('#lang-add');
+  await page.check('[name="tr-lang"][value="pl"]');
+  await expect(page.locator('#tr-start')).toHaveText('Write the Polski text');
+  await expect(page.locator('#tr-who')).toContainText('you write the text yourself');
+  await expect(page.locator('#tr-manual')).toBeHidden();
+});

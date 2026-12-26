@@ -172,7 +172,9 @@
         #control-pane.in-flow #simple-view, #control-pane.in-publish #simple-view, #control-pane.in-publish .tabs, #control-pane.in-publish .tab-panel, #control-pane.in-publish #lang-bar, #control-pane.in-publish .outside-flow { display: none !important; }
         body.simple #viewport-container { cursor: default; }
         body.pointing #viewport-container { cursor: crosshair; outline: 3px solid #ffd700; outline-offset: -3px; }
+        body.pointing #viewport-container:focus-visible { outline: 4px solid #1d6fd6; outline-offset: -4px; }
         body.pointing #subtitle-preview, body.pointing #text-cue-overlay { visibility: hidden; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
         #point-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; width: max-content; max-width: 92%; padding: 8px 14px; border-radius: 18px; background: #ffd700; color: #222; font-size: 0.85rem; font-weight: bold; text-align: center; pointer-events: none; }
         #path { display: flex; gap: 4px; list-style: none; margin: 0 0 6px; padding: 0; }
         #path li { flex: 1; }
@@ -202,6 +204,9 @@
         .p-aim input[type="range"] { padding: 0; }
         #simple-add { width: 100%; background: var(--primary); }
         #publish-bar { display: flex; gap: 8px; margin-top: auto; position: sticky; bottom: -20px; padding: 10px 0; background: var(--panel); }
+        /* What gets the focus scrolls clear of the bars that stay at the bottom. */
+        #control-pane { scroll-padding: 12px 0 76px; }
+        #publish-bar, .flow-nav { border-top: 1px solid #e2e2e2; z-index: 5; }
         #publish-bar button { flex: 1; min-height: 44px; }
         #publish { background: #0f766e; }
         #publish-notes { margin: 12px 0; padding-left: 20px; font-size: 0.82rem; line-height: 1.5; color: #92400e; }
@@ -213,6 +218,7 @@
         .out-note { font-size: 0.75rem; line-height: 1.4; color: #555; margin: 0 0 8px; }
         .out-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
         .out-row button { flex: 1 1 120px; }
+        #tr-manual { width: 100%; margin-top: 8px; }
         #tl-toggle { display: none; }
 
         /* Phones and small tablets: picture on top, tools below, tabs at the thumb. */
@@ -233,7 +239,8 @@
         @media (max-width: 900px), (max-width: 950px) and (max-height: 500px) {
             .tabs { position: fixed; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px; background: #fff; border-top: 1px solid #ccc; }
             .tab-btn { min-height: 46px; }
-            #control-pane.in-flow, #control-pane.in-publish, body.simple #control-pane { padding-bottom: 12px; }
+            #control-pane { scroll-padding-bottom: 150px; }
+            #control-pane.in-flow, #control-pane.in-publish, body.simple #control-pane { padding-bottom: 12px; scroll-padding-bottom: 76px; }
             body.simple #publish-bar { bottom: -12px; }
             #path button { min-height: 44px; font-size: 0.72rem; }
             #control-pane.in-flow > div:first-child, #control-pane.in-flow #lang-bar { display: none !important; }
@@ -279,6 +286,7 @@
             <div id="text-cue-overlay" class="pos-bottom hidden"></div>
             <div id="subtitle-preview" class="hidden"></div>
             <div id="point-banner" class="hidden" role="status"></div>
+            <div id="point-said" role="status" class="sr-only"></div>
             <div id="empty-hint" class="hidden" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;color:#e4e4e7;font-size:0.95rem;text-align:center;pointer-events:none;">No picture yet</div>
             <div id="media-error-banner" role="status" class="hidden" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(185,28,28,0.92);color:#fff;padding:8px 14px;border-radius:6px;font-size:0.78rem;max-width:90%;z-index:50;text-align:center;"></div>
         </div>
@@ -336,7 +344,9 @@
                 <p class="flow-lead" id="flow-intro"></p>
                 <fieldset id="flow-langs"><legend>Which language do you want to add?</legend><div id="flow-lang-grid"></div></fieldset>
                 <p class="flow-tip">The original does not have to be final. If you change it later, the bar above tells you what to update in each language.</p>
+                <p class="flow-tip" id="tr-who" role="status"></p>
                 <button id="tr-start" type="button" class="primary"></button>
+                <button id="tr-manual" type="button">I’ll write it myself</button>
             </div>
             <div data-step="2">
                 <p class="flow-lead" id="flow-check"></p>
@@ -589,7 +599,7 @@
     </div>
 
     <script type="module">
-        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice } from "./player.js";
+        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, speakText } from "./player.js";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, pushes, splitClip } from "./narration.js";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
@@ -1159,15 +1169,14 @@
             videoLayers.sync(mediaCues, cue, t, isPaused, normalizeMediaUrl);
         }
 
+        let ttsPreview = null; // what speakTts is saying
         function speakTts(text, voiceURI, rate, lang) {
             if (!('speechSynthesis' in window) || !text) return;
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.rate = rate || 1;
-            u.lang = lang || document.getElementById('meta-lang').value || 'it-IT';
-            const v = pickVoice(window.speechSynthesis.getVoices(), voiceURI, u.lang);
-            if (v) { u.voice = v; u.lang = v.lang; }
-            window.speechSynthesis.speak(u);
+            let current = null;
+            speakText(text, {
+                lang: lang || document.getElementById('meta-lang').value || 'it-IT', voiceURI, rate: rate || 1,
+                onutterance: (u, failed) => { if (!u) return current === failed && ttsPreview === failed; current = ttsPreview = u; },
+            });
         }
 
         function syncExtraAudio(t, isPaused) {
@@ -2459,6 +2468,16 @@
             renderSimple();
         }
 
+        // Who would translate: the model behind studio.py, the browser, or null for nobody. Both work on this device.
+        async function whoTranslates(from, to) {
+            if (studio.translator) return 'studio';
+            try { return 'Translator' in self && await Translator.availability({ sourceLanguage: from, targetLanguage: to }) !== 'unavailable' ? 'browser' : null; }
+            catch { return null; }
+        }
+        const TRANSLATED_BY = {
+            studio: 'The translation is made on this computer, by the language model that studio.py uses. Your text is not sent to a website.',
+            browser: 'The translation is made on this device, by the translator built into your browser. It may download the language first; your text is not sent to a website.'
+        };
         // Translate with the local model behind studio.py, else with the browser's own translator (Chrome). Null if there is neither.
         async function autoTranslate(texts, from, to) {
             if (studio.translator) {
@@ -2523,28 +2542,42 @@
             pickLanguage(null);
             showStep(1);
         }
-        function pickLanguage(code) {
-            flowPart('tr-start').disabled = !code;
-            flowPart('tr-start').textContent = code ? `Translate into ${LANGUAGE_NAMES[code]}` : 'Choose a language';
+        async function pickLanguage(code) {
+            const mine = flow, start = flowPart('tr-start'), manual = flowPart('tr-manual'), who = flowPart('tr-who');
+            start.disabled = !code;
+            start.textContent = code ? `Translate into ${LANGUAGE_NAMES[code]}` : 'Choose a language';
+            start.classList.remove('hidden');
+            manual.classList.toggle('hidden', !code);
+            who.textContent = '';
+            if (!code) return;
+            const by = await whoTranslates(mine.from, code);
+            if (flow !== mine || flowEl.querySelector('[name="tr-lang"]:checked')?.value !== code) return; // another one was picked meanwhile
+            who.textContent = TRANSLATED_BY[by] || `Nothing here can translate into ${LANGUAGE_NAMES[code]}, so you write the text yourself. Chrome on a computer can translate many languages.`;
+            if (by) return;
+            start.textContent = `Write the ${LANGUAGE_NAMES[code]} text`;
+            manual.classList.add('hidden');
         }
         flowPart('flow-lang-grid').onchange = (e) => pickLanguage(e.target.value);
-        flowPart('tr-start').onclick = () => {
+        function beginText(manual) {
             const to = flowEl.querySelector('[name="tr-lang"]:checked').value;
-            if (flow.texts && flow.to === to) return showStep(2); // back from having a look at step 1
-            Object.assign(flow, { to, texts: null });
+            if (flow.texts && flow.to === to && flow.manual === manual) return showStep(2); // back from having a look at step 1
+            if (flow.texts && [...trRows.querySelectorAll('.tr-text')].some(t => t.value.trim()) && !confirm('Start the text again? What is in the next step now is lost.')) return;
+            Object.assign(flow, { to, manual, texts: null });
             translateFlow();
-        };
+        }
+        flowPart('tr-start').onclick = () => beginText(false);
+        flowPart('tr-manual').onclick = () => beginText(true);
 
         async function translateFlow() {
-            const mine = flow, { from, to, update, items } = flow, wanted = items.filter(i => i.change !== 'removed');
-            flowPart('flow-check').textContent = `Translating ${count(wanted.length, 'text')} from ${languageName(from)} into ${languageName(to)}…`;
+            const mine = flow, { from, to, update, items, manual } = flow, wanted = items.filter(i => i.change !== 'removed');
+            flowPart('flow-check').textContent = manual ? '' : `Translating ${count(wanted.length, 'text')} from ${languageName(from)} into ${languageName(to)}…`;
             trRows.innerHTML = '';
             flowPart('flow-to-voice').disabled = true;
             showStep(2);
             let texts = null, note = '';
             try {
-                texts = wanted.length ? await autoTranslate(wanted.map(i => plain(i.text)), from, to) : [];
-                if (!texts) note = 'This browser cannot translate by itself. Type or paste the translation below, or open the editor with studio.py or Chrome.';
+                texts = manual ? null : wanted.length ? await autoTranslate(wanted.map(i => plain(i.text)), from, to) : [];
+                if (!texts && !manual) note = 'This browser cannot translate by itself. Type or paste the translation below, or open the editor with studio.py or Chrome.';
             } catch (err) { note = `Automatic translation failed: ${err.message}. You can type or paste the translation below.`; }
             if (flow !== mine) { if (!flow) setStudioStatus(''); return; }
             setStudioStatus(note);
@@ -2553,7 +2586,8 @@
             const original = languageName(from);
             flowPart('flow-check').textContent = update
                 ? `${count(items.length, 'text')} changed in ${original}. Check the new translation of each; the rest of the guide stays as it is.`
-                : `Read the ${count(items.length, 'text')} below and change what does not sound right. Click a part to see its picture.`;
+                : texts ? `Read the ${count(items.length, 'text')} below and change what does not sound right. Click a part to see its picture.`
+                    : `Write the ${count(items.length, 'text')} below in ${languageName(to)}. Click a part to see its picture.`;
             items.forEach((item, i) => {
                 const row = document.createElement('div'), id = `tr-text-${i}`;
                 row.className = 'cue-card';
@@ -2933,6 +2967,8 @@
 
         // ---- The simple view: a picture, what is said, and what each part points at.
         const el = (id) => document.getElementById(id);
+        // The browser only brings the cursor of a text box into view, which can leave its last lines behind the bottom bar.
+        el('control-pane').addEventListener('focusin', (e) => { if (e.target.tagName === 'TEXTAREA') e.target.scrollIntoView({ block: 'nearest' }); });
         const partCards = new Map(); // clip id -> card, so that typing and clicking are not interrupted by a redraw
         const inOrder = () => [...clips].sort((a, b) => a.start - b.start);
         const isPointed = (view) => !!view && (view.zoom > 1.01 || view.type !== 'none' || view.effect !== 'none');
@@ -2964,6 +3000,7 @@
         }
 
         function startPointing(clip) {
+            settleKeys();
             const many = ownKeys(clip), before = focusOf(clip);
             if (pointing !== clip && (many.length > 3 || many.some(k => k.type === 'polygon' || k.type === 'pointer'))
                 && !confirm('This part has effects made in the advanced view. Pointing at something else replaces them. Continue?')) return;
@@ -2972,14 +3009,22 @@
             pointing = selectedClip = clip;
             aim = before ? { ...WHOLE, ...before, type: before.type === 'none' ? 'none' : 'circle' } : null;
             document.body.classList.add('pointing');
+            viewport.tabIndex = 0;
+            viewport.setAttribute('role', 'application');
+            viewport.setAttribute('aria-label', 'Picture. Arrow keys move the circle, plus and minus change its size, Enter when done, Escape to stop.');
             player.seek(arriveAt(clip));
             renderAtPlayhead(arriveAt(clip), true);
             renderSimple();
         }
         function stopPointing() {
             if (!pointing) return;
+            settleKeys();
+            const card = document.activeElement === viewport && partCards.get(pointing.id);
             pointing = null; aim = null;
             document.body.classList.remove('pointing');
+            ['tabindex', 'role', 'aria-label'].forEach(a => viewport.removeAttribute(a));
+            el('point-said').textContent = '';
+            if (card) card.querySelector('.p-point').focus();
             renderAtPlayhead(player.currentTime || 0, true);
             renderSimple();
         }
@@ -3000,6 +3045,36 @@
             renderAtPlayhead(player.currentTime || 0, true);
         });
         ['pointerup', 'pointercancel'].forEach(ev => viewport.addEventListener(ev, () => { if (!aimDrag) return; aimDrag = null; if (pointing) commitAim(); }));
+
+        // The same from the keyboard, once the picture has the focus. A run of key presses is one change to undo.
+        let keysTimer = 0;
+        function settleKeys() {
+            if (!keysTimer) return;
+            clearTimeout(keysTimer);
+            keysTimer = 0;
+            commitAim();
+        }
+        const clamp = (v, low, high) => parseFloat(Math.max(low, Math.min(high, v)).toFixed(1));
+        viewport.addEventListener('keydown', (e) => {
+            if (!pointing || e.target !== viewport || e.ctrlKey || e.metaKey || e.altKey) return;
+            const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], size = { '+': 1, '=': 1, '-': -1 }[e.key];
+            const clip = pointing;
+            if (e.key === 'Escape' || (e.key === 'Enter' && aim)) { e.preventDefault(); return stopPointing(); }
+            if (!move && !size && e.key !== 'Enter') return;
+            e.preventDefault();
+            if (!aim) aim = { ...WHOLE, zoom: 2, radius: 12, type: 'circle' }; // the first key puts it in the middle
+            else if (move) { const by = e.shiftKey ? 10 : 2; aim.x = clamp(aim.x + move[0] * by, 0, 100); aim.y = clamp(aim.y + move[1] * by, 0, 100); }
+            else if (size) aim.radius = clamp(aim.radius + size, 2, 50);
+            renderAtPlayhead(player.currentTime || 0, true);
+            clearTimeout(keysTimer);
+            keysTimer = setTimeout(() => {
+                if (pointing !== clip) return;
+                settleKeys();
+                el('point-said').textContent = `${Math.round(aim.x)}% from the left, ${Math.round(aim.y)}% from the top, size ${Math.round(aim.radius)}`;
+            }, 350);
+        });
+        // Pressed with a key instead of a click, the pointing goes on from the keyboard.
+        const keysToPicture = (e) => { if (pointing && e && e.detail === 0) viewport.focus({ preventScroll: true }); };
 
         function playPart(clip) {
             stopPointing();
@@ -3061,7 +3136,7 @@
                 clips = clips.filter(c => c !== clip);
                 renderAudioTracks(); renderClips();
             };
-            q('.p-point').onclick = () => (pointing === clip ? stopPointing() : startPointing(clip));
+            q('.p-point').onclick = (e) => { if (pointing === clip) return stopPointing(); startPointing(clip); keysToPicture(e); };
             q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
             q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? 'Stop' : 'Record'; q('.p-rec').classList.toggle('rec', on); }); };
             q('.p-look').onchange = (e) => { [aim.type, aim.effect] = e.target.value.split(' '); commitAim(); };
@@ -3084,7 +3159,7 @@
             const order = inOrder();
             const done = [mediaCues.some(c => c.src), order.length > 0, order.some(c => focusOf(c)), seen.listen, seen.publish];
             const now = done.indexOf(false);
-            setHtml(el('path'), STEPS.map(([name], i) => `<li class="${done[i] ? 'done' : ''} ${i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}><button type="button" id="path-${i}">${done[i] ? '✓ ' : ''}${name}</button></li>`).join(''));
+            setHtml(el('path'), STEPS.map(([name], i) => `<li class="${done[i] ? 'done' : ''} ${i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}><button type="button" id="path-${i}" aria-label="Step ${i + 1}: ${name}${done[i] ? ', done' : ''}">${done[i] ? '✓ ' : ''}${name}</button></li>`).join(''));
             el('path-hint').textContent = now === -1 ? 'Published. If you change something, publish it again.' : STEPS[now][1];
             el('examples').classList.toggle('hidden', done[0] || done[1]);
 
@@ -3129,7 +3204,7 @@
                 q('.p-aim-set').classList.toggle('hidden', !aim);
                 q('.p-clear').classList.toggle('hidden', !aim);
                 if (aiming) {
-                    q('.p-aim-hint').textContent = aim ? 'Tap somewhere else to move it, or drag outwards to change its size.' : 'Tap what this part is about on the picture.';
+                    q('.p-aim-hint').textContent = aim ? `Tap somewhere else to move it, or drag outwards to change its size.${onTouch() ? '' : ' With the picture selected, the arrow keys move it and + and − change its size.'}` : 'Tap what this part is about on the picture.';
                     q('.p-done').textContent = aim ? 'Done, try it' : 'Cancel';
                     if (aim) { q('.p-look').value = aim.type === 'none' ? 'none none' : `circle ${aim.effect}`; q('.p-zoom').value = aim.zoom; }
                 }
@@ -3138,9 +3213,9 @@
             el('simple-listen').disabled = !order.length;
             const banner = el('point-banner');
             banner.classList.toggle('hidden', !pointing || !!aim);
-            banner.textContent = 'Tap what this part is about';
+            banner.textContent = onTouch() ? 'Tap what this part is about' : 'Click what this part is about, or use the arrow keys';
         }
-        el('path').onclick = (e) => { const b = e.target.closest('button'); if (b) STEPS[+b.id.slice(5)][2](); };
+        el('path').onclick = (e) => { const b = e.target.closest('button'); if (b) { STEPS[+b.id.slice(5)][2](); if (b.id === 'path-2') keysToPicture(e); } };
         function listen() {
             if (!clips.length) return;
             stopPointing();
