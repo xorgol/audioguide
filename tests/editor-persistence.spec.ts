@@ -173,6 +173,6 @@ test('imported text is shown as text, not run as HTML', async ({ page }) => {
   await expect(page.locator('.c-label')).toHaveValue(evil);
   await expect(page.locator('.t-name')).toHaveValue(evil);
   await expect(page.locator('.tc-text')).toHaveValue('</textarea>' + evil);
-  await expect(page.locator('#control-pane img')).toHaveCount(0);
+  await expect(page.locator('#control-pane img:not(.logo)')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).pwned)).toBeUndefined();
 });

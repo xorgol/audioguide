@@ -4,49 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Make a tour | Audioguide Studio</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="./brand.css?v=c0c217da">
     <style>
-        :root { --primary: #954747; --panel: #f6f4f2; }
+        :root { --primary: #000; --panel: #fff; }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #333; background: var(--panel); }
+        body { margin: 0; font-family: var(--font); color: #111; background: var(--panel); }
         main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
         header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-        h1 { font-size: 1.4rem; margin: 0; color: var(--primary); }
-        h2 { font-size: 1.05rem; margin: 0 0 6px; }
+        .logo { display: block; height: 36px; width: auto; margin-bottom: 14px; }
+        h1 { font-size: 2rem; font-weight: 400; margin: 0; }
+        h2 { font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 8px; }
         p { line-height: 1.45; margin: 0 0 12px; font-size: 0.92rem; }
-        section { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin-top: 16px; }
+        section { border-top: 1px solid #000; padding: 24px 0; margin-top: 16px; }
         label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; }
-        input[type="text"], textarea { width: 100%; font: inherit; font-size: 16px; min-height: 44px; padding: 9px 10px; border: 1px solid #858585; border-radius: 6px; margin-bottom: 12px; }
-        button, .button { display: inline-block; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: #4b6b88; color: #fff; font: inherit; font-size: 0.9rem; font-weight: bold; cursor: pointer; text-decoration: none; }
-        button:disabled { background: #767676; cursor: default; }
-        .go { background: #0f766e; }
+        input[type="text"], textarea { width: 100%; font: inherit; font-size: 16px; min-height: 44px; padding: 9px 10px; border: 1px solid #858585; border-radius: 0; margin-bottom: 12px; }
+        button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font: inherit; font-size: 0.9rem; font-weight: bold; cursor: pointer; text-decoration: none; }
+        button:disabled { background: #767676; border-color: #767676; color: #fff; cursor: default; }
+        button:not(:disabled):hover, .button:hover { box-shadow: inset 0 0 0 2px currentColor; }
+        .go { background: #000; color: #fff; }
         :focus-visible { outline: 3px solid #1d6fd6; outline-offset: 2px; }
         .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         #stops { list-style: none; margin: 0; padding: 0; }
-        #stops li { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-        #stops img, #stops .none { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #ddd; flex: none; }
+        #stops li { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #000; border-radius: 0; padding: 10px; margin-bottom: 10px; }
+        #stops img, #stops .none { width: 64px; height: 64px; object-fit: cover; border-radius: 0; background: #ddd; flex: none; }
         #stops .about { flex: 1; min-width: 0; }
         #stops .title { font-weight: bold; overflow-wrap: anywhere; }
         #stops .langs { font-size: 0.8rem; color: #555; margin: 2px 0 6px; }
         #stops input { margin: 0; padding: 6px 8px; min-height: 44px; }
         #stops .tools { display: flex; }
-        #stops .tools button { background: none; color: #444; min-width: 44px; padding: 4px; font-size: 1.05rem; }
-        #stops .edit { padding: 10px 6px; font-size: 0.85rem; font-weight: bold; color: #2c5777; }
+        #stops .tools button { background: none; border-color: transparent; color: #444; min-width: 44px; padding: 4px; font-size: 1.05rem; }
+        #stops .edit { padding: 10px 6px; font-size: 0.85rem; font-weight: bold; color: #000; text-decoration: underline; }
         #stops .tools button:disabled { color: #aaa; }
         #stops .steps { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 0.78rem; }
-        #stops .steps span { border-radius: 4px; padding: 2px 7px; background: #f3e9d8; color: #6b3f00; }
+        #stops .steps span { border-radius: 0; padding: 2px 7px; background: #f3e9d8; color: #6b3f00; }
         #stops .steps .done { background: #e2f1ea; color: #14523c; }
         #stops .where { font-size: 0.8rem; margin: 0 0 6px; }
         #stops .where.yes { color: #14523c; }
         #overall { font-weight: bold; }
-        #intake { border: 1px solid #c4d2df; background: #f3f7fa; border-radius: 8px; padding: 14px; margin: 0 0 14px; }
-        #intake select { font: inherit; font-size: 16px; min-height: 44px; border: 1px solid #858585; border-radius: 6px; padding: 6px 8px; margin-bottom: 12px; background: #fff; color: #333; }
-        fieldset { border: 1px solid #ccc; border-radius: 6px; margin: 0 0 12px; padding: 8px 12px; }
+        #intake { background: var(--sand); border-radius: 0; padding: 14px; margin: 0 0 14px; }
+        #intake select { font: inherit; font-size: 16px; min-height: 44px; border: 1px solid #858585; border-radius: 0; padding: 6px 8px; margin-bottom: 12px; background: #fff; color: #333; }
+        fieldset { border: 1px solid #ccc; border-radius: 0; margin: 0 0 12px; padding: 8px 12px; }
         legend { font-size: 0.8rem; font-weight: bold; padding: 0 4px; }
         #tr-langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
         #tr-langs label { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; font-size: 0.88rem; font-weight: normal; }
         #tr-langs input { width: 18px; height: 18px; }
-        .plain { background: #666; }
-        #status { font-weight: bold; color: #1f4e79; margin: 12px 0 0; }
+        .plain { background: #fff; color: #000; }
+        #status { font-weight: bold; color: #000; margin: 12px 0 0; }
         #status:empty { display: none; }
         #status.bad { color: #b91c1c; }
         @media (max-width: 520px) { #stops li { flex-wrap: wrap; } #stops .about { flex-basis: calc(100% - 80px); } #stops .tools { width: 100%; justify-content: flex-end; } }
@@ -76,7 +80,7 @@
 </head>
 <body>
 <main>
-    <header><h1>Make a tour</h1><a class="button" href="editor.html">Back to the editor</a></header>
+    <header><div><img class="logo" src="logo.svg" alt="E-MUSE" width="184" height="36"><h1>Make a tour</h1></div><a class="button" href="editor.html">Back to the editor</a></header>
     <p style="margin-top:10px">Put your guides together in one small website, then print a QR code for each artwork. It is all made on this device, and kept in this browser.</p>
     <p id="status" role="status"></p>
 
@@ -142,15 +146,15 @@
 </main>
 
 <script type="module">
-import { normalizeMediaUrl } from './player.js?v=38fb92d3';
+import { normalizeMediaUrl } from './player.js?v=ec3f8796';
 import { qrSvg } from './qr.js?v=0e3a0eab';
 import { LANGUAGE_NAMES, STORED_PREFIX, browserLanguage, fileDbRun, newFileId, shelfRun } from './shelf.js?v=49e34119';
-import { guidePage } from './page.js?v=28084ea1';
-import { readSheet, writeSheet } from './sheet.js?v=b3465951';
-import { addTranslations, inOriginal, matchOriginals, readTranslations, translationTable, versionsOf } from './translate.js?v=40f3edae';
-import { clock, draftOf, parseWorks, progressOf, stampOf, titleFrom } from './series.js?v=cc5df464';
-import { aboutPicture, categoryPictures, fetchMedia } from './media.js?v=8e6815fc';
-import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=b0675d09';
+import { guidePage } from './page.js?v=7d7778c4';
+import { readSheet, writeSheet } from './sheet.js?v=d996ca8f';
+import { addTranslations, inOriginal, matchOriginals, readTranslations, translationTable, versionsOf } from './translate.js?v=7167a8cc';
+import { clock, draftOf, parseWorks, progressOf, stampOf, titleFrom } from './series.js?v=580c0be7';
+import { aboutPicture, categoryPictures, fetchMedia } from './media.js?v=87a39177';
+import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=8bf5bbfd';
 
 const el = (id) => document.getElementById(id);
 let tour = { title: '', about: '', address: '', scan: 'Scan to listen', stops: [] };
@@ -302,7 +306,8 @@ el('download').onclick = async () => {
     say('Making the website…');
     try {
         const site = { ...tour, stops: ready(), version: Date.now().toString(36), bytes: ready().reduce((n, s) => n + s.bytes, 0) };
-        const files = ['index.html', 'sw.js', 'version.txt'].map((name, i) => ({ name, blob: new Blob([[welcomePage(site), TOUR_WORKER, site.version][i]]) }));
+        const brand = await fetch('brand.css', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+        const files = ['index.html', 'sw.js', 'version.txt'].map((name, i) => ({ name, blob: new Blob([[welcomePage(site, brand), TOUR_WORKER, site.version][i]]) }));
         for (const [i, s] of site.stops.entries()) {
             const page = await stored.get(`guide:${s.slug}`);
             if (!page) throw new Error(`“${s.title}” is missing. Remove it and add it again.`);

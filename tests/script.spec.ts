@@ -238,6 +238,7 @@ test('a clip can be recorded with the microphone', async ({ page }) => {
 });
 
 test('the Script tab has no accessibility violations', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 2400 }); // tall, so that no field is half under the bar at the bottom
   await openEditor(page, project);
   await card(page, 0).locator('.sc-jump').click();
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();

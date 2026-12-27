@@ -27,6 +27,7 @@ export async function guidePage(guide, isLocal, readSources) {
     return res.text();
   };
   let html = await fetchText("player.html");
+  const brand = await fetchText("brand.css");
   const playerSource = (await fetchText("player.js")).replace(/^export /gm, "");
   // Embed uploads and files served next to the editor. Those on other sites are copied in afterwards, where the site allows it.
   const isBundled = (src) => {
@@ -42,6 +43,9 @@ export async function guidePage(guide, isLocal, readSources) {
   const inject = `<script>window.__EMBEDDED_PROJECT__ = ${toJs(project)};\nwindow.__EMBEDDED_ASSETS__ = ${toJs(data)};<\/script>`;
   const importLine = /import \{[^}]*\} from "\.\/player\.js(\?v=\w+)?";/;
   if (!importLine.test(html)) throw new Error("player.html has an unexpected player import");
+  const styleLink = /<link rel="stylesheet" href="\.\/brand\.css(\?v=\w+)?">/;
+  if (!styleLink.test(html)) throw new Error("player.html has an unexpected style link");
+  html = html.replace(styleLink, () => `<style>\n${brand}</style>`).replace(/<link rel="icon"[^>]*>\s*/, "");
   html = html.replace("<head>", () => `<head>\n${inject}`).replace(importLine, () => playerSource);
   return { html, failed, names };
 }

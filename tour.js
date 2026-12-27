@@ -1,5 +1,5 @@
 // A tour: several finished guides as one website, each at a short address of its own.
-import { normalizeMediaUrl } from "./player.js?v=38fb92d3";
+import { normalizeMediaUrl } from "./player.js?v=ec3f8796";
 
 export const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toJs = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
@@ -146,7 +146,7 @@ function tourPage(tour, at) {
   }
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", tour.title);
-  nav.style.cssText = "flex:0 0 auto;display:flex;align-items:center;background:#333;font-size:0.85rem;font-weight:bold;position:relative;z-index:1001";
+  nav.style.cssText = "flex:0 0 auto;display:flex;align-items:center;background:#000;font-size:0.85rem;font-weight:bold;position:relative;z-index:1001";
   const link = (href, text, name, css) => {
     const a = document.createElement(href ? "a" : "span");
     if (href) { a.href = href; a.setAttribute("aria-label", name); }
@@ -255,7 +255,7 @@ self.addEventListener("fetch", (e) => {
 });
 `;
 
-export function welcomePage(tour) {
+export function welcomePage(tour, brand = "") {
   const labels = {};
   tour.stops.forEach((s) => Object.keys(s.titles).forEach((c) => { labels[c] = s.labels[c] || labels[c] || c.toUpperCase(); }));
   const codes = Object.keys(labels);
@@ -266,25 +266,27 @@ export function welcomePage(tour) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(tour.title)}</title>
 <style>
-* { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #333; background: #f6f4f2; }
+${brand}* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font, system-ui, sans-serif); color: #111; background: #fff; }
 main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { margin: 0 0 8px; font-size: 1.7rem; color: #7d3535; }
+h1 { margin: 0 0 8px; font-size: 2rem; font-weight: 400; line-height: 1.2; }
 #about { line-height: 1.5; white-space: pre-line; margin: 0 0 16px; }
-select { font-size: 16px; min-height: 44px; padding: 8px 10px; border: 1px solid #858585; border-radius: 6px; background: #fff; margin-bottom: 16px; }
+select { font-size: 16px; min-height: 44px; padding: 8px 10px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; margin-bottom: 16px; }
 #offline { margin-bottom: 16px; }
-#save { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: #954747; color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+#save { min-height: 44px; padding: 10px 16px; border: 1px solid #000; border-radius: 0; background: #000; color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
 #saved { margin: 0; font-size: 0.95rem; }
 #saved:empty { display: none; }
 [hidden] { display: none !important; }
 ol { list-style: none; margin: 0; padding: 0; }
-li { margin-bottom: 12px; }
-a { display: flex; align-items: center; gap: 14px; padding: 10px; background: #fff; border: 1px solid #ddd; border-radius: 10px; color: inherit; text-decoration: none; }
-a:hover, a:focus-visible { border-color: #954747; }
-img, .none { width: 84px; height: 84px; object-fit: cover; border-radius: 6px; background: #ddd; flex: none; }
-.number { font-size: 1.5rem; font-weight: bold; color: #954747; min-width: 1.4em; text-align: center; }
+li { border-top: 1px solid #000; }
+li:last-child { border-bottom: 1px solid #000; }
+:focus-visible { outline: 3px solid #1d6fd6; outline-offset: 2px; }
+a { display: flex; align-items: center; gap: 14px; padding: 12px 4px; color: inherit; text-decoration: none; }
+a:hover .name { text-decoration: underline; }
+img, .none { width: 84px; height: 84px; object-fit: cover; background: #ddd; flex: none; }
+.number { font-size: 1.5rem; font-weight: 400; min-width: 1.4em; text-align: center; }
 .name { font-weight: bold; line-height: 1.3; }
-.artist { display: block; font-size: 0.85rem; color: #666; margin-top: 2px; }
+.artist { display: block; font-size: 0.85rem; color: #555; margin-top: 2px; }
 </style>
 </head>
 <body>

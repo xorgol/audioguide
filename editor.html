@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>E-MUSE | Audioguide Studio & Editor</title>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="./brand.css?v=c0c217da">
     <style>
-        :root { --primary: #954747; --bg: #f5f5f5; --panel: #ffffff; --text: #333; }
+        :root { --primary: #000; --bg: #fff; --panel: #fff; --text: #111; }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
+        body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
 
-        #preview-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; border-right: 2px solid #ddd; background: #000; }
+        #preview-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid #000; background: #000; }
         #viewport-container { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: crosshair; touch-action: none; }
         #artwork-stage { position: relative; width: 100%; height: 100%; }
         .artwork-layer, #annotation-layer { position: absolute; width: 100%; height: 100%; top: 0; left: 0; object-fit: fill; transform-origin: center; pointer-events: none; }
@@ -19,13 +21,13 @@
         #artwork-model-3d { z-index: 25; background: radial-gradient(circle, #222 0%, #000 100%); pointer-events: auto; }
         #annotation-layer { z-index: 30; }
         .hidden { display: none !important; }
-        textarea { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #858585; border-radius: 4px; font-size: 0.8rem; font-family: inherit; resize: vertical; }
+        textarea { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #858585; border-radius: 0; font-size: 0.8rem; font-family: inherit; resize: vertical; }
         .tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-shrink: 0; }
-        .tab-btn { flex: 1; background: #e0e0e0; color: #333; padding: 8px 4px; font-size: 0.75rem; min-height: 36px; }
+        .tab-btn { flex: 1; background: #fff; color: #111; padding: 8px 4px; font-size: 0.75rem; min-height: 36px; }
         .tab-btn.active { background: var(--primary); color: #fff; }
         .tab-panel { display: none; flex-direction: column; }
         .tab-panel.active { display: flex; }
-        .cue-card { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin-bottom: 8px; font-size: 0.75rem; }
+        .cue-card { background: #fff; border: 1px solid #ddd; border-radius: 0; padding: 8px; margin-bottom: 8px; font-size: 0.75rem; }
         .cue-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: bold; }
         .cue-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
         .cue-grid label { font-size: 0.65rem; color: #666; }
@@ -36,13 +38,14 @@
         #player-container { flex: 0 0 auto; background: #fff; padding: 8px 10px; }
         #control-pane { width: 450px; max-width: 100%; background: var(--panel); display: flex; flex-direction: column; padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         
-        h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+        h1 { margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; }
+        .logo { display: block; height: 26px; width: auto; margin-bottom: 4px; }
         #saved-note { font-size: 0.72rem; color: #555; }
         :focus-visible { outline: 3px solid #1d6fd6; outline-offset: 2px; }
         #timeline-body:focus-visible, #timeline-scroll:focus-visible { outline-color: #7db4ff; outline-offset: -3px; }
-        #skip { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 6px; background: #fff; color: #1f4e79; font-weight: bold; }
+        #skip { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 0; background: #fff; color: #000; font-weight: bold; }
         #skip:focus { top: 8px; }
-        #crop-dialog { border: 0; border-radius: 10px; padding: 16px; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; overflow: auto; }
+        #crop-dialog { border: 0; border-radius: 0; padding: 16px; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; overflow: auto; }
         #crop-dialog::backdrop { background: rgba(0,0,0,0.7); }
         #crop-dialog h2 { margin: 0 0 6px; font-size: 1.1rem; }
         .crop-frame { position: relative; width: fit-content; margin: 0 auto 12px; overflow: hidden; touch-action: none; user-select: none; cursor: move; }
@@ -52,16 +55,16 @@
         .crop-sides input { width: 100%; min-height: 32px; }
         .check-row { display: flex; gap: 8px; align-items: center; min-height: 32px; }
         .check-row input { width: 20px; height: 20px; flex: none; margin: 0; }
-        #toast { position: fixed; right: 20px; bottom: 84px; width: 410px; max-width: calc(100% - 24px); z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 8px; background: #222; color: #fff; font-size: 0.85rem; }
+        #toast { position: fixed; right: 20px; bottom: 84px; width: 410px; max-width: calc(100% - 24px); z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 0; background: #222; color: #fff; font-size: 0.85rem; }
         #toast:empty { padding: 0; }
         #control-pane:has(#toast:not(:empty)) { scroll-padding-bottom: 164px; }
         #toast button { background: #fff; color: #222; min-height: 44px; min-width: 64px; }
         #toast button:focus-visible { outline-color: #7db4ff; }
         @media (max-width: 900px) { #toast { right: 12px; } }
         @media (prefers-reduced-motion: reduce) { .artwork-layer { transition: none !important; } }
-        .section { background: #f9f9f9; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #eee; }
+        .section { padding: 14px 0; margin-bottom: 8px; border-top: 1px solid #000; }
         label { display: block; margin-bottom: 3px; font-weight: bold; font-size: 0.75rem; }
-        input, select { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #858585; border-radius: 4px; font-size: 0.8rem; }
+        input, select { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #858585; border-radius: 0; font-size: 0.8rem; }
         
         .control-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
         .control-row label { flex: 0 0 80px; margin-bottom: 0; }
@@ -70,30 +73,31 @@
         .btn-row { display: flex; gap: 8px; }
         .btn-row button { flex: 1; }
 
-        button { padding: 8px 10px; min-height: 36px; border: none; border-radius: 4px; background: #666; color: white; cursor: pointer; font-weight: bold; font-size: 0.8rem; touch-action: manipulation; }
-        button.primary { background: var(--primary); width: 100%; margin-top: 5px; }
-        button:hover { opacity: 0.9; }
+        button { padding: 8px 10px; min-height: 36px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; cursor: pointer; font-weight: bold; font-size: 0.8rem; touch-action: manipulation; }
+        button.primary, .solid { background: var(--primary); color: #fff; }
+        button.primary { width: 100%; margin-top: 5px; }
+        button:not(:disabled):hover { box-shadow: inset 0 0 0 2px currentColor; }
 
-        .keyframe-item { display: flex; align-items: center; gap: 8px; padding: 8px; background: white; border: 1px solid #ddd; margin-bottom: 8px; border-radius: 4px; cursor: pointer; }
-        .keyframe-item.selected { border-color: var(--primary); background: #fff0f0; }
+        .keyframe-item { display: flex; align-items: center; gap: 8px; padding: 8px; background: white; border: 1px solid #ddd; margin-bottom: 8px; border-radius: 0; cursor: pointer; }
+        .keyframe-item.selected { border-color: var(--primary); background: var(--sand); }
         .kf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: 1; }
         .kf-grid div { display: flex; flex-direction: column; }
         .kf-grid label { font-size: 0.6rem; margin: 0; color: #666; text-transform: uppercase; }
         .kf-grid input, .kf-grid select { margin: 0; padding: 4px 6px; font-size: 0.75rem; width: 100%; }
 
-        #lang-bar { background: #f4f1ee; border: 1px solid #e2dad4; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
-        .lang-title { font-size: 0.75rem; font-weight: bold; margin-bottom: 6px; }
+        #lang-bar { background: var(--sand); padding: 10px; margin-bottom: 12px; }
+        .lang-title { font-size: 0.75rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
         #lang-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        #lang-chips button { background: #fff; color: #333; border: 1px solid #85796f; border-radius: 18px; padding: 4px 12px; min-height: 32px; font-size: 0.78rem; }
+        #lang-chips button { background: #fff; color: #333; border: 1px solid #85796f; border-radius: 0; padding: 4px 12px; min-height: 32px; font-size: 0.78rem; }
         #lang-chips button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
         #lang-chips #lang-add { border-style: dashed; color: var(--primary); }
         #lang-chips button:disabled, #lang-flow button:disabled { opacity: 0.5; cursor: default; }
-        #lang-chips .badge { background: #b45309; color: #fff; border-radius: 10px; padding: 1px 7px; margin-left: 6px; font-size: 0.7rem; }
+        #lang-chips .badge { background: #b45309; color: #fff; border-radius: 0; padding: 1px 7px; margin-left: 6px; font-size: 0.7rem; }
         #lang-note { margin: 8px 0 0; font-size: 0.75rem; line-height: 1.4; color: #444; }
         #lang-note.stale { color: #92400e; }
         #lang-note button { min-height: 28px; padding: 3px 10px; font-size: 0.75rem; }
-        #lang-note #lang-update { background: #b45309; margin: 0 4px 0 6px; }
-        #lang-note #lang-remove { background: none; color: #b91c1c; text-decoration: underline; padding: 3px 4px; }
+        #lang-note #lang-update { background: #000; color: #fff; margin: 0 4px 0 6px; }
+        #lang-note #lang-remove { background: none; border-color: transparent; color: #b91c1c; text-decoration: underline; padding: 3px 4px; }
         #control-pane.in-flow .tabs, #control-pane.in-flow .tab-panel, #control-pane.in-flow #lang-note, #control-pane.in-flow .outside-flow { display: none; }
         .flow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .flow-head h2 { margin: 0; font-size: 1.05rem; }
@@ -110,16 +114,16 @@
         #flow-langs { border: none; padding: 0; margin: 0; }
         #flow-langs legend { font-size: 0.8rem; font-weight: bold; margin-bottom: 6px; padding: 0; }
         #flow-lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        #flow-lang-grid label { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 4px 8px; background: #fff; border: 1px solid #858585; border-radius: 6px; font-weight: normal; font-size: 0.78rem; cursor: pointer; }
-        #flow-lang-grid label:has(:checked) { border-color: var(--primary); background: #fff0f0; font-weight: bold; }
+        #flow-lang-grid label { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 4px 8px; background: #fff; border: 1px solid #858585; border-radius: 0; font-weight: normal; font-size: 0.78rem; cursor: pointer; }
+        #flow-lang-grid label:has(:checked) { border-color: var(--primary); background: var(--sand); font-weight: bold; }
         #flow-lang-grid input { width: auto; min-height: 0; margin: 0; }
         #tr-rows .orig { font-size: 0.78rem; line-height: 1.4; color: #444; margin: 0 0 6px; white-space: pre-wrap; }
         #tr-rows .orig small { display: block; color: #666; font-size: 0.68rem; }
         #tr-rows textarea { margin-bottom: 0; }
         #tr-rows textarea.missing { border-color: #b91c1c; outline: 1px solid #b91c1c; }
-        #tr-rows .keep { background: none; color: #1f4e79; text-decoration: underline; font-size: 0.72rem; padding: 2px 0; min-height: 26px; text-align: left; }
+        #tr-rows .keep { background: none; border-color: transparent; color: #000; text-decoration: underline; font-size: 0.72rem; padding: 2px 0; min-height: 26px; text-align: left; }
         .flow-nav { display: flex; gap: 8px; position: sticky; bottom: -20px; background: var(--panel); padding: 10px 0; }
-        .flow-nav .go { flex: 1; background: var(--primary); }
+        .flow-nav .go { flex: 1; background: var(--primary); color: #fff; }
         #flow-next { display: flex; flex-direction: column; gap: 8px; }
 
         .kf-sentence { grid-column: 1 / -1; margin: 0; font-size: 0.7rem; line-height: 1.35; color: #555; }
@@ -131,7 +135,7 @@
         #timeline-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px; background: #222226; border-bottom: 1px solid #333; font-size: 0.72rem; }
         #tl-time { font-family: ui-monospace, monospace; color: #ffd700; font-weight: bold; }
         .tl-zoom-wrap { display: flex; align-items: center; gap: 6px; }
-        .tl-zoom-wrap input { width: 80px; margin: 0; padding: 0; min-height: auto; }
+        .tl-zoom-wrap input { accent-color: #ffd700; width: 80px; margin: 0; padding: 0; min-height: auto; }
         #timeline-body { display: flex; max-height: max(185px, 34vh); overflow-y: auto; overflow-x: hidden; }
         .shape { margin-top: 8px; font-size: 0.75rem; }
         .shape summary { cursor: pointer; font-weight: bold; padding: 4px 0; }
@@ -141,9 +145,8 @@
         .shape td { padding: 1px 3px 1px 0; }
         .shape td input { margin: 0; padding: 4px; font-size: 0.75rem; width: 100%; box-sizing: border-box; }
         .shape tr.selected td { background: #ffe680; }
-        .shape .sh-del { background: #c62828; padding: 2px 8px; min-height: 28px; }
-        .shape .sh-add { background: #2d6a4f; }
-        .sh-pad { display: block; width: 200px; height: 200px; margin: 6px auto; background: #1f2933; border-radius: 8px; cursor: crosshair; touch-action: none; }
+        .shape .sh-del { background: #b91c1c; border-color: #b91c1c; color: #fff; padding: 2px 8px; min-height: 28px; }
+        .sh-pad { display: block; width: 200px; height: 200px; margin: 6px auto; background: #1f2933; border-radius: 0; cursor: crosshair; touch-action: none; }
         .sh-pad .ring { fill: none; stroke: #52606d; stroke-width: 0.04; }
         .sh-pad .head { fill: #cbd2d9; }
         .sh-pad .way { fill: none; stroke: #86efac; stroke-width: 0.06; }
@@ -161,7 +164,7 @@
         #tl-ruler { height: 20px; position: relative; background: #1f1f23; border-bottom: 1px solid #333; cursor: ew-resize; touch-action: none; }
         .tl-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #3f3f46; font-size: 0.6rem; color: #a1a1aa; padding-left: 3px; line-height: 18px; pointer-events: none; }
         .tl-lane { height: 26px; position: relative; border-bottom: 1px solid #27272a; background: #18181b; }
-        .tl-clip { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; padding: 0 6px; font-size: 0.65rem; font-weight: 600; color: #fff; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: grab; touch-action: none; border: 1px solid rgba(255,255,255,0.25); }
+        .tl-clip { position: absolute; top: 3px; bottom: 3px; border-radius: 0; padding: 0 6px; font-size: 0.65rem; font-weight: 600; color: #fff; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: grab; touch-action: none; border: 1px solid rgba(255,255,255,0.25); }
         .tl-clip.type-image { background: #3b5998; }
         .tl-clip.type-video { background: #0f766e; }
         .tl-clip.type-model3d { background: #6d28d9; }
@@ -169,16 +172,16 @@
         .tl-clip.type-text { background: #b45309; }
         .tl-clip.type-voice { background: #9d174d; border-right: 1px solid #18181b; }
         .tl-clip.type-voice.selected { outline: 2px solid #fff; outline-offset: -2px; }
-        .cue-card.selected { border-color: var(--primary); background: #fff0f0; }
-        #text-cue-overlay { position: absolute; left: 50%; transform: translateX(-50%); max-width: 85%; padding: 8px 16px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; text-align: center; pointer-events: none; z-index: 40; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        .cue-card.selected { border-color: var(--primary); background: var(--sand); }
+        #text-cue-overlay { position: absolute; left: 50%; transform: translateX(-50%); max-width: 85%; padding: 8px 16px; border-radius: 0; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; text-align: center; pointer-events: none; z-index: 40; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
         #text-cue-overlay.pos-bottom { bottom: 84px; top: auto; }
-        #subtitle-preview { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: 85%; padding: 6px 14px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; line-height: 1.35; text-align: center; pointer-events: none; z-index: 41; }
+        #subtitle-preview { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: 85%; padding: 6px 14px; border-radius: 0; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.05rem; line-height: 1.35; text-align: center; pointer-events: none; z-index: 41; }
         #subtitle-preview.on-top { bottom: auto; top: 14px; }
         #subtitle-preview .active { color: #ffd700; }
         #text-cue-overlay.pos-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
         #text-cue-overlay.pos-top { top: 14px; bottom: auto; }
         .tl-clip-resize { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: rgba(255,255,255,0.22); }
-        .tl-fx-span { position: absolute; top: 8px; bottom: 8px; border-radius: 3px; background: rgba(255, 215, 0, 0.25); border: 1px solid rgba(255, 215, 0, 0.5); pointer-events: none; }
+        .tl-fx-span { position: absolute; top: 8px; bottom: 8px; border-radius: 0; background: rgba(255, 215, 0, 0.25); border: 1px solid rgba(255, 215, 0, 0.5); pointer-events: none; }
         .tl-fx-span.effect-blur { background: rgba(56, 189, 248, 0.3); border-color: #38bdf8; }
         .tl-fx-span.effect-grayscale { background: rgba(161, 161, 170, 0.35); border-color: #a1a1aa; }
         .tl-kf { position: absolute; top: 5px; width: 14px; height: 14px; margin-left: -7px; background: #ffd700; border: 2px solid #18181b; transform: rotate(45deg); cursor: grab; touch-action: none; z-index: 4; }
@@ -190,9 +193,18 @@
         #tl-playhead::before { content: ''; position: absolute; top: 0; left: -5px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #ef4444; }
 
         h2, h3 { font-size: 1rem; margin: 0 0 8px; }
+        h2 { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
         #view-toggle { white-space: nowrap; }
         .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
         .top-tools { display: flex; gap: 4px; }
+        @media (max-width: 480px) { /* the name gets a line of its own, and the buttons the next */
+            .top-row { flex-wrap: wrap; }
+            .top-row > div:first-child { flex: 1 0 100%; display: flex; align-items: center; gap: 10px; }
+            .logo { height: 22px; margin: 0; }
+            #saved-note { margin-left: auto; }
+            .top-tools { flex: 1; }
+            .top-tools button { flex: 1 0 auto; }
+        }
         @media (max-width: 350px) { .top-row { flex-wrap: wrap; } }
         @media (max-width: 420px) { .top-tools { gap: 3px; } .top-tools button { padding: 4px 5px !important; } }
         @media (max-width: 370px) { .top-tools button { font-size: 0.66rem !important; padding: 4px !important; } }
@@ -203,34 +215,33 @@
         body.pointing #viewport-container:focus-visible { outline: 4px solid #1d6fd6; outline-offset: -4px; }
         body.pointing #subtitle-preview, body.pointing #text-cue-overlay { visibility: hidden; }
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-        #point-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; width: max-content; max-width: 92%; padding: 8px 14px; border-radius: 18px; background: #ffd700; color: #222; font-size: 0.85rem; font-weight: bold; text-align: center; pointer-events: none; }
+        #point-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; width: max-content; max-width: 92%; padding: 8px 14px; border-radius: 0; background: #ffd700; color: #222; font-size: 0.85rem; font-weight: bold; text-align: center; pointer-events: none; }
         #path { display: flex; gap: 4px; list-style: none; margin: 0 0 6px; padding: 0; }
         #path li { flex: 1; }
-        #path button { width: 100%; min-height: 40px; padding: 4px 2px; background: #eee; color: #444; font-size: 0.75rem; border-bottom: 3px solid #ccc; border-radius: 4px 4px 0 0; }
-        #path .done button { border-color: #2d6a4f; }
-        #path .now button { background: #fff0f0; border-color: var(--primary); color: var(--primary); }
+        #path button { width: 100%; min-height: 40px; padding: 4px 2px; background: #fff; color: #444; font-size: 0.75rem; border: 0; border-bottom: 3px solid #ccc; border-radius: 0 0 0; }
+        #path .done button { border-color: #2d6a4f; color: #111; }
+        #path .now button { background: #000; border-color: #000; color: #fff; }
         #path-hint { font-size: 0.85rem; line-height: 1.4; margin: 0 0 12px; }
-        #simple-view .section > .btn-row button { background: #4b6b88; }
         #picture-link-form { margin-top: 8px; }
         .picture-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
-        .picture-row img, .picture-row .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #222; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex: none; }
+        .picture-row img, .picture-row .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 0; background: #222; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex: none; }
         .picture-row > div:last-child { flex: 1; min-width: 0; }
         .picture-row select { margin-bottom: 4px; }
-        .part { background: #fff; border: 1px solid #d5d5d5; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+        .part { background: #fff; border: 1px solid #d5d5d5; border-radius: 0; padding: 10px; margin-bottom: 10px; }
         .part.current { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
         .part-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #555; margin-bottom: 4px; }
         .part-head b { color: var(--text); }
-        .part-head button { background: none; color: #555; min-height: 32px; min-width: 32px; padding: 2px 6px; font-size: 0.95rem; }
+        .part-head button { background: none; border-color: transparent; color: #555; min-height: 32px; min-width: 32px; padding: 2px 6px; font-size: 0.95rem; }
         .part-head button:disabled { opacity: 0.3; cursor: default; }
         .part textarea { font-size: 0.9rem; line-height: 1.4; margin-bottom: 6px; }
         .part-actions { display: flex; gap: 6px; }
-        .part-actions button { flex: 1; font-size: 0.78rem; background: #ece7e3; color: #333; }
+        .part-actions button { flex: 1; font-size: 0.78rem; }
         .part-actions .p-point.on { background: #ffe680; }
-        #series-bar { background: #eef3f8; border: 1px solid #c4d2df; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+        #series-bar { background: var(--sand); padding: 10px; margin-bottom: 10px; }
         #series-where { margin: 0 0 8px; font-size: 0.82rem; overflow-wrap: anywhere; }
-        #series-bar button { background: #4b6b88; font-size: 0.78rem; }
-        #series-bar button:disabled { background: #767676; }
-        #series-all { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; color: #1f4e79; font-size: 0.78rem; font-weight: bold; }
+        #series-bar button { font-size: 0.78rem; }
+        #series-bar button:disabled { opacity: 0.5; }
+        #series-all { text-decoration: underline; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; color: #000; font-size: 0.78rem; font-weight: bold; }
         .p-shows { margin: 6px 0 0; font-size: 0.78rem; color: #555; }
         .p-shows:empty { display: none; }
         .p-spots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -238,40 +249,40 @@
         .p-spots button[aria-pressed="true"] { background: #ffe37a; color: #222; }
         .p-more { margin: 0 0 8px; }
         .part-actions .p-rec.rec { background: #b91c1c; color: #fff; }
-        .p-aim { background: #fffbe6; border: 1px solid #e6d27a; border-radius: 6px; padding: 10px; margin-top: 8px; font-size: 0.8rem; }
+        .p-aim { background: var(--sand); border: 1px solid #000; border-radius: 0; padding: 10px; margin-top: 8px; font-size: 0.8rem; }
         .p-aim p { margin: 0 0 8px; }
         .p-aim input[type="range"] { padding: 0; }
         .part-head .p-split { font-size: 0.75rem; text-decoration: underline; }
         .old-voice { margin: 0 0 8px; font-size: 0.8rem; font-weight: bold; color: #8a3b00; }
         .old-voice:empty { display: none; }
-        .p-note { margin: 0 0 8px; font-size: 0.8rem; color: #1e4e79; }
+        .p-note { margin: 0 0 8px; font-size: 0.8rem; color: #000; }
         .voice-pick { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 10px; }
         .voice-pick select { flex: 1; min-width: 0; margin-bottom: 0; }
-        .voice-pick button { flex: none; background: #4b6b88; }
-        #simple-add { width: 100%; background: var(--primary); }
+        .voice-pick button { flex: none; }
+        #simple-add { width: 100%; background: var(--primary); color: #fff; }
         #publish-bar { display: flex; gap: 8px; margin-top: auto; position: sticky; bottom: -20px; padding: 10px 0; background: var(--panel); }
         /* What gets the focus scrolls clear of the bars that stay at the bottom. */
         #control-pane { scroll-padding: 12px 0 76px; }
-        #publish-bar, .flow-nav { border-top: 1px solid #e2e2e2; z-index: 5; }
+        #publish-bar, .flow-nav { border-top: 1px solid #000; z-index: 5; }
         #publish-bar button { flex: 1; min-height: 44px; }
-        #publish { background: #0f766e; }
+        #publish { background: #000; color: #fff; }
         #guide-list { list-style: none; margin: 0; padding: 0; }
-        #guide-list li { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #d5d5d5; border-radius: 8px; padding: 8px; margin-bottom: 8px; font-size: 0.85rem; }
-        #guide-list .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; background: #ddd; flex: none; }
+        #guide-list li { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid #d5d5d5; border-radius: 0; padding: 8px; margin-bottom: 8px; font-size: 0.85rem; }
+        #guide-list .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 0; background: #ddd; flex: none; }
         #guide-list .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         #guide-list small { display: block; color: #555; margin-top: 2px; }
-        #guide-list .g-delete { background: none; color: #b91c1c; }
-        .rec-open { width: 100%; background: none; color: #1f4e79; text-decoration: underline; min-height: 32px; padding: 4px; font-size: 0.8rem; margin-bottom: 8px; }
-        #rec-drop { border: 2px dashed #85796f; border-radius: 8px; padding: 14px; text-align: center; }
-        #rec-drop.over { border-color: var(--primary); background: #fff7f5; }
+        #guide-list .g-delete { background: none; border-color: transparent; color: #b91c1c; }
+        .rec-open { width: 100%; background: none; border-color: transparent; color: #000; text-decoration: underline; min-height: 32px; padding: 4px; font-size: 0.8rem; margin-bottom: 8px; }
+        #rec-drop { border: 2px dashed #85796f; border-radius: 0; padding: 14px; text-align: center; }
+        #rec-drop.over { border-color: var(--primary); background: var(--sand); }
         .rec-row { border-top: 1px solid #ddd; padding: 8px 0; font-size: 0.8rem; }
         .rec-row p { margin: 0 0 4px; line-height: 1.35; }
         .rec-row div { display: flex; gap: 6px; }
         .rec-row select { flex: 1; min-width: 0; margin: 0; }
-        .rec-row button { flex: none; background: #4b6b88; }
+        .rec-row button { flex: none; }
         .rec-row .rec-warn { color: #8a3b00; font-weight: bold; margin: 4px 0 0; }
         .rec-row .rec-warn:empty { display: none; }
-        #rec-status { font-size: 0.82rem; line-height: 1.4; font-weight: bold; color: #1f4e79; margin: 10px 0 0; }
+        #rec-status { font-size: 0.82rem; line-height: 1.4; font-weight: bold; color: #000; margin: 10px 0 0; }
         #rec-status:empty { display: none; }
         #publish-notes { margin: 12px 0; padding-left: 20px; font-size: 0.82rem; line-height: 1.5; color: #92400e; }
         #publish-notes:empty { display: none; }
@@ -288,7 +299,7 @@
         /* Phones and small tablets: picture on top, tools below, tabs at the thumb. */
         @media (max-width: 900px) and (min-height: 501px), (max-width: 599px) {
             body { flex-direction: column; }
-            #preview-pane { flex: 0 0 auto; border-right: none; border-bottom: 2px solid #ddd; }
+            #preview-pane { flex: 0 0 auto; border-right: none; border-bottom: 1px solid #000; }
             #viewport-container { flex: none; height: 38vh; height: 38dvh; }
             body.timeline-open #viewport-container { height: 26vh; height: 26dvh; }
             #control-pane { width: 100%; flex: 1 1 auto; min-height: 0; padding: 12px 12px 76px; }
@@ -301,7 +312,7 @@
             #subtitle-preview, #text-cue-overlay { font-size: 0.85rem; }
         }
         @media (max-width: 900px), (max-width: 950px) and (max-height: 500px) {
-            .tabs { position: fixed; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px; background: #fff; border-top: 1px solid #ccc; }
+            .tabs { position: fixed; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px; background: #fff; border-top: 1px solid #000; }
             .tab-btn { min-height: 46px; }
             #control-pane { scroll-padding-bottom: 86px; }
             body:not(.simple) #publish-bar { position: static; } /* the tabs are at the bottom already */
@@ -329,7 +340,7 @@
             #player .em-btn { min-width: 44px; height: 44px; min-height: 0; }
             #player .em-time { font-size: 0.7rem; }
 
-            #tl-toggle { display: block; min-height: 44px; padding: 2px 12px; background: #3f3f46; font-size: 0.75rem; }
+            #tl-toggle { display: block; min-height: 44px; padding: 2px 12px; background: #3f3f46; color: #fff; font-size: 0.75rem; }
             body:not(.timeline-open) #timeline-body, body:not(.timeline-open) .tl-zoom-wrap { display: none; }
             #timeline-body { max-height: 160px; }
             #timeline-scroll { touch-action: pan-x pan-y; }
@@ -389,12 +400,12 @@
 
     <main id="control-pane">
         <div class="top-row">
-            <div><h1>Audioguide Studio</h1><span id="saved-note" title="Kept in this browser"></span></div>
+            <div><img class="logo" src="logo.svg" alt="E-MUSE" width="133" height="26"><h1>Audioguide Studio</h1><span id="saved-note" title="Kept in this browser"></span></div>
             <div class="top-tools">
-                <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="background:#555; padding:4px 8px; font-size:0.72rem;">Undo</button>
-                <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="background:#555; padding:4px 8px; font-size:0.72rem;">Redo</button>
-                <button id="view-toggle" type="button" style="background:#4b6b88; padding:4px 8px; font-size:0.72rem;">Advanced</button>
-                <button id="my-guides" type="button" title="Open another guide, or start a new one" style="background:#666; padding:4px 8px; font-size:0.72rem; white-space:nowrap;">My guides</button>
+                <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="padding:4px 8px; font-size:0.72rem;">Undo</button>
+                <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="padding:4px 8px; font-size:0.72rem;">Redo</button>
+                <button id="view-toggle" type="button" style="padding:4px 8px; font-size:0.72rem;">Advanced</button>
+                <button id="my-guides" type="button" title="Open another guide, or start a new one" style="padding:4px 8px; font-size:0.72rem; white-space:nowrap;">My guides</button>
             </div>
         </div>
 
@@ -409,7 +420,7 @@
             <p id="lang-note"></p>
         </section>
 
-        <p id="studio-status" class="hint hidden" role="status" style="color:#1f4e79; font-style:normal; font-weight:bold;"></p>
+        <p id="studio-status" class="hint hidden" role="status" style="color:#000; font-style:normal; font-weight:bold;"></p>
 
         <section id="lang-flow" class="hidden" aria-labelledby="flow-title">
             <div class="flow-head"><h2 id="flow-title" tabindex="-1">Add a language</h2><button id="flow-close" type="button">Cancel</button></div>
@@ -486,7 +497,7 @@
             <p class="out-note">All your guides stay here, in this browser. For a copy elsewhere, open one and use “Save, move or open a project”.</p>
             <button id="new-project" type="button" class="primary" style="width:100%; margin-bottom:12px;">Start a new guide</button>
             <ul id="guide-list"></ul>
-            <button id="guides-file" type="button" style="background:#4b6b88">Open a guide from a file</button>
+            <button id="guides-file" type="button">Open a guide from a file</button>
         </section>
 
         <section id="rec-panel" class="hidden" aria-labelledby="rec-title">
@@ -548,8 +559,8 @@
                 <label for="anno-layer-select">Annotation Layer (Simultaneous)</label>
                 <div class="btn-row" style="margin-bottom:8px; align-items:center;">
                     <select id="anno-layer-select" style="flex:2; margin-bottom:0;"></select>
-                    <button id="add-anno-layer" type="button" style="flex:1; background:var(--primary); font-size:0.75rem;">+ Layer</button>
-                    <button id="del-anno-layer" type="button" aria-label="Delete layer" style="flex:0 0 44px; background:#c62828; padding:0;">×</button>
+                    <button id="add-anno-layer" type="button" style="flex:1; background:#000; color:#fff; font-size:0.75rem;">+ Layer</button>
+                    <button id="del-anno-layer" type="button" aria-label="Delete layer" style="flex:0 0 44px; background:#b91c1c; border-color:#b91c1c; color:#fff; padding:0;">×</button>
                 </div>
                 <p class="hint"><span class="shortcut">Shortcut: <b>Ctrl+Z</b> Undo vertex. </span><b>Tap/Click</b> Art to set focus/add point.</p>
                 <label>Marker Type</label>
@@ -584,10 +595,10 @@
                 </div>
                 
                 <div class="btn-row">
-                    <button id="undo-point" style="background:#666; font-size:0.75rem;">Undo Last Point</button>
-                    <button id="clear-points" style="background:#666; font-size:0.75rem;">Clear Points</button>
+                    <button id="undo-point" style="font-size:0.75rem;">Undo Last Point</button>
+                    <button id="clear-points" style="font-size:0.75rem;">Clear Points</button>
                 </div>
-                <button id="capture-3d-cam" type="button" style="background:#5a4b88; width:100%; margin-top:6px; font-size:0.75rem;">Capture 3D Camera Orbit</button>
+                <button id="capture-3d-cam" type="button" style="width:100%; margin-top:6px; font-size:0.75rem;">Capture 3D Camera Orbit</button>
             </div>
 
             <div class="section">
@@ -595,9 +606,9 @@
                 <div id="keyframe-list"></div>
                 <button class="primary" id="add-keyframe">+ Add Keyframe</button>
                 <div class="btn-row" style="margin-top:6px;">
-                    <button id="copy-kf" type="button" style="background:#555; font-size:0.75rem;">Copy</button>
-                    <button id="cut-kf" type="button" style="background:#555; font-size:0.75rem;">Cut</button>
-                    <button id="paste-kf" type="button" style="background:#555; font-size:0.75rem;">Paste</button>
+                    <button id="copy-kf" type="button" style="font-size:0.75rem;">Copy</button>
+                    <button id="cut-kf" type="button" style="font-size:0.75rem;">Cut</button>
+                    <button id="paste-kf" type="button" style="font-size:0.75rem;">Paste</button>
                 </div>
             </div>
         </div>
@@ -622,22 +633,22 @@
                 <label for="script-voice">Spoken by</label>
                 <select id="script-voice"></select>
                 <div class="btn-row">
-                    <button id="script-add-end" type="button" style="background:var(--primary)">+ Add at End</button>
-                    <button id="script-insert" type="button" style="background:#4b6b88">Insert at Playhead</button>
+                    <button id="script-add-end" type="button" style="background:#000; color:#fff">+ Add at End</button>
+                    <button id="script-insert" type="button">Insert at Playhead</button>
                 </div>
-                <button id="script-voice-all" type="button" style="background:#555; width:100%; margin-top:8px;">Give Every Clip This Voice</button>
+                <button id="script-voice-all" type="button" style="width:100%; margin-top:8px;">Give Every Clip This Voice</button>
                 <button type="button" class="rec-open" style="margin:8px 0 0">Recorded in a studio, or by someone else?</button>
                 <p id="natural-hint" class="hint" style="margin-top:8px;">For natural voices, run the editor on your computer: <code>uv run studio.py</code> in the project folder.</p>
             </div>
             <div class="section">
                 <label>Narration clips</label>
                 <p id="captions-status" class="hint" role="status"></p>
-                <button id="script-split" type="button" style="background:#555; width:100%; margin-bottom:8px;">Split Clip at Playhead</button>
+                <button id="script-split" type="button" style="width:100%; margin-bottom:8px;">Split Clip at Playhead</button>
                 <div id="script-list"></div>
             </div>
             <div class="section">
                 <label>Import subtitles for a recording</label>
-                <button id="import-captions" type="button" style="background:#4b6b88; width:100%;">Import .vtt / timing.json</button>
+                <button id="import-captions" type="button" style="width:100%;">Import .vtt / timing.json</button>
                 <input type="file" id="captions-file-picker" accept=".vtt,.json,text/vtt,application/json" style="display:none">
             </div>
         </div>
@@ -647,9 +658,9 @@
                 <p class="hint">Add background images, videos, or 3D models (.glb/.gltf) along the timeline. The last one stays on screen until another starts. Wikipedia file pages work as addresses.</p>
                 <div id="media-cue-list"></div>
                 <div class="btn-row">
-                    <button id="add-media-img" style="background:var(--primary)">+ Image</button>
-                    <button id="add-media-vid" style="background:#4b6b88">+ Video</button>
-                    <button id="add-media-3d" style="background:#5a4b88">+ 3D Model</button>
+                    <button id="add-media-img" style="background:#000; color:#fff">+ Image</button>
+                    <button id="add-media-vid">+ Video</button>
+                    <button id="add-media-3d">+ 3D Model</button>
                 </div>
                 <input type="file" id="media-file-picker" style="display:none">
             </div>
@@ -660,9 +671,9 @@
                 <p class="hint">Layer or sequence multiple audio sources on the timeline, then mix or export.</p>
                 <div id="audio-track-list"></div>
                 <div class="btn-row" style="margin-bottom:8px;">
-                    <button id="add-audio-track" style="background:var(--primary)">+ Audio Source</button>
-                    <button id="record-mic" type="button" style="background:#b91c1c">Record Mic</button>
-                    <button id="mix-export-wav" style="background:#2d6a4f">Mix WAV</button>
+                    <button id="add-audio-track" style="background:#000; color:#fff">+ Audio Source</button>
+                    <button id="record-mic" type="button" style="background:#b91c1c; border-color:#b91c1c; color:#fff">Record Mic</button>
+                    <button id="mix-export-wav">Mix WAV</button>
                 </div>
                 <input type="file" id="audio-file-picker" accept="audio/*" style="display:none">
             </div>
@@ -674,8 +685,8 @@
                     <div><label for="tts-rate">Speed</label><input type="number" id="tts-rate" value="1" min="0.5" max="2" step="0.1"></div>
                 </div>
                 <div class="btn-row">
-                    <button id="tts-preview" type="button" style="background:#555">Preview Voice</button>
-                    <button id="tts-add" type="button" style="background:#4b6b88">+ Add to Timeline</button>
+                    <button id="tts-preview" type="button">Preview Voice</button>
+                    <button id="tts-add" type="button">+ Add to Timeline</button>
                 </div>
                 <p class="hint" style="margin-top:8px;">Added at the playhead with its subtitles. Edit it afterwards in the Script tab.</p>
             </div>
@@ -694,19 +705,19 @@
             <p class="out-title">Continue on another device</p>
             <p class="out-note">Your work is saved in this browser only. Send yourself the project file (it holds everything), or an edit link if you uploaded nothing.</p>
             <div class="out-row">
-                <button id="export-project" type="button" style="background:var(--primary)">Export Project</button>
-                <button id="edit-link" type="button" style="background:#4b6b88">Copy Edit Link</button>
-                <button id="import-json" type="button" style="background:#555">Import Project</button>
+                <button id="export-project" type="button" style="background:#000; color:#fff">Export Project</button>
+                <button id="edit-link" type="button">Copy Edit Link</button>
+                <button id="import-json" type="button">Import Project</button>
             </div>
             <p class="out-title">Load a demo</p>
             <p class="out-note">The guide you are editing stays in “My guides”.</p>
             <div class="out-row">
-                <button id="load-default-json" type="button" style="background:#555">The Ducal Garden</button>
-                <button id="load-shepherds" type="button" style="background:#555">Adoration of the Shepherds</button>
+                <button id="load-default-json" type="button">The Ducal Garden</button>
+                <button id="load-shepherds" type="button">Adoration of the Shepherds</button>
             </div>
             <p class="out-title">More</p>
             <div class="out-row" style="margin-bottom:0;">
-                <button id="export-json" type="button" style="background:#555">Export Annotations</button>
+                <button id="export-json" type="button">Export Annotations</button>
             </div>
         </details>
         <div id="publish-bar" class="outside-flow">
@@ -719,7 +730,7 @@
             <p class="out-note">Drag the edges on the picture, or use the sliders.</p>
             <div class="crop-frame"><div class="crop-box"></div></div>
             <div class="crop-sides"><label>Cut from the left<input type="range" data-side="left" min="0" max="95" step="0.5"></label><label>Cut from the right<input type="range" data-side="right" min="0" max="95" step="0.5"></label><label>Cut from the top<input type="range" data-side="top" min="0" max="95" step="0.5"></label><label>Cut from the bottom<input type="range" data-side="bottom" min="0" max="95" step="0.5"></label></div>
-            <div class="btn-row"><button type="button" class="crop-cancel" style="background:#666">Cancel</button><button type="button" class="crop-ok" style="background:var(--primary)">Crop</button></div>
+            <div class="btn-row"><button type="button" class="crop-cancel">Cancel</button><button type="button" class="crop-ok" style="background:#000; color:#fff">Crop</button></div>
         </dialog>
         <div id="toast" role="status"></div>
         <div id="undo-said" role="status" class="sr-only"></div>
@@ -727,9 +738,9 @@
 
     <script type="module">
         import { LANGUAGE_NAMES, STORED_PREFIX, browserLanguage, fileDbRun, newFileId, newGuideId, shelfRun } from './shelf.js?v=49e34119';
-        import { changesBetween, inOriginal, moveTimes, originalLanguage, textsOf } from './translate.js?v=40f3edae';
-        import { collectSources, guidePage, mapSources } from './page.js?v=28084ea1';
-        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, marksOf, stateAt, effectOf, edgeLines, captionLines, captionAt, viewAt, subtitlesOnTop, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=38fb92d3";
+        import { changesBetween, inOriginal, moveTimes, originalLanguage, textsOf } from './translate.js?v=7167a8cc';
+        import { collectSources, guidePage, mapSources } from './page.js?v=7d7778c4';
+        import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, marksOf, stateAt, effectOf, edgeLines, captionLines, captionAt, viewAt, subtitlesOnTop, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=ec3f8796";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
         import { playsEverywhere, readSound, toMp3 } from "./sound.js?v=7bef81a4";
         import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=215e1397";
@@ -1234,13 +1245,13 @@
                 inps[3].onchange=(e)=>{ kf.x=parseFloat(e.target.value); render(); };
                 inps[4].onchange=(e)=>{ kf.y=parseFloat(e.target.value); render(); };
 
-                const del = document.createElement('button'); del.textContent = '×'; del.style.cssText = 'background:#c62828; color:white; min-width:34px; min-height:34px; padding:0; flex:none';
+                const del = document.createElement('button'); del.textContent = '×'; del.style.cssText = 'background:#b91c1c; border-color:#b91c1c; color:#fff; min-width:34px; min-height:34px; padding:0; flex:none';
                 del.onclick = (e) => { e.stopPropagation(); activeKeyframes.splice(i,1); selectedIdx=-1; render(); };
                 del.setAttribute('aria-label', `Delete keyframe at ${kf.time}s`);
                 linkLabels(grid);
                 if (kf.also) { // made in the simple view
                     const also = document.createElement('button');
-                    also.type = 'button'; also.textContent = 'Remove second spot'; also.style.cssText = 'grid-column:1 / -1; font-size:0.75rem; background:#666';
+                    also.type = 'button'; also.textContent = 'Remove second spot'; also.style.cssText = 'grid-column:1 / -1; font-size:0.75rem; ';
                     also.onclick = (e) => { e.stopPropagation(); delete kf.also; render(); };
                     grid.appendChild(also);
                 }
@@ -1411,9 +1422,9 @@
                     <div class="cue-card-head">
                         <span>${esc(cue.type).toUpperCase()}: ${esc(cue.label || 'Untitled')}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="cue-jump" style="background:#555;padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
-                            <button type="button" class="cue-file" style="background:#4b6b88;padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
-                            <button type="button" class="cue-del" aria-label="Delete cue" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="cue-jump" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
+                            <button type="button" class="cue-file" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
+                            <button type="button" class="cue-del" aria-label="Delete cue" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
                     <div class="cue-grid">
@@ -1475,7 +1486,7 @@
         // Whom a picture is by, for the visitors. For those from Wikipedia it is looked up, unless something was written already.
         async function findCredit(cue) {
             if (!cue.src || cue.credit !== undefined) return;
-            const { id, src } = cue, found = await import('./media.js?v=8e6815fc').then(m => m.aboutPicture(src, guideLang())).catch(() => null);
+            const { id, src } = cue, found = await import('./media.js?v=87a39177').then(m => m.aboutPicture(src, guideLang())).catch(() => null);
             const now = mediaCues.find(c => c.id === id && c.src === src); // it may have been changed or undone meanwhile
             if (!found?.credit || !now || now.credit !== undefined) return;
             const settled = historyIdx >= 0 && historyStack[historyIdx] === serializeProject();
@@ -1624,8 +1635,8 @@
                     <div class="cue-card-head">
                         <span>Track ${n}: ${esc(silent ? 'No main recording' : tr.name || 'Audio')}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="tr-file" style="background:#4b6b88;padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
-                            ${!silent ? '<button type="button" class="tr-del" aria-label="Delete track" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>' : ''}
+                            <button type="button" class="tr-file" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
+                            ${!silent ? '<button type="button" class="tr-del" aria-label="Delete track" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>' : ''}
                         </div>
                     </div>
                     <div class="cue-grid">
@@ -2278,7 +2289,7 @@
         }
         // A work of the tour: its guide in this browser, else the page that was put in the tour.
         async function openStop(slug) {
-            const { stored, pageParts } = await import('./tour.js?v=b0675d09');
+            const { stored, pageParts } = await import('./tour.js?v=8bf5bbfd');
             const id = (await stored.get('info'))?.stops.find(s => s.slug === slug)?.id;
             if (!(id && (id === guideId || await openGuide(id)))) {
                 const project = projectInPage(pageParts(await (await stored.get(`guide:${slug}`)).text()));
@@ -2290,7 +2301,7 @@
         // The tour as a series of works: where this one is, the way to the next, and the choices they share.
         let series = null; // { at, stops, title }, when this guide is one of the works of the tour
         async function renderSeries() {
-            const id = guideId, info = await import('./tour.js?v=b0675d09').then(({ stored }) => stored.get('info')).catch(() => null);
+            const id = guideId, info = await import('./tour.js?v=8bf5bbfd').then(({ stored }) => stored.get('info')).catch(() => null);
             if (id !== guideId) return;
             const stops = info?.stops || [], at = stops.findIndex(s => s.id === id);
             series = at < 0 ? null : { at, stops, title: info.title };
@@ -2302,7 +2313,7 @@
             el('series-next').disabled = at === stops.length - 1;
             if (clips.length || annotationTracks[0].keyframes.length) return;
             // Nothing written yet: go on with the voice and the look of the work before.
-            const style = await import('./tour.js?v=b0675d09').then(({ stored }) => stored.get('style')).catch(() => null);
+            const style = await import('./tour.js?v=8bf5bbfd').then(({ stored }) => stored.get('style')).catch(() => null);
             if (!style || id !== guideId || clips.length) return;
             if ([...scriptVoice.options].some(o => o.value === style.voice)) scriptVoice.value = style.voice;
             seriesEffect = style.effect || 'none';
@@ -2312,7 +2323,7 @@
         async function shareStyle(style) {
             if (!series) return;
             if (style.effect) seriesEffect = style.effect;
-            const { stored } = await import('./tour.js?v=b0675d09');
+            const { stored } = await import('./tour.js?v=8bf5bbfd');
             await stored.put('style', { ...await stored.get('style'), ...style }).catch(() => {});
         }
         async function goToWork(by) {
@@ -2406,7 +2417,7 @@
             try {
                 const text = await file.text();
                 if (/\.html?$/i.test(file.name)) {
-                    const parts = (await import('./tour.js?v=b0675d09')).pageParts(text);
+                    const parts = (await import('./tour.js?v=8bf5bbfd')).pageParts(text);
                     if (!parts) throw new Error();
                     await bringIn(projectInPage(parts));
                 } else {
@@ -2455,7 +2466,7 @@
             button.textContent = 'Putting everything in one file…';
             try {
                 await withGuidePage(async (page, slug) => {
-                    const [{ copyLinksIn }, { fetchMedia }] = await Promise.all([import('./tour.js?v=b0675d09'), import('./media.js?v=8e6815fc')]);
+                    const [{ copyLinksIn }, { fetchMedia }] = await Promise.all([import('./tour.js?v=8bf5bbfd'), import('./media.js?v=87a39177')]);
                     const { html, missing } = await copyLinksIn(await page.text(), fetchMedia);
                     downloadBlob(new Blob([html], { type: 'text/html' }), `${slug}.html`);
                     if (missing.length) alert(`The guide was downloaded, but it needs a connection: these files are on websites that do not allow copies.\n\n${missing.join('\n')}\n\nTo have them in the guide, save them on this device and add them as files.`);
@@ -2466,7 +2477,7 @@
         const addToTour = (then = '') => withGuidePage(async (page) => {
             saveSnapshot();
             await shelved; // the tour page compares the guide with what it was when it was added
-            const { stored } = await import('./tour.js?v=b0675d09');
+            const { stored } = await import('./tour.js?v=8bf5bbfd');
             await stored.put('incoming', page);
             location.href = `tour.html${then}`;
         });
@@ -2491,8 +2502,8 @@
                     <div class="cue-card-head">
                         <span>Text #${i + 1}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="tc-jump" style="background:#555;padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
-                            <button type="button" class="tc-del" aria-label="Delete text" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="tc-jump" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
+                            <button type="button" class="tc-del" aria-label="Delete text" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
                     <textarea rows="2" class="tc-text" aria-label="Text" placeholder="Text to show on timeline...">${esc(tc.text)}</textarea>
@@ -3228,9 +3239,9 @@
                     <div class="cue-card-head">
                         <span>Clip ${i + 1}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="sc-jump" aria-label="Go to clip ${i + 1}" style="background:#555;padding:4px 8px;min-height:28px;font-size:0.7rem;">Go to</button>
-                            <button type="button" class="sc-rec" aria-label="Record clip ${i + 1}" style="background:#b91c1c;padding:4px 8px;min-height:28px;font-size:0.7rem;">Record</button>
-                            <button type="button" class="sc-del" aria-label="Delete clip ${i + 1}" style="background:#c62828;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="sc-jump" aria-label="Go to clip ${i + 1}" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">Go to</button>
+                            <button type="button" class="sc-rec" aria-label="Record clip ${i + 1}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">Record</button>
+                            <button type="button" class="sc-del" aria-label="Delete clip ${i + 1}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
                     <textarea rows="2" class="sc-text" aria-label="Text of clip ${i + 1}">${esc(clipText(clip))}</textarea>
@@ -3568,7 +3579,7 @@
                     <label class="p-box-row">Box height<input type="range" class="p-h" min="2" max="100" step="1"></label>
                     <label class="p-zoom-row">How close<input type="range" class="p-zoom" min="1" max="5" step="0.1"></label></div><p class="p-soft old-voice" role="status"></p>
                     <button type="button" class="p-more"></button>
-                    <div class="btn-row"><button type="button" class="p-clear">Show the whole picture</button><button type="button" class="p-done" style="background:var(--primary)">Done</button></div></div>`;
+                    <div class="btn-row"><button type="button" class="p-clear">Show the whole picture</button><button type="button" class="p-done" style="background:#000; color:#fff">Done</button></div></div>`;
             const q = (c) => card.querySelector(c), text = q('.p-text');
             card.addEventListener('focusin', () => { if (selectedClip === clip) return; selectedClip = clip; if (player.paused) player.seek(arriveAt(clip)); renderSimple(); });
             text.oninput = () => {
@@ -3846,7 +3857,7 @@
             if (!crop) return;
             let file = null;
             try {
-                const url = /^https?:/i.test(src) ? await import('./media.js?v=8e6815fc').then(m => m.fetchMedia(normalizeMediaUrl(src), true)) : src;
+                const url = /^https?:/i.test(src) ? await import('./media.js?v=87a39177').then(m => m.fetchMedia(normalizeMediaUrl(src), true)) : src;
                 if (url) file = await cutPicture(await (await fetch(url)).blob(), crop);
             } catch (err) { console.log('Not cropped:', err); }
             if (!file) return alert('This picture could not be cropped. If it is on another website, save it on this device and add it as a file.');

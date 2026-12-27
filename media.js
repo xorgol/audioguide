@@ -1,5 +1,5 @@
 // Pictures and other files that a guide links to on other websites: copying them, and who made them.
-import { normalizeMediaUrl } from "./player.js?v=38fb92d3";
+import { normalizeMediaUrl } from "./player.js?v=ec3f8796";
 
 // The wiki and name of a file on Wikipedia or Wikimedia Commons, from any of its addresses. Null for anything else.
 export function wikiFile(src) {

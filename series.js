@@ -1,6 +1,6 @@
 // A series of works: reading a list of them, making a draft guide of each, and seeing how far each one is.
 import { LANGUAGE_NAMES, newGuideId } from "./shelf.js?v=49e34119";
-import { versionsOf } from "./translate.js?v=40f3edae";
+import { versionsOf } from "./translate.js?v=7167a8cc";
 
 const COLUMNS = {
   title: /^(title|name|work|artwork|titolo|opera|titre|titel|título)$/, artist: /^(artist|author|maker|artista|autore|artiste|künstler|autor)$/,

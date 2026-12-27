@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Audioguida | E-MUSE</title>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="./brand.css?v=c0c217da">
     <style>
       :root {
-        --primary-color: #954747;
+        --primary-color: #000;
         --bg-color: #ffffff;
-        --text-color: #333333;
+        --text-color: #111;
         --highlight-color: #ffd700;
         --dim-color: #666666;
       }
@@ -19,7 +21,7 @@
 
       body {
         margin: 0; padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family: var(--font);
         background-color: var(--bg-color); color: var(--text-color);
         display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
       }
@@ -30,7 +32,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid #000;
         z-index: 10;
         background: white;
       }
@@ -72,7 +74,7 @@
       #artwork-image-bg, #artwork-video-bg { z-index: 10; }
       #artwork-image-fg, #artwork-video-fg { z-index: 20; }
       #artwork-model-3d { z-index: 25; background: radial-gradient(circle, #222 0%, #000 100%); }
-      #text-cue-overlay { position: absolute; left: 50%; transform: translateX(-50%); max-width: 85%; padding: 8px 16px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.15rem; text-align: center; pointer-events: none; z-index: 95; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+      #text-cue-overlay { position: absolute; left: 50%; transform: translateX(-50%); max-width: 85%; padding: 8px 16px; border-radius: 0; background: rgba(0,0,0,0.72); color: #fff; font-weight: 600; font-size: 1.15rem; text-align: center; pointer-events: none; z-index: 95; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
       #text-cue-overlay.pos-bottom { bottom: 90px; top: auto; }
       #text-cue-overlay.pos-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
       #text-cue-overlay.pos-top { top: 20px; bottom: auto; }
@@ -85,7 +87,7 @@
         z-index: 30;
       }
 
-      #auto-bar { flex: 0 0 auto; padding: 8px 16px; background: #fff7e0; border-bottom: 1px solid #e6d9a8; color: #4a3c00; font-size: 0.85rem; display: flex; gap: 10px; align-items: center; }
+      #auto-bar { flex: 0 0 auto; padding: 8px 16px; background: var(--sand); border-bottom: 1px solid #000; color: #111; font-size: 0.85rem; display: flex; gap: 10px; align-items: center; }
 
       #subtitle-overlay {
         position: absolute;
@@ -106,7 +108,7 @@
         background: rgba(0,0,0,0.8);
         color: white;
         padding: 8px 20px;
-        border-radius: 8px;
+        border-radius: 0;
         display: inline-block;
         line-height: 1.4;
         text-shadow: 0 2px 4px rgba(0,0,0,0.8);
@@ -122,19 +124,19 @@
         font-size: 1.25rem;
         line-height: 1.6;
         overflow-y: auto;
-        border-left: 1px solid #eee;
+        border-left: 1px solid #000;
         display: none; /* Hidden by default in Subtitle mode */
       }
 
       .word {
         cursor: pointer;
         padding: 0 2px;
-        border-radius: 3px;
+        border-radius: 0;
         transition: background-color 0.2s, color 0.2s;
         color: var(--dim-color);
       }
 
-      .sentence { cursor: pointer; border-radius: 3px; }
+      .sentence { cursor: pointer; border-radius: 0; }
       .sentence:hover .word { color: var(--text-color); }
 
       .word.active {
@@ -147,7 +149,7 @@
         flex: 0 0 auto;
         background: white;
         padding: 0.5rem 1rem;
-        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        border-top: 1px solid #000;
         z-index: 1000;
       }
 
@@ -161,15 +163,17 @@
         min-height: 44px;
         background: var(--primary-color);
         color: white;
-        border: none;
-        border-radius: 4px;
+        border: 1px solid #000;
+        border-radius: 0;
         cursor: pointer;
         font-size: 0.8rem;
         font-weight: bold;
       }
 
       .credit { margin: 6px 0 0; font-size: 0.8rem; }
-      .credit a { color: #1f4e79; }
+      .credit a { color: #000; }
+      .mode-toggle.plain { background: #fff; color: #000; }
+      .mode-toggle:hover { box-shadow: inset 0 0 0 2px currentColor; }
       .hidden { display: none !important; }
 
       @media (prefers-reduced-motion: reduce) { .artwork-layer, .word { transition: none; } }
@@ -190,15 +194,15 @@
     <header>
       <div>
         <h1 id="artwork-title" style="margin:0; font-size: 1.1rem;">Il Giardino Ducale</h1>
-        <p id="artwork-artist" style="margin: 0; font-size: 0.8rem; color: #666;">Guido Carmignani</p>
+        <p id="artwork-artist" style="margin: 0; font-size: 0.8rem; color: #555;">Guido Carmignani</p>
       </div>
       <div class="header-tools">
-        <select id="lang-select" aria-label="Language" class="hidden" style="padding:5px 8px; min-height:44px; border-radius:4px; border:1px solid #858585; font-size:0.8rem; background:#fff; color:#333;"></select>
-        <button id="toggle-info" class="mode-toggle hidden" aria-expanded="false" aria-controls="info-drawer" style="background:#555;">Info</button>
+        <select id="lang-select" aria-label="Language" class="hidden" style="padding:5px 8px; min-height:44px; border-radius:0; border:1px solid #000; font-size:0.8rem; background:#fff; color:#000;"></select>
+        <button id="toggle-info" class="mode-toggle plain hidden" aria-expanded="false" aria-controls="info-drawer">Info</button>
         <button id="toggle-display" class="mode-toggle">Switch to Transcript</button>
       </div>
     </header>
-    <div id="info-drawer" dir="auto" role="region" aria-labelledby="toggle-info" class="hidden" style="background:#fafafa; border-bottom:1px solid #eee; padding:10px 16px; font-size:0.9rem; color:#444;"></div>
+    <div id="info-drawer" dir="auto" role="region" aria-labelledby="toggle-info" class="hidden" style="background:var(--sand); border-bottom:1px solid #000; padding:10px 16px; font-size:0.9rem; color:#111;"></div>
 
     <div id="auto-bar" class="hidden"><span id="auto-note" role="status"></span><button id="auto-offer" type="button" class="mode-toggle hidden"></button></div>
 
@@ -236,7 +240,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, marksOf, stateAt, effectOf, edgeLines, captionLines, captionAt, automaticLanguage, automaticLanguages, nameOfLanguage, pickVoice, subtitlesOnTop, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=38fb92d3";
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, marksOf, stateAt, effectOf, edgeLines, captionLines, captionAt, automaticLanguage, automaticLanguages, nameOfLanguage, pickVoice, subtitlesOnTop, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=ec3f8796";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -316,7 +320,7 @@
         const player = new Player({
           container: () => document.querySelector("#player"),
           audio: { title: "Il Giardino Ducale", artist: "Guido Carmignani" },
-          themeColor: "#954747",
+          themeColor: "#000",
         });
 
         window.player = player;

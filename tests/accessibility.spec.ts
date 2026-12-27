@@ -103,6 +103,7 @@ test('the pages have landmarks, headings and enough contrast', async ({ page }) 
     await page.keyboard.press('Escape');
   }
   await page.click('#view-toggle');
+  await page.setViewportSize({ width: 1280, height: 2400 }); // tall, so that no field is half under the bar at the bottom
   for (const tab of ['annotate', 'info', 'script', 'media', 'audio', 'text']) { await page.click(`#tabbtn-${tab}`); expect(await problems(page), tab).toEqual([]); }
 });
 

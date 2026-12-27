@@ -2,18 +2,29 @@
 
 Make audioguides for artworks in the browser, and give them to visitors as a file, a link, or a tour with QR codes. There is no account and nothing to install, and guides stay in your browser until you publish them. It is static HTML and JavaScript, with no build step.
 
-- **Start here:** https://xorgol.github.io/audioguide/
-- **Editor:** https://xorgol.github.io/audioguide/editor.html
-- **Tour maker:** https://xorgol.github.io/audioguide/tour.html
-- **Example guides:** [a tour of the features](https://xorgol.github.io/audioguide/player.html) and the [*Adoration of the Shepherds*](https://xorgol.github.io/audioguide/player.html?project=shepherds/audioguide.json)
+![A guide playing: the picture is blurred except for the shepherds, circled in yellow, with the subtitle “Another points up at the sky.”](docs/images/player.jpg)
+
+| | |
+| --- | --- |
+| **Start here** | https://xorgol.github.io/audioguide/ |
+| **Tutorial** | [Your first audioguide, step by step](docs/tutorial.md) |
+| **Editor** | https://xorgol.github.io/audioguide/editor.html |
+| **Tour maker** | https://xorgol.github.io/audioguide/tour.html |
+| **Example guides** | [*The Ducal Garden*, a tour of the features](https://xorgol.github.io/audioguide/player.html) and the [*Adoration of the Shepherds*](https://xorgol.github.io/audioguide/player.html?project=shepherds/audioguide.json) |
+
+**Contents:** [Your first guide](#your-first-guide) · [Features](#features) · [Exporting and publishing](#exporting--publishing) · [Making a tour](#making-a-tour) · [Natural voices](#natural-voices-and-translation-studiopy) · [Shortcuts](#keyboard-shortcuts-editorhtml) · [Accessibility](#accessibility) · [Project structure](#project-structure) · [Development](#local-development--testing)
 
 ## Your First Guide
+
+![The editor: the painting on the left, the text of each part on the right](docs/images/write.jpg)
 
 1. Open the editor and add a **picture** of the artwork.
 2. **Write** what you would say in front of it. Each paragraph becomes a part, read by a voice of the visitor's device unless you choose another or record your own.
 3. Press **Point at it** on a part, then tap what it is about on the picture.
 4. **Listen**, and correct what does not sound right.
 5. **Publish**: download the guide as one file, copy a link to it, or add it to a tour.
+
+The [tutorial](docs/tutorial.md) goes through all of it with a real painting, up to the QR codes on the wall.
 
 `My guides` keeps every guide you make in that browser. Clearing the browser's data deletes them, so keep a downloaded copy of anything important.
 
@@ -30,6 +41,8 @@ Make audioguides for artworks in the browser, and give them to visitors as a fil
 ### Audioguide Studio (`editor.html`)
 Write what you would say in front of the artwork, point at what you mean, and publish it in several languages.
 
+![Pointing at a detail: a circle on the picture, with its size and closeness under the part](docs/images/point.jpg)
+
 - **Five steps:** `Picture`, `Write`, `Point`, `Listen`, `Publish`. The strip at the top shows what is done and what comes next.
 - **Picture:** upload one or paste a link. With more than one, choose the part each is shown from.
 - **Crop:** cuts away the frame or the wall around a work. What was already pointed at stays in place.
@@ -38,7 +51,11 @@ Write what you would say in front of the artwork, point at what you mean, and pu
 - **Publish:** downloads the guide as one file, copies a link to it, or adds it to a tour.
 - **Languages** and **examples** work the same way in both views, and a guide can go back and forth between them. The view is remembered.
 
+#### Advanced view
+
 `Advanced` shows the timeline and every control:
+
+![The advanced view: a timeline with rows for the script, effects, pictures and sounds](docs/images/advanced.jpg)
 
 - **Multitrack Timeline:**
   - Individual rows for **Media** (`M1`, `M2`, …), **Audio** (`A1`, `A2`, …), **Text** (`T1`, `T2`, …), and **FX / Annotations** (`FX1`, `FX2`, …).
@@ -114,9 +131,11 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 - **Copy Edit Link:** Packs the project into a link that opens in the editor on another device. It holds the project as it was when copied, and has no room for uploaded files, recordings or natural voices: use `Export Project` for those.
 - **Export Annotations (`annotations.json`):** Exports only the annotation keyframes.
 - **Publish › Copy and open the link:** Compresses the project into `player.html#guide=...`, copies the URL to your clipboard, and opens it in a new tab (best for projects using hosted URLs).
-- **Publish › Download the guide:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Media on other sites, and the `<model-viewer>` library used for 3D models, are still loaded from the web.
+- **Publish › Download the guide:** Generates a single `.html` file with the player, the project, uploaded files, and media served alongside the editor built in. Linked pictures and sounds are copied in too, where their site allows it; `Publish` names those that could not be, which still need a connection. So does the `<model-viewer>` library, used only by guides with 3D models.
 
 ## Making a Tour
+
+![A tour on a phone: the welcome page, two moments of a guide, and the transcript in Italian](docs/images/phone.jpg)
 
 `Publish › Add this guide to a tour` opens `tour.html`, which puts several guides together (it also takes downloaded `.html` guides):
 
@@ -124,6 +143,8 @@ It opens `http://localhost:8750/editor.html`, where **Spoken by** also offers na
 - **Short addresses:** each guide has one of its own, made from its title. Changing the order or replacing a guide does not change it, so printed codes stay valid.
 - **QR labels:** write the address of the tour, then print a label for each artwork. The codes are made on the device (`qr.js`).
 - **For visitors:** the welcome page and the guides open in the language of their device and keep the one they choose. `Download the whole tour` saves all the guides on the phone, to use them without a connection. When there is one, the tour checks `version.txt` first, so a corrected tour is never hidden by a saved one.
+
+![The labels to print, each with its QR code](docs/images/labels.jpg)
 
 **A series of works.** `Start from a list of works` makes a draft guide for each line of a list, in the same language and with a place in the tour:
 
@@ -137,9 +158,20 @@ The tour page shows what each work still misses, and which guides changed after 
 
 The tour is kept in the browser it is made in. `Edit` opens one of its guides in the editor; publishing it to the tour again updates it in place, and `Make another guide` starts the next one.
 
+## Accessibility
+
+The guides are for every visitor, and the editor for every author. Every page can be used with the keyboard alone, names its controls for screen readers, has a visible focus ring, meets the WCAG 2.2 AA contrast for text, and stops gliding for people who ask their device for less motion. What is written in the editor is also shown as subtitles and as a transcript. `npm test` checks the pages with [axe](https://github.com/dequelabs/axe-core) in their main states.
+
+## Look
+
+The pages follow [e-muse.it](https://e-muse.it): black on white, thin lines, square corners, and the DM Sans typeface. What they share is in `brand.css`, with the typeface inside it, so that a downloaded guide or tour looks the same without a connection. Yellow is kept for what a guide points at, and red for recording and deleting. Published guides carry the look, but not the logo.
+
 ## Project Structure
 
 - `index.html` — Welcome page. Links to guides made when the player was at this address are sent on to it
+- `docs/` — The tutorial and its pictures
+- `brand.css` / `fonts/OFL.txt` — The look shared by all the pages, and the licence of the typeface
+- `logo.svg` / `favicon.svg` — The E-MUSE logo, for the pages where guides are made
 - `player.html` — Audioguide player
 - `editor.html` — Multitrack Audioguide Studio editor
 - `player.js` — Accessible, zero-dependency audio player module
@@ -154,7 +186,7 @@ The tour is kept in the browser it is made in. `Edit` opens one of its guides in
 - `narration.js` — Narration clip logic used by the editor
 - `recordings.js` — The recording script, and matching recorded files to their parts
 - `sound.js` / `lame/` — Reads sound files, AIFF included, and turns recordings into MP3 with [lamejs](https://github.com/shijinyu/lamejs) (LGPL 3.0, see `lame/README.md`)
-- `stamp.js` — Run `npm run stamp` after changing a script: the pages ask for each script by a stamp of its content, so that browsers never mix old and new files after an update
+- `stamp.js` — Run `npm run stamp` after changing a script or `brand.css`: the pages ask for each by a stamp of its content, so that browsers never mix old and new files after an update
 - `studio.py` / `voices/` — Local server for natural voices and translation, and the voice samples it follows
 - `annotations.json` / `timing.json` — Default sample annotations and word-level transcript timing
 - `audioguide.json` — Demo project: a guided tour of the features in Italian, English and French
