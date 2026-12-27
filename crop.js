@@ -1,4 +1,5 @@
 // Cutting a picture: choosing what to keep of it, and moving what was pointed at along. A crop is { x, y, w, h } in percent of the picture.
+import { t } from "./i18n.js?v=84d87caf";
 const SIDES = ["left", "right", "top", "bottom"];
 const LEAST = 5; // percent that always stays
 
@@ -7,7 +8,7 @@ export function askCrop(dialog, src) {
   const find = (s) => dialog.querySelector(s), frame = find(".crop-frame"), box = find(".crop-box");
   const cut = { left: 0, right: 0, top: 0, bottom: 0 }, facing = { left: "right", right: "left", top: "bottom", bottom: "top" };
   const show = () => {
-    SIDES.forEach((s) => { box.style[s] = `${cut[s]}%`; const slider = find(`[data-side="${s}"]`); slider.value = cut[s]; slider.setAttribute("aria-valuetext", `${Math.round(cut[s])} percent`); });
+    SIDES.forEach((s) => { box.style[s] = `${cut[s]}%`; const slider = find(`[data-side="${s}"]`); slider.value = cut[s]; slider.setAttribute("aria-valuetext", t("{0} percent", Math.round(cut[s]))); });
     find(".crop-ok").disabled = !SIDES.some((s) => cut[s] > 0);
   };
   const set = (side, value) => { cut[side] = Math.round(Math.max(0, Math.min(100 - LEAST - cut[facing[side]], value)) * 10) / 10; };
@@ -57,7 +58,7 @@ export async function cutPicture(blob, { x, y, w, h }) {
     const W = img.naturalWidth, H = img.naturalHeight, wide = (W * w) / 100, high = (H * h) / 100, scale = Math.min(1, 4096 / Math.max(wide, high)), c = document.createElement("canvas");
     c.width = Math.max(1, Math.round(wide * scale)); c.height = Math.max(1, Math.round(high * scale));
     c.getContext("2d").drawImage(img, (W * x) / 100, (H * y) / 100, wide, high, 0, 0, c.width, c.height);
-    return await new Promise((done, no) => c.toBlob((out) => (out ? done(out) : no(new Error("the picture is too large"))), /png|svg|gif/.test(blob.type) ? "image/png" : "image/jpeg", 0.92));
+    return await new Promise((done, no) => c.toBlob((out) => (out ? done(out) : no(new Error(t("the picture is too large")))), /png|svg|gif/.test(blob.type) ? "image/png" : "image/jpeg", 0.92));
   } finally { URL.revokeObjectURL(url); }
 }
 

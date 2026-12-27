@@ -15,7 +15,7 @@ test('the first visit starts with a simple, empty guide, and the examples are on
   await page.click('#view-toggle');
   const rows = page.locator('#tl-labels-rows .tl-label');
   for (let i = 0; i < 4; i++) {
-    await expect(rows.nth(i)).toContainText(['Script', 'FX1', 'FX2', 'FX3'][i]);
+    await expect(rows.nth(i)).toContainText(['Script', 'Inquadratura e fuoco', 'Seconda annotazione', 'Linea'][i]);
     await expect(rows.nth(i)).toBeInViewport({ ratio: 1 });
   }
   await page.waitForTimeout(500);

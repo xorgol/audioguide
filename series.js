@@ -1,11 +1,12 @@
 // A series of works: reading a list of them, making a draft guide of each, and seeing how far each one is.
 import { LANGUAGE_NAMES, newGuideId } from "./shelf.js?v=49e34119";
-import { versionsOf } from "./translate.js?v=7167a8cc";
+import { t, tn } from "./i18n.js?v=84d87caf";
+import { versionsOf } from "./translate.js?v=e38291c0";
 
 const COLUMNS = {
   title: /^(title|name|work|artwork|titolo|opera|titre|titel|título)$/, artist: /^(artist|author|maker|artista|autore|artiste|künstler|autor)$/,
-  picture: /^(picture|image|photo|link|url|file|image ?url|picture ?link|immagine|foto|bild)$/, credit: /^(credits?|photo ?credit|crediti|crédits?)$/,
-  about: /^(about|description|notes?|descrizione|note|beschreibung)$/, date: /^(date|year|data|anno|datum|jahr|année|fecha)$/,
+  picture: /^(picture|image|photo|link|url|file|image ?url|picture ?link|immagine|foto|bild|imagen)$/, credit: /^(credits?|photo ?credit|crediti|crédits?|créditos?|bildnachweis)$/,
+  about: /^(about|description|notes?|descrizione|note|beschreibung|descripción)$/, date: /^(date|year|data|anno|datum|jahr|année|fecha)$/,
   material: /^(material|medium|technique|materiale|tecnica|technik|matériau)$/, place: /^(room|place|location|museum|sala|luogo|museo|raum|salle)$/,
 };
 const LINK = /https?:\/\/\S+/i;
@@ -79,15 +80,15 @@ export function progressOf(saved) {
   return {
     seconds,
     steps: [
-      { done: pictures.length > 0, text: pictures.length ? "Picture" : "No picture" },
-      ...(unnamed ? [{ done: false, text: "No photo credit" }] : []),
-      { done: parts.length > 0, text: parts.length ? `Text, ${clock(seconds)}` : "No text" },
+      { done: pictures.length > 0, text: pictures.length ? t("Picture") : t("No picture") },
+      ...(unnamed ? [{ done: false, text: t("No photo credit") }] : []),
+      { done: parts.length > 0, text: parts.length ? t("Text, {0}", clock(seconds)) : t("No text") },
       ...(parts.length ? [
-        { done: pointed, text: pointed ? "Points at details" : "Points at nothing" },
-        { done: !silent, text: silent ? `${silent} ${silent === 1 ? "part" : "parts"} without a voice` : "Voice" },
+        { done: pointed, text: pointed ? t("Points at details") : t("Points at nothing") },
+        { done: !silent, text: silent ? tn(silent, "{0} part without a voice", "{0} parts without a voice") : t("Voice") },
       ] : []),
-      ...(wrong ? [{ done: false, text: `${wrong} ${wrong === 1 ? "voice says" : "voices say"} the old text` }] : []),
-      ...Object.entries(others).map(([code, { L, changes }]) => ({ done: !changes?.length, text: `${L.label || LANGUAGE_NAMES[code] || code}${changes?.length ? `: ${changes.length} to update` : ""}` })),
+      ...(wrong ? [{ done: false, text: tn(wrong, "{0} voice says the old text", "{0} voices say the old text") }] : []),
+      ...Object.entries(others).map(([code, { L, changes }]) => ({ done: !changes?.length, text: `${L.label || LANGUAGE_NAMES[code] || code}${changes?.length ? `: ${t("{0} to update", changes.length)}` : ""}` })),
     ],
   };
 }

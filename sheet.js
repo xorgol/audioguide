@@ -1,5 +1,6 @@
 // Spreadsheets (.xlsx), so that accents and columns survive Excel, Numbers, LibreOffice and Google Sheets.
-import { cellsOf } from "./series.js?v=580c0be7";
+import { t } from "./i18n.js?v=84d87caf";
+import { cellsOf } from "./series.js?v=f77313c9";
 import { zip } from "./tour.js?v=8bf5bbfd";
 
 const xml = (s) => String(s ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -29,7 +30,7 @@ async function unzip(buffer) {
   const view = new DataView(buffer), names = new Map();
   let end = buffer.byteLength - 22;
   while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
-  if (end < 0) throw new Error("it is damaged");
+  if (end < 0) throw new Error(t("it is damaged"));
   for (let n = view.getUint16(end + 10, true), at = view.getUint32(end + 16, true); n; n--) {
     const [size, name, extra, note] = [view.getUint32(at + 20, true), ...[28, 30, 32].map((o) => view.getUint16(at + o, true))];
     names.set(new TextDecoder().decode(new Uint8Array(buffer, at + 46, name)), { size, method: view.getUint16(at + 10, true), start: view.getUint32(at + 42, true) });
@@ -47,7 +48,7 @@ async function unzip(buffer) {
 export async function readSheet(file) {
   const buffer = await file.arrayBuffer();
   if (buffer.byteLength < 4 || new DataView(buffer).getUint32(0, true) !== 0x04034b50) {
-    if (new Uint8Array(buffer.slice(0, 2)).join() === "208,207") throw new Error("it is in the old Excel format: save it as .xlsx");
+    if (new Uint8Array(buffer.slice(0, 2)).join() === "208,207") throw new Error(t("it is in the old Excel format: save it as .xlsx"));
     let text;
     try { text = new TextDecoder("utf-8", { fatal: true }).decode(buffer); } catch { text = new TextDecoder("windows-1252").decode(buffer); } // as Excel may save it
     text = text.replace(/^\uFEFF/, "");
@@ -57,7 +58,7 @@ export async function readSheet(file) {
   const read = await unzip(buffer), parse = async (path) => { const text = await read(path); return text && new DOMParser().parseFromString(text, "text/xml"); };
   const all = (node, name) => [...(node?.getElementsByTagNameNS("*", name) || [])];
   const book = await parse("xl/workbook.xml"), links = await parse("xl/_rels/workbook.xml.rels");
-  if (!book) throw new Error("it is not a spreadsheet that can be read here: save it as .xlsx or .csv");
+  if (!book) throw new Error(t("it is not a spreadsheet that can be read here: save it as .xlsx or .csv"));
   const id = [...(all(book, "sheet")[0]?.attributes || [])].find((a) => a.localName === "id")?.value, target = all(links, "Relationship").find((r) => r.getAttribute("Id") === id)?.getAttribute("Target") || "worksheets/sheet1.xml";
   const words = (node) => all(node, "t").filter((t) => t.parentNode.localName !== "rPh").map((t) => t.textContent).join(""); // without the reading aids of Japanese
   const shared = all(await parse("xl/sharedStrings.xml"), "si").map(words), sheet = await parse(target.startsWith("/") ? target.slice(1) : `xl/${target}`);

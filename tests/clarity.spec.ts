@@ -62,7 +62,7 @@ test('as many titles as pictures go together, in order', async ({ page }) => {
 
 test('titles and pictures that do not even out are asked about', async ({ page }) => {
   let answer = false;
-  page.on('dialog', (d) => { expect(d.message()).toContain('3 titles without a picture and 2 pictures without a title'); return answer ? d.accept() : d.dismiss(); });
+  page.on('dialog', (d) => { expect(d.message()).toContain('Titles without a picture: 3. Pictures without a title: 2.'); return answer ? d.accept() : d.dismiss(); });
   await intake(page, 'Ann\nBea\nCleo', ['1.png', '2.png']);
   await expect(page.locator('#status')).toContainText('Nothing was made');
   await expect(page.locator('#works')).toHaveValue('Ann\nBea\nCleo');
@@ -91,7 +91,7 @@ test('a picture from Wikimedia fills in what is still empty, in the same step', 
   await expect(page.locator('#simple-title')).toHaveValue('The Garden');
   await expect(page.locator('#simple-artist')).toHaveValue('Ann Painter');
   await expect(page.locator('#simple-desc')).toHaveValue('Mine.');
-  await expect(page.locator('#toast')).toContainText('The title and the artist came from Wikimedia: check them.');
+  await expect(page.locator('#toast')).toContainText('These came from Wikimedia, check them: title, artist.');
   await page.waitForTimeout(500);
   await page.click('#undo-action');
   await expect(page.locator('.picture-row')).toHaveCount(0);

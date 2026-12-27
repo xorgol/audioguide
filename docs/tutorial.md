@@ -26,6 +26,8 @@ On the left is what visitors will see. On the right are the tools. The strip `Pi
 
 To see a finished guide first, press `Adoration of the Shepherds` or `The Ducal Garden` under `Not sure how it works?`. When you have looked around, `My guides › Start a new guide` brings back an empty page.
 
+The menus are in the language of your browser, if it is English, Italian, French, German or Spanish. To change it, press the button with two sliders at the top, `Settings`. This tutorial uses the English names.
+
 ## 2. Add the picture
 
 Press `Choose a picture` to take one from your device, or paste a link and press `Use link`. For this tutorial, paste:

@@ -1,6 +1,7 @@
 // The languages of a guide: which texts there are, what changed since they were translated, and adding translations made elsewhere.
 import { clipText, clipsFromTiming, makeClip, pushes, setClipEnd, setClipText, shiftClip, speechSeconds, timingFromClips } from "./narration.js?v=e651e604";
 import { TIME_KEYS, isSilence, mapTime, sentencesOf, timesIn } from "./player.js?v=ec3f8796";
+import { t } from "./i18n.js?v=84d87caf";
 import { LANGUAGE_NAMES } from "./shelf.js?v=49e34119";
 
 const copy = (v) => JSON.parse(JSON.stringify(v));
@@ -9,10 +10,10 @@ const round = (v) => Math.round(v * 100) / 100;
 // Every text of a language version that gets translated.
 export function textsOf(L) {
   return [
-    { kind: "title", what: "Title", text: L.title }, { kind: "artist", what: "Artist / Author", text: L.artist }, { kind: "description", what: "Description", text: L.description },
-    ...(L.textCues || []).map((c) => ({ kind: "cue", id: c.id, what: "Text on screen", start: c.start, text: c.text })),
-    ...(L.audioTracks || []).filter((t) => t.type === "tts" && !t.clip).map((t) => ({ kind: "track", id: t.id, what: "Voice synth", start: t.start, text: t.ttsText })),
-    ...clipsFromTiming(L.timing).sort((a, b) => a.start - b.start).map((c, i) => ({ kind: "clip", id: c.id, what: `Part ${i + 1}`, start: c.start, end: c.end, text: clipText(c) })),
+    { kind: "title", what: t("Title"), text: L.title }, { kind: "artist", what: t("Artist / Author"), text: L.artist }, { kind: "description", what: t("Description"), text: L.description },
+    ...(L.textCues || []).map((c) => ({ kind: "cue", id: c.id, what: t("Text on screen"), start: c.start, text: c.text })),
+    ...(L.audioTracks || []).filter((a) => a.type === "tts" && !a.clip).map((a) => ({ kind: "track", id: a.id, what: t("Voice synth"), start: a.start, text: a.ttsText })),
+    ...clipsFromTiming(L.timing).sort((a, b) => a.start - b.start).map((c, i) => ({ kind: "clip", id: c.id, what: t("Part {0}", i + 1), start: c.start, end: c.end, text: clipText(c) })),
   ].filter((item) => (item.text || "").trim());
 }
 
@@ -28,7 +29,7 @@ export function changesBetween(L, original) {
     out.push({ ...item, change: rec ? "changed" : "new", target: rec?.id, before: rec?.text, current: rec ? own(rec)?.text : undefined });
   });
   L.source.filter((rec) => rec.id && own(rec) && !now.some((i) => i.kind === rec.kind && i.id === rec.of))
-    .forEach((rec) => out.push({ kind: rec.kind, id: rec.of, target: rec.id, what: "Removed", change: "removed", text: rec.text, current: own(rec).text }));
+    .forEach((rec) => out.push({ kind: rec.kind, id: rec.of, target: rec.id, what: t("Removed"), change: "removed", text: rec.text, current: own(rec).text }));
   return out;
 }
 
@@ -175,7 +176,7 @@ export function addTranslations(saved, code, items) {
 // A cell is "todo", "changed" (the original is different now), "done", or "none" when there is nothing to translate.
 export function translationTable(works, codes) {
   const all = works.map(({ title, project }) => ({ title, id: project.id, ...versionsOf(project) })), from = new Set(all.map((w) => w.from));
-  const head = ["Work", "Text", from.size === 1 ? `Original: ${LANGUAGE_NAMES[[...from][0]] || [...from][0]}` : "Original", ...codes.map((c) => `${LANGUAGE_NAMES[c] || c} (${c})`), "Key"];
+  const head = [t("Work"), t("Text"), from.size === 1 ? t("Original: {0}", LANGUAGE_NAMES[[...from][0]] || [...from][0]) : t("Original"), ...codes.map((c) => `${LANGUAGE_NAMES[c] || c} (${c})`), "Key"];
   const rows = all.flatMap(({ title, id, from, original, others }) => textsOf(original).map((item) => {
     const cells = codes.map((code) => {
       const v = others[code];

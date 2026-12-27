@@ -28,7 +28,8 @@
         .tab-panel { display: none; flex-direction: column; }
         .tab-panel.active { display: flex; }
         .cue-card { background: #fff; border: 1px solid #ddd; border-radius: 0; padding: 8px; margin-bottom: 8px; font-size: 0.75rem; }
-        .cue-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: bold; }
+        .cue-card-head button { flex-shrink: 0; }
+        .cue-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: bold; }
         .cue-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
         .cue-grid label { font-size: 0.65rem; color: #666; }
         .cue-grid input, .cue-grid select { margin-bottom: 0; padding: 4px; font-size: 0.75rem; }
@@ -113,7 +114,7 @@
         .flow-tip { font-size: 0.75rem; line-height: 1.4; color: #555; margin: 10px 0; }
         #flow-langs { border: none; padding: 0; margin: 0; }
         #flow-langs legend { font-size: 0.8rem; font-weight: bold; margin-bottom: 6px; padding: 0; }
-        #flow-lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        #flow-lang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 6px; }
         #flow-lang-grid label { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 4px 8px; background: #fff; border: 1px solid #858585; border-radius: 0; font-weight: normal; font-size: 0.78rem; cursor: pointer; }
         #flow-lang-grid label:has(:checked) { border-color: var(--primary); background: var(--sand); font-weight: bold; }
         #flow-lang-grid input { width: auto; min-height: 0; margin: 0; }
@@ -195,19 +196,20 @@
         h2, h3 { font-size: 1rem; margin: 0 0 8px; }
         h2 { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
         #view-toggle { white-space: nowrap; }
-        .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+        .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
         .top-tools { display: flex; gap: 4px; }
+        #undo-action svg, #redo-action svg { display: none; }
         @media (max-width: 480px) { /* the name gets a line of its own, and the buttons the next */
-            .top-row { flex-wrap: wrap; }
+            #undo-action, #redo-action { font-size: 0 !important; } /* arrows: the words do not fit in every language */
+            #undo-action svg, #redo-action svg { display: block; margin: auto; }
             .top-row > div:first-child { flex: 1 0 100%; display: flex; align-items: center; gap: 10px; }
             .logo { height: 22px; margin: 0; }
             #saved-note { margin-left: auto; }
             .top-tools { flex: 1; }
             .top-tools button { flex: 1 0 auto; }
         }
-        @media (max-width: 350px) { .top-row { flex-wrap: wrap; } }
         @media (max-width: 420px) { .top-tools { gap: 3px; } .top-tools button { padding: 4px 5px !important; } }
-        @media (max-width: 370px) { .top-tools button { font-size: 0.66rem !important; padding: 4px !important; } }
+        @media (max-width: 370px) { .top-tools button:not(#undo-action, #redo-action) { font-size: 0.66rem !important; padding: 4px !important; } .top-tools button { padding: 4px !important; } }
         body.simple #timeline-pane, body.simple .tabs, body.simple .tab-panel, body:not(.simple) #simple-view, body:not(.simple) #simple-listen { display: none !important; }
         #control-pane.in-flow #simple-view, #control-pane.in-publish #simple-view, #control-pane.in-publish .tabs, #control-pane.in-publish .tab-panel, #control-pane.in-publish #lang-bar, #control-pane.in-publish .outside-flow { display: none !important; }
         body.simple #viewport-container { cursor: default; }
@@ -402,10 +404,11 @@
         <div class="top-row">
             <div><img class="logo" src="logo.svg" alt="E-MUSE" width="133" height="26"><h1>Audioguide Studio</h1><span id="saved-note" title="Kept in this browser"></span></div>
             <div class="top-tools">
-                <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="padding:4px 8px; font-size:0.72rem;">Undo</button>
-                <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="padding:4px 8px; font-size:0.72rem;">Redo</button>
+                <button id="undo-action" type="button" title="Undo (Ctrl+Z)" style="padding:4px 8px; font-size:0.72rem;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
+                <button id="redo-action" type="button" title="Redo (Ctrl+Y)" style="padding:4px 8px; font-size:0.72rem;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg>Redo</button>
                 <button id="view-toggle" type="button" style="padding:4px 8px; font-size:0.72rem;">Advanced</button>
                 <button id="my-guides" type="button" title="Open another guide, or start a new one" style="padding:4px 8px; font-size:0.72rem; white-space:nowrap;">My guides</button>
+                <button id="settings" type="button" title="Settings" aria-label="Settings" style="padding:4px 8px; display:inline-flex; align-items:center; justify-content:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
             </div>
         </div>
 
@@ -562,6 +565,8 @@
                     <button id="add-anno-layer" type="button" style="flex:1; background:#000; color:#fff; font-size:0.75rem;">+ Layer</button>
                     <button id="del-anno-layer" type="button" aria-label="Delete layer" style="flex:0 0 44px; background:#b91c1c; border-color:#b91c1c; color:#fff; padding:0;">×</button>
                 </div>
+                <label for="anno-layer-name">Name of this layer</label>
+                <input type="text" id="anno-layer-name" autocomplete="off">
                 <p class="hint"><span class="shortcut">Shortcut: <b>Ctrl+Z</b> Undo vertex. </span><b>Tap/Click</b> Art to set focus/add point.</p>
                 <label>Marker Type</label>
                 <select id="prop-type">
@@ -738,12 +743,13 @@
 
     <script type="module">
         import { LANGUAGE_NAMES, STORED_PREFIX, browserLanguage, fileDbRun, newFileId, newGuideId, shelfRun } from './shelf.js?v=49e34119';
-        import { changesBetween, inOriginal, moveTimes, originalLanguage, textsOf } from './translate.js?v=7167a8cc';
+        import { setUpSettings, t, tn, uiLanguage } from './i18n.js?v=84d87caf';
+        import { changesBetween, inOriginal, moveTimes, originalLanguage, textsOf } from './translate.js?v=e38291c0';
         import { collectSources, guidePage, mapSources } from './page.js?v=7d7778c4';
         import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, resolveSource, cueAt, focusView, marksOf, stateAt, effectOf, edgeLines, captionLines, captionAt, viewAt, subtitlesOnTop, mapTime, sentencesOf, timesIn, TIME_KEYS, hasShape, shapeAt, ShapeNodes, pickVoice, rankVoices, isOddVoice, speakText } from "./player.js?v=ec3f8796";
         import { newClipId, clipText, speechSeconds, makeClip, clipsFromTiming, timingFromClips, shiftClip, setClipEnd, setClipText, wordsOf, pushes, splitClip, splitClipAt } from "./narration.js?v=e651e604";
         import { playsEverywhere, readSound, toMp3 } from "./sound.js?v=7bef81a4";
-        import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=215e1397";
+        import { inOrderOfName, matchNames, recordingName, scriptPage, speechIn } from "./recordings.js?v=f3a78fd7";
 
         // Project text can come from imported files, so escape it before using it in innerHTML.
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -860,8 +866,8 @@
         const player = new Player({
             container: () => document.querySelector("#player"),
             audio: { // no sound yet: it comes with the guide, further down
-                title: document.getElementById('meta-title').value || 'Untitled',
-                artist: document.getElementById('meta-artist').value || 'Unknown Artist'
+                title: document.getElementById('meta-title').value || t('Untitled'),
+                artist: document.getElementById('meta-artist').value || t('Unknown Artist')
             }
         });
         window.player = player;
@@ -869,8 +875,8 @@
         const mixer = new TrackMixer(player, () => document.getElementById('meta-lang').value);
 
         function syncPlayerMetadata() {
-            const title = document.getElementById('meta-title').value || 'Untitled';
-            const artist = document.getElementById('meta-artist').value || 'Unknown Artist';
+            const title = document.getElementById('meta-title').value || t('Untitled');
+            const artist = document.getElementById('meta-artist').value || t('Unknown Artist');
             player.setMeta({ title, artist });
         }
         document.getElementById('meta-title').addEventListener('input', syncPlayerMetadata);
@@ -990,7 +996,7 @@
         document.getElementById('undo-point').onclick = () => { if (selectedIdx !== -1 && activeKeyframes[selectedIdx].points && activeKeyframes[selectedIdx].points.length > 0) { activeKeyframes[selectedIdx].points.pop(); render(); } };
         document.getElementById('clear-points').onclick = () => { if (selectedIdx !== -1) { activeKeyframes[selectedIdx].points = []; render(); } };
         document.getElementById('capture-3d-cam').onclick = () => {
-            if (activeMediaType !== 'model3d') return alert('Switch playhead to a 3D Model cue first.');
+            if (activeMediaType !== 'model3d') return alert(t('Switch playhead to a 3D Model cue first.'));
             const orbit = model3d.getCameraOrbit ? model3d.getCameraOrbit() : null;
             const tgt = model3d.getCameraTarget ? model3d.getCameraTarget() : null;
             const orbitStr = orbit ? `${orbit.theta.toFixed(3)}rad ${orbit.phi.toFixed(3)}rad ${orbit.radius.toFixed(3)}m` : model3d.getAttribute('camera-orbit') || '0deg 75deg 105%';
@@ -1067,11 +1073,23 @@
             annotationTracks.forEach((tr, idx) => {
                 const opt = document.createElement('option');
                 opt.value = idx;
-                opt.textContent = `${tr.name || `Annotation ${idx + 1}`} (${tr.keyframes.length})`;
+                opt.textContent = `${layerName(tr, idx)} (${tr.keyframes.length})`;
                 if (idx === activeAnnoIdx) opt.selected = true;
                 sel.appendChild(opt);
             });
+            const field = document.getElementById('anno-layer-name'), tr = annotationTracks[activeAnnoIdx];
+            field.placeholder = t('Annotation {0}', activeAnnoIdx + 1);
+            if (document.activeElement !== field) field.value = PLAIN_LAYER.test(tr.name) ? '' : tr.name;
         }
+        // A layer that nobody has named shows its number, in the language of the menus.
+        const PLAIN_LAYER = /^(Annotation \d+)?$/;
+        const layerName = (tr, idx) => (PLAIN_LAYER.test(tr.name || '') ? t('Annotation {0}', idx + 1) : tr.name);
+        document.getElementById('anno-layer-name').oninput = (e) => {
+            annotationTracks[activeAnnoIdx].name = e.target.value.trim() || `Annotation ${activeAnnoIdx + 1}`;
+            syncAnnoLayerUI();
+            renderTimeline();
+        };
+        document.getElementById('anno-layer-name').onblur = syncAnnoLayerUI;
 
         document.getElementById('anno-layer-select').onchange = (e) => {
             activeAnnoIdx = parseInt(e.target.value, 10) || 0;
@@ -1091,7 +1109,7 @@
         };
 
         document.getElementById('del-anno-layer').onclick = () => {
-            if (annotationTracks.length <= 1) return alert('At least one annotation layer is required.');
+            if (annotationTracks.length <= 1) return alert(t('At least one annotation layer is required.'));
             annotationTracks.splice(activeAnnoIdx, 1);
             activeAnnoIdx = Math.max(0, activeAnnoIdx - 1);
             activeKeyframes = annotationTracks[activeAnnoIdx].keyframes;
@@ -1217,7 +1235,7 @@
             const i = order.findIndex((c, n) => time <= c.end && !(order[n + 1] && time >= order[n + 1].start));
             if (i === -1) return '';
             const text = clipText(order[i]);
-            return `<p class="kf-sentence">${time < order[i].start ? 'Before' : 'With'} clip ${i + 1}: “${esc(text.length > 45 ? text.slice(0, 44) + '…' : text)}”</p>`;
+            return `<p class="kf-sentence">${time < order[i].start ? t('Before clip {0}:', i + 1) : t('With clip {0}:', i + 1)} “${esc(text.length > 45 ? text.slice(0, 44) + '…' : text)}”</p>`;
         }
 
         function render() {
@@ -1230,12 +1248,12 @@
                 
                 const grid = document.createElement('div'); grid.className = 'kf-grid';
                 grid.innerHTML = `
-                    <div><label>Time</label><input type="number" step="0.1" value="${esc(kf.time)}"></div>
-                    <div><label>Zoom</label><input type="number" step="0.1" value="${esc(kf.zoom)}"></div>
-                    <div><label>Ease</label><select><option value="linear" ${kf.easing==='linear'?'selected':''}>Lin</option><option value="ease-in" ${kf.easing==='ease-in'?'selected':''}>In</option><option value="ease-out" ${kf.easing==='ease-out'?'selected':''}>Out</option></select></div>
+                    <div><label>${t('Time')}</label><input type="number" step="0.1" value="${esc(kf.time)}"></div>
+                    <div><label>${t('Zoom')}</label><input type="number" step="0.1" value="${esc(kf.zoom)}"></div>
+                    <div><label>${t('Ease')}</label><select><option value="linear" ${kf.easing==='linear'?'selected':''}>${t('Lin')}</option><option value="ease-in" ${kf.easing==='ease-in'?'selected':''}>${t('In')}</option><option value="ease-out" ${kf.easing==='ease-out'?'selected':''}>${t('Out')}</option></select></div>
                     <div><label>X%</label><input type="number" step="1" value="${esc(kf.x)}"></div>
                     <div><label>Y%</label><input type="number" step="1" value="${esc(kf.y)}"></div>
-                    <div><label>Type</label><span style="font-size:0.55rem; color:var(--primary); font-weight:bold">${esc(kf.type)}</span></div>
+                    <div><label>${t('Type')}</label><span style="font-size:0.55rem; color:var(--primary); font-weight:bold">${esc(kf.type)}</span></div>
                     ${sentenceAt(kf.time)}
                 `;
                 const inps = grid.querySelectorAll('input, select');
@@ -1247,11 +1265,11 @@
 
                 const del = document.createElement('button'); del.textContent = '×'; del.style.cssText = 'background:#b91c1c; border-color:#b91c1c; color:#fff; min-width:34px; min-height:34px; padding:0; flex:none';
                 del.onclick = (e) => { e.stopPropagation(); activeKeyframes.splice(i,1); selectedIdx=-1; render(); };
-                del.setAttribute('aria-label', `Delete keyframe at ${kf.time}s`);
+                del.setAttribute('aria-label', t`Delete keyframe at ${kf.time}s`);
                 linkLabels(grid);
                 if (kf.also) { // made in the simple view
                     const also = document.createElement('button');
-                    also.type = 'button'; also.textContent = 'Remove second spot'; also.style.cssText = 'grid-column:1 / -1; font-size:0.75rem; ';
+                    also.type = 'button'; also.textContent = t('Remove second spot'); also.style.cssText = 'grid-column:1 / -1; font-size:0.75rem; ';
                     also.onclick = (e) => { e.stopPropagation(); delete kf.also; render(); };
                     grid.appendChild(also);
                 }
@@ -1269,9 +1287,9 @@
         const emptyHint = document.getElementById('empty-hint');
         const mediaErrBanner = document.getElementById('media-error-banner');
         const mediaProblems = { // shown while a file that did not load is on screen
-            image: 'This picture did not load. Paste the address of the image file itself (often ending in .jpg or .png), a Wikipedia file page, or use the File button to upload it.',
-            video: 'This video did not load. Paste the address of the video file itself (often ending in .mp4), or use the File button to upload it.',
-            model3d: '3D model failed to load. The host may block CORS — use raw.githubusercontent.com, a CORS-enabled host, or upload the .glb file locally.'
+            image: t('This picture did not load. Paste the address of the image file itself (often ending in .jpg or .png), a Wikipedia file page, or use the File button to upload it.'),
+            video: t('This video did not load. Paste the address of the video file itself (often ending in .mp4), or use the File button to upload it.'),
+            model3d: t('3D model failed to load. The host may block CORS — use raw.githubusercontent.com, a CORS-enabled host, or upload the .glb file locally.')
         };
         const mediaEls = { image: bg, video: bgVid, model3d };
         const brokenMedia = { image: null, video: null, model3d: null }; // the src that failed, per type
@@ -1420,23 +1438,23 @@
                 card.className = 'cue-card';
                 card.innerHTML = `
                     <div class="cue-card-head">
-                        <span>${esc(cue.type).toUpperCase()}: ${esc(cue.label || 'Untitled')}</span>
+                        <span>${esc(cue.type).toUpperCase()}: ${esc(cue.label || t('Untitled'))}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="cue-jump" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
-                            <button type="button" class="cue-file" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
-                            <button type="button" class="cue-del" aria-label="Delete cue" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="cue-jump" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">${t('Preview')}</button>
+                            <button type="button" class="cue-file" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">${t('File')}</button>
+                            <button type="button" class="cue-del" aria-label="${t('Delete cue')}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
                     <div class="cue-grid">
-                        <div><label>Label</label><input type="text" class="c-label" value="${esc(cue.label)}"></div>
-                        <div><label>Type</label><select class="c-type"><option value="image" ${cue.type==='image'?'selected':''}>Image</option><option value="video" ${cue.type==='video'?'selected':''}>Video</option><option value="model3d" ${cue.type==='model3d'?'selected':''}>3D Model</option></select></div>
-                        <div><label>Start (s)</label><input type="number" step="0.1" class="c-start" value="${esc(cue.start ?? 0)}"></div>
-                        <div><label>End (s)</label><input type="number" step="0.1" class="c-end" value="${esc(cue.end ?? 60)}"></div>
+                        <div><label>${t('Label')}</label><input type="text" class="c-label" value="${esc(cue.label)}"></div>
+                        <div><label>${t('Type')}</label><select class="c-type"><option value="image" ${cue.type==='image'?'selected':''}>${t('Image')}</option><option value="video" ${cue.type==='video'?'selected':''}>${t('Video')}</option><option value="model3d" ${cue.type==='model3d'?'selected':''}>${t('3D Model')}</option></select></div>
+                        <div><label>${t('Start (s)')}</label><input type="number" step="0.1" class="c-start" value="${esc(cue.start ?? 0)}"></div>
+                        <div><label>${t('End (s)')}</label><input type="number" step="0.1" class="c-end" value="${esc(cue.end ?? 60)}"></div>
                     </div>
-                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Source URL / Filename</label><input type="text" class="c-src" value="${esc(cue.src)}" placeholder="image.jpg, clip.mp4, model.glb"></div>
-                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Credit, shown to visitors</label><input type="text" class="c-credit" value="${esc(cue.credit)}" placeholder="Photographer, licence"></div>
-                    ${cue.type === 'video' ? `<label class="inline-check"><input type="checkbox" class="c-muted" ${cue.muted !== false ? 'checked' : ''}> Mute video</label>` : ''}
-                    ${cue.type === 'model3d' ? `<label class="inline-check"><input type="checkbox" class="c-rot" ${cue.autoRotate !== false ? 'checked' : ''}> Auto-rotate 3D model</label>` : ''}
+                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">${t('Source URL / Filename')}</label><input type="text" class="c-src" value="${esc(cue.src)}" placeholder="${t('image.jpg, clip.mp4, model.glb')}"></div>
+                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">${t('Credit, shown to visitors')}</label><input type="text" class="c-credit" value="${esc(cue.credit)}" placeholder="${t('Photographer, licence')}"></div>
+                    ${cue.type === 'video' ? `<label class="inline-check"><input type="checkbox" class="c-muted" ${cue.muted !== false ? 'checked' : ''}> ${t('Mute video')}</label>` : ''}
+                    ${cue.type === 'model3d' ? `<label class="inline-check"><input type="checkbox" class="c-rot" ${cue.autoRotate !== false ? 'checked' : ''}> ${t('Auto-rotate 3D model')}</label>` : ''}
                 `;
                 card.querySelector('.c-label').onchange = e => { cue.label = e.target.value; renderMediaCues(); };
                 card.querySelector('.c-type').onchange = e => { cue.type = e.target.value; activeCueKey = ''; renderMediaCues(); };
@@ -1455,7 +1473,7 @@
                     mediaPicker.accept = cue.type === 'image' ? 'image/*' : cue.type === 'video' ? 'video/*' : '.glb,.gltf';
                     mediaPicker.click();
                 };
-                card.querySelector('.cue-del').onclick = () => { mediaCues.splice(i, 1); activeCueKey = ''; renderMediaCues(); sayDeleted('Picture or video'); };
+                card.querySelector('.cue-del').onclick = () => { mediaCues.splice(i, 1); activeCueKey = ''; renderMediaCues(); sayDeleted(t('Deleted.')); };
                 linkLabels(card);
                 mediaList.appendChild(card);
             });
@@ -1475,8 +1493,8 @@
         };
 
         function addMediaCue(type) {
-            const t = parseFloat((player.currentTime || 0).toFixed(1));
-            mediaCues.push({ id: `cue-${Date.now()}`, type, label: `New ${type}`, src: '', start: t, end: t + 15, muted: true, autoRotate: true });
+            const now = parseFloat((player.currentTime || 0).toFixed(1));
+            mediaCues.push({ id: `cue-${Date.now()}`, type, label: type === 'image' ? t('New image') : type === 'video' ? t('New video') : t('New 3D model'), src: '', start: now, end: now + 15, muted: true, autoRotate: true });
             renderMediaCues();
         }
         document.getElementById('add-media-img').onclick = () => addMediaCue('image');
@@ -1504,7 +1522,7 @@
             if (told.length) {
                 syncPlayerMetadata();
                 renderSimple();
-                sayInToast(`The ${told.map(([name]) => name).join(' and the ').replace(/ and the (?=.* and the )/, ', the ')} came from Wikimedia: check ${told.length > 1 ? 'them' : 'it'}.`);
+                sayInToast(t('These came from Wikimedia, check them: {0}.', told.map(([name]) => ({ title: t('title'), artist: t('artist'), description: t('description') })[name]).join(', ')));
             }
         }
         const findCredits = () => Promise.all(mediaCues.map(findCredit));
@@ -1551,19 +1569,19 @@
             box.className = 'shape';
             box.open = openShapes.has(tr.id);
             box.ontoggle = () => { if (box.open) openShapes.add(tr.id); else openShapes.delete(tr.id); };
-            const fields = [['time', 'Time (s)', 0.1, 0, 36000], ['gain', 'Gain (dB)', 1, -60, 12], ...(spatial ? [['x', 'Right (m)', 0.5, -20, 20], ['y', 'Front (m)', 0.5, -20, 20], ['z', 'Up (m)', 0.5, -20, 20]] : [])];
+            const fields = [['time', t('Time (s)'), 0.1, 0, 36000], ['gain', t('Gain (dB)'), 1, -60, 12], ...(spatial ? [['x', t('Right (m)'), 0.5, -20, 20], ['y', t('Front (m)'), 0.5, -20, 20], ['z', t('Up (m)'), 0.5, -20, 20]] : [])];
             const rows = keys.length ? keys : spatial ? [null] : []; // null: the place of a track without keyframes
             const cell = (kf, row, [key, label, step, min, max]) => {
                 if (!kf && !POS_KEYS.includes(key)) return '<td>–</td>';
                 const value = key === 'gain' ? toDb(kf.gain ?? 1) : key === 'time' ? kf.time : shapeAt(kf ? { keyframes: [kf] } : tr, 0)[key];
-                return `<td><input type="number" step="${step}" min="${min}" max="${max}" data-row="${row}" data-key="${key}" value="${esc(value)}" aria-label="${label}, ${kf ? `keyframe ${row + 1}` : 'whole track'}, ${esc(name)}"></td>`;
+                return `<td><input type="number" step="${step}" min="${min}" max="${max}" data-row="${row}" data-key="${key}" value="${esc(value)}" aria-label="${label}, ${kf ? t('keyframe {0}', row + 1) : t('whole track')}, ${esc(name)}"></td>`;
             };
-            box.innerHTML = `<summary>Volume and position over time${keys.length ? ` (${keys.length})` : spatial ? ' (placed)' : ''}</summary>
-                ${speech ? '<p class="hint">The device voice takes the volume it has when it starts, and cannot be placed in space.</p>' : `<label class="inline-check"><input type="checkbox" class="sh-spatial" ${spatial ? 'checked' : ''}> Place in space (best with headphones)</label>`}
-                ${!speech && hasShape(tr) && !isSilence(tr.src) && mixer.canShape(tr.src) === false ? '<p class="hint sh-blocked">The site this file is on only allows plain playback: it can get quieter, but not louder or placed in space. Upload the file instead.</p>' : ''}
-                ${spatial ? '<svg class="sh-pad" viewBox="-6 -6 12 12" role="img" aria-label="Seen from above: you are in the middle, looking up the page"></svg><p class="hint">Seen from above, you in the middle, facing up. Drag to move the sound; further away is quieter.</p>' : ''}
-                ${rows.length ? `<table><thead><tr>${fields.map(f => `<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((kf, row) => `<tr data-row="${row}">${fields.map(f => cell(kf, row, f)).join('')}<td>${kf ? `<button type="button" class="sh-del" data-row="${row}" aria-label="Delete keyframe ${row + 1}, ${esc(name)}">×</button>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
-                <button type="button" class="sh-add">+ Keyframe at playhead</button>`;
+            box.innerHTML = `<summary>${t('Volume and position over time')}${keys.length ? ` (${keys.length})` : spatial ? ` ${t('(placed)')}` : ''}</summary>
+                ${speech ? `<p class="hint">${t('The device voice takes the volume it has when it starts, and cannot be placed in space.')}</p>` : `<label class="inline-check"><input type="checkbox" class="sh-spatial" ${spatial ? 'checked' : ''}> ${t('Place in space (best with headphones)')}</label>`}
+                ${!speech && hasShape(tr) && !isSilence(tr.src) && mixer.canShape(tr.src) === false ? `<p class="hint sh-blocked">${t('The site this file is on only allows plain playback: it can get quieter, but not louder or placed in space. Upload the file instead.')}</p>` : ''}
+                ${spatial ? `<svg class="sh-pad" viewBox="-6 -6 12 12" role="img" aria-label="${t('Seen from above: you are in the middle, looking up the page')}"></svg><p class="hint">${t('Seen from above, you in the middle, facing up. Drag to move the sound; further away is quieter.')}</p>` : ''}
+                ${rows.length ? `<table><thead><tr>${fields.map(f => `<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((kf, row) => `<tr data-row="${row}">${fields.map(f => cell(kf, row, f)).join('')}<td>${kf ? `<button type="button" class="sh-del" data-row="${row}" aria-label="${t('Delete keyframe {0}, {1}', row + 1, esc(name))}">×</button>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+                <button type="button" class="sh-add">${t('+ Keyframe at playhead')}</button>`;
             const redraw = () => { renderAudioTracks(); };
             const mark = () => box.querySelectorAll('tbody tr').forEach(r => r.classList.toggle('selected', !!selectedSoundKf && keys[r.dataset.row] === selectedSoundKf));
             mark();
@@ -1633,19 +1651,19 @@
                 card.className = 'cue-card';
                 card.innerHTML = `
                     <div class="cue-card-head">
-                        <span>Track ${n}: ${esc(silent ? 'No main recording' : tr.name || 'Audio')}</span>
+                        <span>${t`Track ${n}`}: ${esc(silent ? t('No main recording') : tr.name || t('Audio'))}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="tr-file" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">File</button>
-                            ${!silent ? '<button type="button" class="tr-del" aria-label="Delete track" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>' : ''}
+                            <button type="button" class="tr-file" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">${t('File')}</button>
+                            ${!silent ? `<button type="button" class="tr-del" aria-label="${t('Delete track')}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>` : ''}
                         </div>
                     </div>
                     <div class="cue-grid">
-                        <div><label>Name</label><input type="text" class="t-name" value="${esc(tr.name)}"></div>
-                        <div><label>${silent ? 'Narration volume' : 'Volume'} (0-1)</label><input type="number" step="0.1" min="0" max="1" class="t-vol" value="${esc(tr.volume ?? 1)}"></div>
-                        ${i > 0 ? `<div><label>Start (s)</label><input type="number" step="0.1" min="0" class="t-start" value="${esc(tr.start ?? 0)}"></div>
-                        <div><label>Trim Start (s)</label><input type="number" step="0.1" min="0" class="t-trim" value="${esc(tr.trimStart ?? 0)}"></div>` : ''}
+                        <div><label>${t('Name')}</label><input type="text" class="t-name" value="${esc(tr.name)}"></div>
+                        <div><label>${silent ? t('Narration volume (0-1)') : t('Volume (0-1)')}</label><input type="number" step="0.1" min="0" max="1" class="t-vol" value="${esc(tr.volume ?? 1)}"></div>
+                        ${i > 0 ? `<div><label>${t('Start (s)')}</label><input type="number" step="0.1" min="0" class="t-start" value="${esc(tr.start ?? 0)}"></div>
+                        <div><label>${t('Trim Start (s)')}</label><input type="number" step="0.1" min="0" class="t-trim" value="${esc(tr.trimStart ?? 0)}"></div>` : ''}
                     </div>
-                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">Audio Source URL / File</label><input type="text" class="t-src" value="${esc(silent ? '' : tr.src)}" placeholder="narration.mp3"></div>
+                    <div style="margin-top:6px;"><label style="font-size:0.65rem;color:#666;">${t('Audio Source URL / File')}</label><input type="text" class="t-src" value="${esc(silent ? '' : tr.src)}" placeholder="${t('narration.mp3')}"></div>
                 `;
                 card.querySelector('.t-name').onchange = e => { tr.name = e.target.value; renderAudioTracks(); };
                 card.querySelector('.t-vol').oninput = e => { tr.volume = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0)); if (silent) audioTracks.forEach(t => { if (t.clip) t.volume = tr.volume; }); };
@@ -1665,7 +1683,7 @@
                     // The first track is the clock: without a recording it runs in silence.
                     if (i === 0) Object.assign(tr, { src: 'silence:30', name: 'Main Narration', el: null, keyframes: undefined, spatial: undefined, pos: undefined }); else audioTracks.splice(i, 1);
                     renderAudioTracks(); renderClips();
-                    sayDeleted('Sound');
+                    sayDeleted(t('Sound deleted.'));
                 };
                 linkLabels(card);
                 card.appendChild(shapeEditor(tr, silent ? 'narration' : tr.name || `track ${n}`));
@@ -1688,7 +1706,7 @@
         };
 
         document.getElementById('add-audio-track').onclick = () => {
-            audioTracks.push({ id: `track-${Date.now()}`, name: `Clip ${audioTracks.length + 1}`, src: '', start: parseFloat((player.currentTime || 0).toFixed(1)), trimStart: 0, duration: 0, volume: 0.8, el: null });
+            audioTracks.push({ id: `track-${Date.now()}`, name: t`Clip ${audioTracks.length + 1}`, src: '', start: parseFloat((player.currentTime || 0).toFixed(1)), trimStart: 0, duration: 0, volume: 0.8, el: null });
             renderAudioTracks();
         };
 
@@ -1714,7 +1732,7 @@
 
         document.getElementById('mix-export-wav').onclick = async () => {
             const valid = audioTracks.map((t, i) => i === 0 ? { ...t, start: 0, trimStart: 0 } : t).filter(t => t.src);
-            if (valid.length === 0) return alert('Add at least one audio source!');
+            if (valid.length === 0) return alert(t('Add at least one audio source!'));
             try {
                 const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
                 const buffers = new Map(); // clips of one recording share it
@@ -1743,9 +1761,9 @@
                 a.download = 'audioguide-mix.wav';
                 a.click();
                 tempCtx.close();
-                if (audioTracks.some(t => t.type === 'tts')) alert('Text read by the device voice is not in the WAV file: browsers cannot record it.');
+                if (audioTracks.some(t => t.type === 'tts')) alert(t('Text read by the device voice is not in the WAV file: browsers cannot record it.'));
             } catch (err) {
-                alert('Could not mix audio (check CORS or audio format): ' + err.message);
+                alert(t('Could not mix audio (check CORS or audio format): {0}', err.message));
             }
         };
 
@@ -1768,7 +1786,7 @@
             fileIdByUrl.set(url, id);
             fileUrlById.set(id, url);
             fileDbRun('readwrite', store => store.put({ blob, savedAt: Date.now() }, id)).catch(() => {
-                setSaveProblem('file', 'An uploaded file could not be stored in this browser. Use Export Project before closing the page.');
+                setSaveProblem('file', t('An uploaded file could not be stored in this browser. Use Export Project before closing the page.'));
             });
             return url;
         }
@@ -1808,7 +1826,7 @@
                 fileIdByUrl.set(url, id);
                 fileUrlById.set(id, url);
             }
-            if (missing) setSaveProblem('file', `${missing} uploaded file(s) could not be restored. Please add them again.`);
+            if (missing) setSaveProblem('file', t`${missing} uploaded file(s) could not be restored. Please add them again.`);
             // The files of the other guides stay. If they cannot be known, nothing is deleted.
             let others;
             try { others = await shelfRun('readonly', store => store.getAll()); } catch (_) { return; }
@@ -1874,17 +1892,17 @@
             const here = projectLanguages ? activeLang : codes[0], off = langBusy || flow ? 'disabled' : '';
             const changes = Object.fromEntries(codes.map(c => [c, changesFor(c).length]));
             const isOriginal = (c) => codes.some(o => projectLanguages?.[o].from === c);
-            setHtml(langChips, codes.map(c => `<button type="button" id="lang-chip-${esc(c)}" data-lang="${esc(c)}" aria-pressed="${c === here}" ${off}>${esc(languageName(c))}${isOriginal(c) ? ' (original)' : ''}${changes[c] ? `<span class="badge">${changes[c]} to update</span>` : ''}</button>`).join('')
-                + `<button type="button" id="lang-add" ${off}>+ Add language</button>`);
+            setHtml(langChips, codes.map(c => `<button type="button" id="lang-chip-${esc(c)}" data-lang="${esc(c)}" aria-pressed="${c === here}" ${off}>${esc(languageName(c))}${isOriginal(c) ? ` ${t('(original)')}` : ''}${changes[c] ? `<span class="badge">${t('{0} to update', changes[c])}</span>` : ''}</button>`).join('')
+                + `<button type="button" id="lang-add" ${off}>${t('+ Add language')}</button>`);
             const from = projectLanguages?.[here]?.from, tracked = from && projectLanguages[from];
             const name = `<b>${esc(languageName(here))}</b>`;
-            const remove = codes.length > 1 && here ? `<button type="button" id="lang-remove" ${off}>Remove</button>` : '';
+            const remove = codes.length > 1 && here ? `<button type="button" id="lang-remove" ${off}>${t('Remove')}</button>` : '';
             langNote.classList.toggle('stale', !!changes[here]);
-            setHtml(langNote, codes.length === 1 ? `Write the guide in ${name} first, then add other languages.`
-                : !here ? 'Choose the version to edit.'
-                : changes[here] ? `You are editing ${name}. ${esc(languageName(from))} has changed since it was translated. <button type="button" id="lang-update" ${off}>Update ${changes[here]} ${changes[here] === 1 ? 'text' : 'texts'}</button>${remove}`
-                : tracked ? `You are editing ${name}, translated from ${esc(languageName(from))} and up to date. ${remove}`
-                : `You are editing ${name}. Its texts and voices are its own; pictures and effects are shared by all languages. ${remove}`);
+            setHtml(langNote, codes.length === 1 ? t`Write the guide in ${name} first, then add other languages.`
+                : !here ? t('Choose the version to edit.')
+                : changes[here] ? `${t('You are editing {0}. {1} has changed since it was translated.', name, esc(languageName(from)))} <button type="button" id="lang-update" ${off}>${tn(changes[here], 'Update {0} text', 'Update {0} texts')}</button>${remove}`
+                : tracked ? `${t('You are editing {0}, translated from {1} and up to date.', name, esc(languageName(from)))} ${remove}`
+                : `${t('You are editing {0}. Its texts and voices are its own; pictures and effects are shared by all languages.', name)} ${remove}`);
             document.getElementById('meta-lang').disabled = langBusy;
             renderSimple();
         }
@@ -2033,7 +2051,7 @@
                 textCues,
                 timing: timingFromClips(clips),
                 languages: activeLang ? { ...projectLanguages, [activeLang]: currentVariant() } : projectLanguages,
-                annotations: annotationTracks.filter(a => a.keyframes.length > 0).map(a => ({ name: a.name, keyframes: a.keyframes }))
+                annotations: annotationTracks.filter(a => a.keyframes.length > 0 || !PLAIN_LAYER.test(a.name)).map(a => ({ name: a.name, keyframes: a.keyframes }))
             };
         }
 
@@ -2045,14 +2063,14 @@
             try {
                 localStorage.setItem(AUTOSAVE_KEY, snap);
                 setSaveProblem('autosave', '');
-                el('saved-note').textContent = 'Saved ✓';
+                el('saved-note').textContent = t('Saved ✓');
             } catch (_) {
-                setSaveProblem('autosave', 'Autosave failed: browser storage is full or blocked. Use Export Project to keep your work.');
-                el('saved-note').textContent = 'Not saved';
+                setSaveProblem('autosave', t('Autosave failed: browser storage is full or blocked. Use Export Project to keep your work.'));
+                el('saved-note').textContent = t('Not saved');
             }
         }
         // While typing. The note itself is not read out: only problems are.
-        document.getElementById('control-pane').addEventListener('input', () => { if (!saveProblems.autosave) el('saved-note').textContent = 'Saving…'; });
+        document.getElementById('control-pane').addEventListener('input', () => { if (!saveProblems.autosave) el('saved-note').textContent = t('Saving…'); });
 
         // Says what was deleted, with a way back. It leaves after a while, or at the next change, which Undo would take back instead.
         let toastTimer = 0;
@@ -2065,12 +2083,12 @@
             const later = () => { toastTimer = setTimeout(() => (el('toast').matches(':hover, :focus-within') ? later() : hideToast()), 10000); };
             later();
         }
-        const sayDeleted = (what) => sayWithUndo(`${what} deleted.`);
+        const sayDeleted = (words) => sayWithUndo(words);
         function sayWithUndo(text) {
             saveSnapshot();
             const undo = document.createElement('button');
             undo.type = 'button';
-            undo.textContent = 'Undo';
+            undo.textContent = t('Undo');
             undo.onclick = () => { undoAction(); el('undo-action').focus(); };
             sayInToast(text, undo);
         }
@@ -2088,7 +2106,7 @@
             if (!autosaveReady || isRestoringHistory) return;
             fitSilence();
             let snap = serializeProject();
-            if (historyIdx >= 0 && historyStack[historyIdx] === snap) { if (!saveProblems.autosave) el('saved-note').textContent = 'Saved ✓'; return; }
+            if (historyIdx >= 0 && historyStack[historyIdx] === snap) { if (!saveProblems.autosave) el('saved-note').textContent = t('Saved ✓'); return; }
             hideToast();
             if (isDemo(guideId) && historyIdx >= 0 && historyStack[historyIdx].startsWith(`{"version":1,"id":"${guideId}"`)) { // changed: now it is the user's own
                 guideId = newGuideId();
@@ -2135,23 +2153,23 @@
         }
         function undoAction() {
             saveSnapshot();
-            if (historyIdx <= 0) return sayUndo('Nothing to undo.');
+            if (historyIdx <= 0) return sayUndo(t('Nothing to undo.'));
             historyIdx--;
             applySnapshot(historyStack[historyIdx]);
-            sayUndo('Undone.');
+            sayUndo(t('Undone.'));
         }
         function redoAction() {
             saveSnapshot();
-            if (historyIdx >= historyStack.length - 1) return sayUndo('Nothing to redo.');
+            if (historyIdx >= historyStack.length - 1) return sayUndo(t('Nothing to redo.'));
             historyIdx++;
             applySnapshot(historyStack[historyIdx]);
-            sayUndo('Redone.');
+            sayUndo(t('Redone.'));
         }
         document.getElementById('undo-action').onclick = undoAction;
         document.getElementById('redo-action').onclick = redoAction;
         async function newGuide() {
             saveSnapshot();
-            if (hasContent() && !await shelved && !confirm('This browser cannot keep more than one guide. Export this one first, or it is lost. Start a new one anyway?')) return;
+            if (hasContent() && !await shelved && !confirm(t('This browser cannot keep more than one guide. Export this one first, or it is lost. Start a new one anyway?'))) return;
             startBlank();
             saveSnapshot();
             closeGuides();
@@ -2162,7 +2180,7 @@
             saveSnapshot();
             const rec = await shelfRun('readonly', store => store.get(id));
             if (!rec) return false;
-            if (hasContent() && !await shelved && !confirm('This browser could not keep the guide you are editing. Export it first, or it is lost. Open the other one anyway?')) return true;
+            if (hasContent() && !await shelved && !confirm(t('This browser could not keep the guide you are editing. Export it first, or it is lost. Open the other one anyway?'))) return true;
             setSaveProblem('file', '');
             await restoreStoredFiles(rec.snap);
             showGuide(parseSnapshot(rec.snap));
@@ -2178,7 +2196,7 @@
         // A guide from a file, a link or a tour. If it is one of those kept here, ask before replacing it.
         async function bringIn(project) {
             const mine = project.id && await shelfRun('readonly', store => store.get(project.id)).catch(() => null);
-            if (mine && !confirm(`“${mine.title || 'Untitled'}” is already in My guides, last changed here on ${new Date(mine.savedAt).toLocaleString()}. Replace it with this version?`)) return;
+            if (mine && !confirm(t('“{0}” is already in My guides, last changed here on {1}. Replace it with this version?', mine.title || t('Untitled'), new Date(mine.savedAt).toLocaleString(uiLanguage)))) return;
             saveSnapshot();
             await shelved;
             showGuide(await adoptDataUrls(project));
@@ -2210,7 +2228,7 @@
 
         async function blobToDataUrl(url) {
             const res = await fetch(url);
-            if (!res.ok) throw new Error(`could not read ${url}`);
+            if (!res.ok) throw new Error(t`could not read ${url}`);
             const blob = await res.blob();
             return new Promise((resolve, reject) => {
                 const r = new FileReader();
@@ -2254,18 +2272,18 @@
         document.getElementById('edit-link').onclick = async () => {
             const project = buildProject();
             const { found, names } = collectSources(project, src => isLocalUpload(src) || src.startsWith('data:'));
-            if (found.length) return alert(`A link has no room for files stored on this device (${[...new Set(found.map(f => names[f]))].slice(0, 4).join(', ')}). Use Export Project instead.`);
+            if (found.length) return alert(t`A link has no room for files stored on this device (${[...new Set(found.map(f => names[f]))].slice(0, 4).join(', ')}). Use Export Project instead.`);
             const url = new URL('editor.html', location.href);
             url.hash = `edit=${await packProject(project)}`;
-            if (url.href.length > 60000) return alert('This project is too long for a link. Use Export Project instead.');
+            if (url.href.length > 60000) return alert(t('This project is too long for a link. Use Export Project instead.'));
             if (onTouch() && navigator.share) {
                 try { return await navigator.share({ url: url.href }); }
                 catch (err) { if (err.name === 'AbortError') return; }
             }
             try {
                 await navigator.clipboard.writeText(url.href);
-                alert('Edit link copied. Open it on the other device to continue there. It holds the project as it is now: changes made later need a new link.');
-            } catch (_) { prompt('Copy this link:', url.href); }
+                alert(t('Edit link copied. Open it on the other device to continue there. It holds the project as it is now: changes made later need a new link.'));
+            } catch (_) { prompt(t('Copy this link:'), url.href); }
         };
         const hasContent = () => mediaCues.length + textCues.length + clips.length + activeKeyframes.length > 0;
         async function openEditLink() {
@@ -2274,7 +2292,7 @@
             history.replaceState(null, '', location.pathname + location.search); // so that a reload keeps the work done since
             let project;
             try { project = await unpackProject(packed); if (!project || typeof project !== 'object') throw new Error(); }
-            catch (_) { return alert('This edit link is damaged or incomplete. Copy it again on the other device.'); }
+            catch (_) { return alert(t('This edit link is damaged or incomplete. Copy it again on the other device.')); }
             await bringIn(project);
         }
         // From the tour page: #new starts a guide, #stop=… opens one that is in the tour.
@@ -2285,7 +2303,7 @@
             if (!stop) return newGuide();
             try {
                 await openStop(decodeURIComponent(stop[1]));
-            } catch (_) { alert('This guide could not be opened from the tour.'); }
+            } catch (_) { alert(t('This guide could not be opened from the tour.')); }
         }
         // A work of the tour: its guide in this browser, else the page that was put in the tour.
         async function openStop(slug) {
@@ -2308,7 +2326,7 @@
             el('series-bar').classList.toggle('hidden', !series);
             el('publish-next').classList.toggle('hidden', !stops[at + 1] || at < 0);
             if (!series) return;
-            el('series-where').textContent = `Work ${at + 1} of ${stops.length}${info.title ? ` in “${info.title}”` : ' in the tour'}${stops[at].draft ? '. Not in the tour yet: press Publish when it is ready.' : ''}`;
+            el('series-where').textContent = (info.title ? t('Work {0} of {1} in “{2}”', at + 1, stops.length, info.title) : t('Work {0} of {1} in the tour', at + 1, stops.length)) + (stops[at].draft ? t('. Not in the tour yet: press Publish when it is ready.') : '');
             el('series-prev').disabled = !at;
             el('series-next').disabled = at === stops.length - 1;
             if (clips.length || annotationTracks[0].keyframes.length) return;
@@ -2329,7 +2347,7 @@
         async function goToWork(by) {
             const stop = series?.stops[series.at + by];
             if (!stop) return;
-            try { await openStop(stop.slug); } catch (_) { return alert(`“${stop.title}” could not be opened.`); }
+            try { await openStop(stop.slug); } catch (_) { return alert(t`“${stop.title}” could not be opened.`); }
             pane.scrollTop = 0;
         }
         // The project inside a downloaded guide, with the files it carries. What was a link stays a link.
@@ -2347,7 +2365,7 @@
             return { data, failed };
         }
         const warnMissing = (failed, names) => {
-            if (failed.length) alert('These files could not be included, please add them again: ' + failed.map(f => names[f] || f).join(', '));
+            if (failed.length) alert(t('These files could not be included, please add them again: {0}', failed.map(f => names[f] || f).join(', ')));
         };
         const isLocalUpload = (src) => src.startsWith('blob:') || src.startsWith(STORED_PREFIX);
 
@@ -2359,7 +2377,7 @@
                 const portable = mapSources(project, src => data[src] || src);
                 await saveOrShare(new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' }), 'audioguide.json');
                 warnMissing(failed, names);
-            } catch (err) { alert('Error exporting project: ' + err.message); }
+            } catch (err) { alert(t('Error exporting project: {0}', err.message)); }
         };
 
         // Exported projects carry uploads as data URLs, too big for localStorage: turn them back into stored files.
@@ -2373,8 +2391,8 @@
 
         document.getElementById('load-default-json').onclick = async () => {
             try {
-                if (!await loadDemo()) alert('Could not load audioguide.json or annotations.json');
-            } catch (e) { alert('Error loading the demo project'); }
+                if (!await loadDemo()) alert(t('Could not load audioguide.json or annotations.json'));
+            } catch (e) { alert(t('Error loading the demo project')); }
         };
         document.getElementById('load-shepherds').onclick = async () => {
             try {
@@ -2383,7 +2401,7 @@
                 loadAnnotationsData({ ...await res.json(), id: 'demo-shepherds' });
                 Object.assign(seen, { listen: true, publish: false });
                 saveSnapshot();
-            } catch (_) { alert('Could not load the Shepherds demo.'); }
+            } catch (_) { alert(t('Could not load the Shepherds demo.')); }
         };
         async function loadDemo() {
             let res = await fetch('audioguide.json');
@@ -2427,7 +2445,7 @@
                     else throw new Error();
                 }
                 closeGuides();
-            } catch (err) { alert('This file is not a guide. Choose a guide you downloaded (.html) or an exported project (.json).'); }
+            } catch (err) { alert(t('This file is not a guide. Choose a guide you downloaded (.html) or an exported project (.json).')); }
             importInput.value = '';
         };
 
@@ -2441,10 +2459,10 @@
         document.getElementById('publish-link').onclick = async () => {
             const proj = publishedProject();
             const hasBlobs = JSON.stringify(proj).includes('"blob:');
-            if (hasBlobs) alert('Note: Locally uploaded files (blob: URLs) only work on this browser session. Use "Publish HTML Page" for a self-contained file.');
+            if (hasBlobs) alert(t('Note: Locally uploaded files (blob: URLs) only work on this browser session. Use "Publish HTML Page" for a self-contained file.'));
             // Made when the panel opened: Safari only copies and opens right after the click.
             const shareUrl = lastLink.json === JSON.stringify(proj) ? lastLink.href : await guideLink(proj);
-            try { await navigator.clipboard.writeText(shareUrl); } catch (_) { prompt('Copy this link:', shareUrl); }
+            try { await navigator.clipboard.writeText(shareUrl); } catch (_) { prompt(t('Copy this link:'), shareUrl); }
             window.open(shareUrl, '_blank');
         };
 
@@ -2457,19 +2475,19 @@
                 warnMissing(failed, names);
                 await use(new Blob([html], { type: 'text/html' }), slug);
             } catch (err) {
-                alert('Error generating HTML page: ' + err.message);
+                alert(t('Error generating HTML page: {0}', err.message));
             }
         }
         document.getElementById('publish-html').onclick = async (e) => {
             const button = e.currentTarget, words = button.textContent;
             button.disabled = true;
-            button.textContent = 'Putting everything in one file…';
+            button.textContent = t('Putting everything in one file…');
             try {
                 await withGuidePage(async (page, slug) => {
                     const [{ copyLinksIn }, { fetchMedia }] = await Promise.all([import('./tour.js?v=8bf5bbfd'), import('./media.js?v=87a39177')]);
                     const { html, missing } = await copyLinksIn(await page.text(), fetchMedia);
                     downloadBlob(new Blob([html], { type: 'text/html' }), `${slug}.html`);
-                    if (missing.length) alert(`The guide was downloaded, but it needs a connection: these files are on websites that do not allow copies.\n\n${missing.join('\n')}\n\nTo have them in the guide, save them on this device and add them as files.`);
+                    if (missing.length) alert(`${t('The guide was downloaded, but it needs a connection: these files are on websites that do not allow copies.')}\n\n${missing.join('\n')}\n\n${t('To have them in the guide, save them on this device and add them as files.')}`);
                 });
             } finally { button.disabled = false; button.textContent = words; }
         };
@@ -2486,7 +2504,7 @@
 
         document.getElementById('export-json').onclick = () => {
             const nonEmpty = annotationTracks.filter(a => a.keyframes.length > 0);
-            if (nonEmpty.length === 0) return alert("Add keyframes!");
+            if (nonEmpty.length === 0) return alert(t("Add keyframes!"));
             const blob = new Blob([JSON.stringify(nonEmpty.map(a => ({ name: a.name, keyframes: a.keyframes.map(({ home, ...k }) => k) })), null, 2)], { type: 'application/json' });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'annotations.json'; a.click();
         };
@@ -2500,18 +2518,18 @@
                 card.className = 'cue-card';
                 card.innerHTML = `
                     <div class="cue-card-head">
-                        <span>Text #${i + 1}</span>
+                        <span>${t`Text #${i + 1}`}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="tc-jump" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">Preview</button>
-                            <button type="button" class="tc-del" aria-label="Delete text" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="tc-jump" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">${t('Preview')}</button>
+                            <button type="button" class="tc-del" aria-label="${t('Delete text')}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
-                    <textarea rows="2" class="tc-text" aria-label="Text" placeholder="Text to show on timeline...">${esc(tc.text)}</textarea>
+                    <textarea rows="2" class="tc-text" aria-label="${t('Text')}" placeholder="${t('Text to show on timeline...')}">${esc(tc.text)}</textarea>
                     <div class="cue-grid">
-                        <div><label>Start (s)</label><input type="number" step="0.1" class="tc-start" value="${esc(tc.start ?? 0)}"></div>
-                        <div><label>End (s)</label><input type="number" step="0.1" class="tc-end" value="${esc(tc.end ?? 5)}"></div>
-                        <div><label>Position</label><select class="tc-pos"><option value="bottom" ${tc.position==='bottom'?'selected':''}>Bottom</option><option value="center" ${tc.position==='center'?'selected':''}>Center</option><option value="top" ${tc.position==='top'?'selected':''}>Top</option></select></div>
-                        <div><label>Color</label><input type="color" class="tc-color" value="${esc(tc.color || '#ffffff')}"></div>
+                        <div><label>${t('Start (s)')}</label><input type="number" step="0.1" class="tc-start" value="${esc(tc.start ?? 0)}"></div>
+                        <div><label>${t('End (s)')}</label><input type="number" step="0.1" class="tc-end" value="${esc(tc.end ?? 5)}"></div>
+                        <div><label>${t('Position')}</label><select class="tc-pos"><option value="bottom" ${tc.position==='bottom'?'selected':''}>${t('Bottom')}</option><option value="center" ${tc.position==='center'?'selected':''}>${t('Center')}</option><option value="top" ${tc.position==='top'?'selected':''}>${t('Top')}</option></select></div>
+                        <div><label>${t('Color')}</label><input type="color" class="tc-color" value="${esc(tc.color || '#ffffff')}"></div>
                     </div>
                 `;
                 card.querySelector('.tc-text').oninput = e => { tc.text = e.target.value; syncTextAtTime(player.currentTime || 0); if (typeof renderTimeline === 'function') renderTimeline(); };
@@ -2520,17 +2538,17 @@
                 card.querySelector('.tc-pos').onchange = e => { tc.position = e.target.value; syncTextAtTime(player.currentTime || 0); };
                 card.querySelector('.tc-color').oninput = e => { tc.color = e.target.value; syncTextAtTime(player.currentTime || 0); };
                 card.querySelector('.tc-jump').onclick = () => { player.seek(tc.start || 0); syncTextAtTime(tc.start || 0); };
-                card.querySelector('.tc-del').onclick = () => { textCues.splice(i, 1); syncTextAtTime(player.currentTime || 0); renderTextCues(); sayDeleted('Text'); };
+                card.querySelector('.tc-del').onclick = () => { textCues.splice(i, 1); syncTextAtTime(player.currentTime || 0); renderTextCues(); sayDeleted(t('Text deleted.')); };
                 linkLabels(card);
                 textCueList.appendChild(card);
             });
             if (typeof renderTimeline === 'function') renderTimeline();
         }
         document.getElementById('add-text-cue').onclick = () => {
-            const t = parseFloat((player.currentTime || 0).toFixed(1));
-            textCues.push({ id: `text-${Date.now()}`, text: 'New caption text', start: t, end: t + 5, position: 'bottom', color: '#ffffff' });
+            const now = parseFloat((player.currentTime || 0).toFixed(1));
+            textCues.push({ id: `text-${Date.now()}`, text: t('New caption text'), start: now, end: now + 5, position: 'bottom', color: '#ffffff' });
             renderTextCues();
-            syncTextAtTime(t);
+            syncTextAtTime(now);
         };
 
         // Mic Recording & Voice Synth (TTS)
@@ -2563,16 +2581,16 @@
                 startedAt = performance.now();
                 onState(true);
             } catch (err) {
-                alert('Microphone access denied or unavailable: ' + err.message);
+                alert(t('Microphone access denied or unavailable: {0}', err.message));
             }
         }
         recordBtn.onclick = () => {
             const startT = parseFloat((player.currentTime || 0).toFixed(1));
             toggleMic(on => {
-                recordBtn.textContent = on ? 'Stop Rec' : 'Record Mic';
+                recordBtn.textContent = on ? t('Stop Rec') : t('Record Mic');
                 recordBtn.style.background = on ? '#111827' : '#b91c1c';
             }, url => {
-                audioTracks.push({ id: `rec-${Date.now()}`, name: `Mic Rec @ ${startT}s`, src: url, start: startT, trimStart: 0, duration: 0, volume: 1, el: null });
+                audioTracks.push({ id: `rec-${Date.now()}`, name: t`Mic Rec @ ${startT}s`, src: url, start: startT, trimStart: 0, duration: 0, volume: 1, el: null });
                 renderAudioTracks();
             });
         };
@@ -2581,7 +2599,7 @@
         function populateVoices() {
             if (!('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices();
-            ttsVoiceSel.innerHTML = '<option value="">System Default</option>';
+            ttsVoiceSel.innerHTML = `<option value="">${t('System Default')}</option>`;
             voices.forEach(v => {
                 const opt = document.createElement('option');
                 opt.value = v.voiceURI;
@@ -2603,7 +2621,6 @@
             return isSilence(mainSrc()) ? 'none' : 'main';
         }
         // A natural voice made on another computer cannot be made again here: after a change it still says the old text.
-        const OLD_VOICE = 'The voice still says the old text.';
         const saysOldText = (clip, tr = trackOf(clip)) => !!(tr && tr.spoken && tr.spoken !== clipText(clip) && (tr.stale || (tr.natural && !canMakeVoice(`natural:${tr.natural}`)))); // stale: a translation came from the tour page
         function dropVoice(clip) {
             const i = audioTracks.findIndex(t => t.clip === clip.id);
@@ -2620,7 +2637,7 @@
                 audioTracks.push({ ...stripTrack(main), id: `track-${Date.now()}`, start: 0, trimStart: 0, el: null });
                 ['keyframes', 'spatial', 'pos'].forEach(k => delete main[k]); // they go with the recording
             }
-            else if (!confirm(`This cuts the recording into ${inMain.length} clips, so that each can be moved or replaced on its own. Sound between the clips is left out. Continue?`)) return false;
+            else if (!confirm(t`This cuts the recording into ${inMain.length} clips, so that each can be moved or replaced on its own. Sound between the clips is left out. Continue?`)) return false;
             inMain.forEach((c, i) => {
                 const lead = Math.min(0.25, (c.start - (inMain[i - 1]?.end ?? 0)) / 2), tail = Math.min(0.35, ((inMain[i + 1]?.start ?? Infinity) - c.end) / 2);
                 const from = parseFloat((c.start - Math.max(0, lead)).toFixed(2));
@@ -2728,17 +2745,17 @@
         }
         async function askStudio(path, body) {
             const res = await fetch(`api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'studio.py does not answer');
+            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('studio.py does not answer'));
             return res;
         }
-        const naturalVoices = (lang = guideLang()) => studio.voices.filter(v => v.lang === lang).map(v => [`natural:${v.id}`, `Natural voice: ${v.label}`]);
+        const naturalVoices = (lang = guideLang()) => studio.voices.filter(v => v.lang === lang).map(v => [`natural:${v.id}`, t`Natural voice: ${v.label}`]);
         const canMakeVoice = (value) => studio.voices.some(v => `natural:${v.id}` === value);
         async function makeVoice(clip, id, keepPauses) {
             const text = clipText(clip);
             const blob = await (await askStudio('speak', { text: text.replace(/\u00a0/g, ' '), voice: id, lang: guideLang() })).blob();
             if (!clips.includes(clip) || clipText(clip) !== text) return; // changed or gone in the meantime
             const url = registerFile(blob), probe = new Audio(url);
-            const seconds = await new Promise((resolve, reject) => { probe.onloadedmetadata = () => resolve(probe.duration); probe.onerror = () => reject(new Error('the voice could not be read')); });
+            const seconds = await new Promise((resolve, reject) => { probe.onloadedmetadata = () => resolve(probe.duration); probe.onerror = () => reject(new Error(t('the voice could not be read'))); });
             if (!clips.includes(clip)) return;
             dropVoice(clip);
             audioTracks.push({ id: `voice-${clip.id}`, clip: clip.id, name: 'Narration', src: url, natural: id, spoken: text, start: clip.start, trimStart: 0, duration: parseFloat(seconds.toFixed(2)), volume: audioTracks[0].volume ?? 1, el: null });
@@ -2757,10 +2774,10 @@
                 let problem = '';
                 try {
                     for (const [i, clip] of list.entries()) {
-                        setStudioStatus(`Making the voice: part ${i + 1} of ${list.length}…`);
+                        setStudioStatus(t`Making the voice: part ${i + 1} of ${list.length}…`);
                         if (clips.includes(clip)) await makeVoice(clip, value.slice(8), keepPauses);
                     }
-                } catch (err) { problem = `The voice could not be made: ${err.message}. Is studio.py still running?`; }
+                } catch (err) { problem = t`The voice could not be made: ${err.message}. Is studio.py still running?`; }
                 if (--voicingCount === 0) langBusy = false;
                 setStudioStatus(problem);
                 renderAudioTracks(); renderClips(); saveSnapshot(); renderLanguages();
@@ -2769,8 +2786,8 @@
             return voicing;
         }
         document.getElementById('script-voice-all').onclick = () => {
-            if (clips.length === 0) return alert('Write some narration first.');
-            if (clips.some(c => voiceOf(c) === 'recording') && !confirm('This also replaces the voice you recorded for some clips. Continue?')) return;
+            if (clips.length === 0) return alert(t('Write some narration first.'));
+            if (clips.some(c => voiceOf(c) === 'recording') && !confirm(t('This also replaces the voice you recorded for some clips. Continue?'))) return;
             voiceClips([...clips].sort((a, b) => a.start - b.start), scriptVoice.value);
         };
         async function findStudio() {
@@ -2796,8 +2813,8 @@
             catch { return false; }
         }
         const TRANSLATED_BY = {
-            studio: 'The translation is made on this computer, by the language model that studio.py uses. Your text is not sent to a website.',
-            browser: 'The translation is made on this device, by the translator built into your browser. It may download the language first; your text is not sent to a website.'
+            studio: t('The translation is made on this computer, by the language model that studio.py uses. Your text is not sent to a website.'),
+            browser: t('The translation is made on this device, by the translator built into your browser. It may download the language first; your text is not sent to a website.')
         };
         // Translate with the local model behind studio.py, else with the browser's own translator (Chrome). Null if there is neither.
         async function autoTranslate(texts, from, to, wanted = () => true) {
@@ -2805,19 +2822,19 @@
             if (studio.translator) {
                 const out = [];
                 for (let i = 0; i < texts.length; i += 40) {
-                    say(`Translating${texts.length > 40 ? ` ${i} of ${texts.length}` : ''}… This can take a minute.`);
+                    say(texts.length > 40 ? t('Translating {0} of {1}… This can take a minute.', i, texts.length) : t('Translating… This can take a minute.'));
                     out.push(...(await (await askStudio('translate', { texts: texts.slice(i, i + 40), from, to })).json()).texts);
                 }
                 return out;
             }
             const pair = { sourceLanguage: from, targetLanguage: to };
             if (!await browserTranslates(pair)) return null;
-            say('Preparing the translator of this browser…');
+            say(t('Preparing the translator of this browser…'));
             const engine = await Translator.create(pair);
             const out = [];
             for (const [i, text] of texts.entries()) {
                 if (!wanted()) break;
-                say(`Translating ${i + 1} of ${texts.length}…`);
+                say(t`Translating ${i + 1} of ${texts.length}…`);
                 out.push(await engine.translate(text));
             }
             engine.destroy();
@@ -2827,8 +2844,10 @@
         const pane = document.getElementById('control-pane'), flowEl = document.getElementById('lang-flow'), trRows = document.getElementById('tr-rows');
         const flowPart = (id) => document.getElementById(id);
         const plain = (text) => text.replace(/\u00a0/g, ' ');
-        const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-        const FLOW_STEPS = ['Language', 'Check the text', 'Voice', 'Listen'];
+        const count = (n, word) => ({
+            text: () => tn(n, '{0} text', '{0} texts'), part: () => tn(n, '{0} part', '{0} parts'), recording: () => tn(n, '{0} recording', '{0} recordings'), file: () => tn(n, '{0} file', '{0} files')
+        })[word]();
+        const FLOW_STEPS = [t('Language'), t('Check the text'), t('Voice'), t('Listen')];
         function showStep(step) {
             flow.step = step;
             flowEl.classList.remove('hidden');
@@ -2836,7 +2855,7 @@
             const steps = flow.update ? FLOW_STEPS.slice(1) : FLOW_STEPS, at = flow.update ? step - 2 : step - 1;
             flowPart('flow-steps').innerHTML = steps.map((name, i) => `<li class="${i < at ? 'done' : ''}" ${i === at ? 'aria-current="step"' : ''}><b>${i < at ? '✓' : i + 1}</b>${name}</li>`).join('');
             flowEl.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('hidden', +el.dataset.step !== step));
-            flowPart('flow-title').textContent = flow.update ? `Update ${languageName(flow.to)}` : flow.to ? `Add ${languageName(flow.to)}` : 'Add a language';
+            flowPart('flow-title').textContent = flow.update ? t`Update ${languageName(flow.to)}` : flow.to ? t`Add ${languageName(flow.to)}` : t('Add a language');
             flowPart('flow-close').classList.toggle('hidden', step === 4);
             flowPart('flow-back-1').classList.toggle('hidden', flow.update);
             renderLanguages();
@@ -2852,15 +2871,15 @@
         }
         function openFlow(update) {
             const from = update ? projectLanguages[update].from : projectLanguages ? activeLang : guideLang();
-            if (!from) return alert('Choose the version to translate from first.');
+            if (!from) return alert(t('Choose the version to translate from first.'));
             const items = update ? changesFor(update) : textsOf(currentVariant());
-            if (items.length === 0) return alert('There is nothing to translate yet. Write the title or the narration first.');
+            if (items.length === 0) return alert(t('There is nothing to translate yet. Write the title or the narration first.'));
             setStudioStatus('');
             flow = { from, to: update || null, update: !!update, items };
             if (update) return translateFlow();
             const taken = projectLanguages ? Object.keys(projectLanguages).map(c => c.toLowerCase().split('-')[0]) : [from];
             const free = Object.keys(LANGUAGE_NAMES).filter(c => !taken.includes(c));
-            flowPart('flow-intro').innerHTML = `Makes a new version of this guide from <b>${esc(languageName(from))}</b>: ${count(items.length, 'text')} to translate. The pictures, zooms and effects are shared, and follow the sentences.`;
+            flowPart('flow-intro').innerHTML = t('Makes a new version of this guide from {0}: {1} to translate. The pictures, zooms and effects are shared, and follow the sentences.', `<b>${esc(languageName(from))}</b>`, count(items.length, 'text'));
             flowPart('flow-lang-grid').innerHTML = free.map(c => `<label><input type="radio" name="tr-lang" value="${c}">${esc(LANGUAGE_NAMES[c])}</label>`).join('');
             pickLanguage(null);
             showStep(1);
@@ -2868,25 +2887,25 @@
         async function pickLanguage(code) {
             const mine = flow, start = flowPart('tr-start'), manual = flowPart('tr-manual'), who = flowPart('tr-who');
             start.disabled = true; // until it is known, and said, who translates
-            start.textContent = code ? `Translate into ${LANGUAGE_NAMES[code]}` : 'Choose a language';
+            start.textContent = code ? t`Translate into ${LANGUAGE_NAMES[code]}` : t('Choose a language');
             start.classList.remove('hidden');
             manual.classList.toggle('hidden', !code);
-            who.textContent = code ? 'Checking what can translate here…' : 'If it is translated for you, that happens on this device: your text is not sent to a website.';
+            who.textContent = code ? t('Checking what can translate here…') : t('If it is translated for you, that happens on this device: your text is not sent to a website.');
             if (!code) return;
             const by = await whoTranslates(mine.from, code);
             if (flow !== mine || flowEl.querySelector('[name="tr-lang"]:checked')?.value !== code) return; // another one was picked meanwhile
             mine.nobody = !by;
-            who.textContent = TRANSLATED_BY[by] || `Nothing here can translate into ${LANGUAGE_NAMES[code]}, so you write the text yourself. Chrome on a computer can translate many languages.`;
+            who.textContent = TRANSLATED_BY[by] || t`Nothing here can translate into ${LANGUAGE_NAMES[code]}, so you write the text yourself. Chrome on a computer can translate many languages.`;
             start.disabled = false;
             if (by) return;
-            start.textContent = `Write the ${LANGUAGE_NAMES[code]} text`;
+            start.textContent = t`Write the ${LANGUAGE_NAMES[code]} text`;
             manual.classList.add('hidden');
         }
         flowPart('flow-lang-grid').onchange = (e) => pickLanguage(e.target.value);
         function beginText(manual) {
             const to = flowEl.querySelector('[name="tr-lang"]:checked').value;
             if (flow.texts && flow.to === to && flow.manual === manual) return showStep(2); // back from having a look at step 1
-            if (flow.texts && [...trRows.querySelectorAll('.tr-text')].some(t => t.value.trim()) && !confirm('Start the text again? What is in the next step now is lost.')) return;
+            if (flow.texts && [...trRows.querySelectorAll('.tr-text')].some(t => t.value.trim()) && !confirm(t('Start the text again? What is in the next step now is lost.'))) return;
             Object.assign(flow, { to, manual, texts: null });
             translateFlow();
         }
@@ -2895,37 +2914,37 @@
 
         async function translateFlow() {
             const mine = flow, run = flow.run = {}, current = () => flow === mine && mine.run === run, { from, to, update, items, manual } = flow, wanted = items.filter(i => i.change !== 'removed');
-            flowPart('flow-check').textContent = manual ? '' : `Translating ${count(wanted.length, 'text')} from ${languageName(from)} into ${languageName(to)}…`;
+            flowPart('flow-check').textContent = manual ? '' : t`Translating ${count(wanted.length, 'text')} from ${languageName(from)} into ${languageName(to)}…`;
             trRows.innerHTML = '';
             flowPart('flow-to-voice').disabled = true;
             showStep(2);
             let texts = null, note = '';
             try {
                 texts = manual ? null : wanted.length ? await autoTranslate(wanted.map(i => plain(i.text)), from, to, current) : [];
-                if (!texts && !manual) note = 'This browser cannot translate by itself. Type or paste the translation below, or open the editor with studio.py or Chrome.';
-            } catch (err) { note = `Automatic translation failed: ${err.message}. You can type or paste the translation below.`; }
+                if (!texts && !manual) note = t('This browser cannot translate by itself. Type or paste the translation below, or open the editor with studio.py or Chrome.');
+            } catch (err) { note = t`Automatic translation failed: ${err.message}. You can type or paste the translation below.`; }
             if (!current()) { if (!flow) setStudioStatus(''); return; }
             setStudioStatus(note);
             flow.texts = true;
             flowPart('flow-to-voice').disabled = false;
             const original = languageName(from);
             flowPart('flow-check').textContent = update
-                ? `${count(items.length, 'text')} changed in ${original}. Check the new translation of each; the rest of the guide stays as it is.`
-                : texts ? `Read the ${count(items.length, 'text')} below and change what does not sound right. Click a part to see its picture.`
-                    : `Write the ${count(items.length, 'text')} below in ${languageName(to)}. Click a part to see its picture.`;
+                ? t`${count(items.length, 'text')} changed in ${original}. Check the new translation of each; the rest of the guide stays as it is.`
+                : texts ? t`Read the ${count(items.length, 'text')} below and change what does not sound right. Click a part to see its picture.`
+                    : t`Write the ${count(items.length, 'text')} below in ${languageName(to)}. Click a part to see its picture.`;
             items.forEach((item, i) => {
                 const row = document.createElement('div'), id = `tr-text-${i}`;
                 row.className = 'cue-card';
                 if (item.change === 'removed') {
-                    row.innerHTML = `<label>Removed from ${esc(original)}</label><p class="orig">${esc(item.text)}</p>
-                        <div class="inline-check"><input type="checkbox" class="tr-drop" id="${id}" checked><label for="${id}" style="margin:0">Remove it here too: “${esc(item.current)}”</label></div>`;
+                    row.innerHTML = `<label>${t`Removed from ${esc(original)}`}</label><p class="orig">${esc(item.text)}</p>
+                        <div class="inline-check"><input type="checkbox" class="tr-drop" id="${id}" checked><label for="${id}" style="margin:0">${t`Remove it here too: “${esc(item.current)}”`}</label></div>`;
                 } else {
                     const text = texts ? texts[wanted.indexOf(item)] : item.current || '';
-                    row.innerHTML = `<label for="${id}">${esc(item.what)}${item.change === 'new' ? ' (new)' : ''}</label>
-                        ${item.before ? `<p class="orig"><small>${esc(original)}, before</small>${esc(item.before)}</p>` : ''}
-                        <p class="orig"><small>${esc(original)}${item.before ? ', now' : ''}</small>${esc(item.text)}</p>
+                    row.innerHTML = `<label for="${id}">${esc(item.what)}${item.change === 'new' ? ` ${t('(new)')}` : ''}</label>
+                        ${item.before ? `<p class="orig"><small>${t`${esc(original)}, before`}</small>${esc(item.before)}</p>` : ''}
+                        <p class="orig"><small>${item.before ? t`${esc(original)}, now` : esc(original)}</small>${esc(item.text)}</p>
                         <textarea id="${id}" class="tr-text" lang="${esc(to)}" rows="${item.text.length > 60 ? 3 : 1}">${esc(text)}</textarea>
-                        ${item.current && texts && item.current !== text ? `<button type="button" class="keep">Keep the current one: “${esc(item.current)}”</button>` : ''}`;
+                        ${item.current && texts && item.current !== text ? `<button type="button" class="keep">${t`Keep the current one: “${esc(item.current)}”`}</button>` : ''}`;
                     const box = row.querySelector('textarea'), keep = row.querySelector('.keep');
                     box.onfocus = () => { if (item.start !== undefined) player.seek(item.start); };
                     box.oninput = () => box.classList.remove('missing');
@@ -2934,21 +2953,21 @@
                 trRows.appendChild(row);
             });
             const spoken = items.some(i => i.kind === 'clip' && i.change !== 'removed');
-            flowPart('flow-to-voice').textContent = spoken ? 'Next: choose the voice' : update ? `Update ${languageName(to)}` : `Create ${languageName(to)}`;
+            flowPart('flow-to-voice').textContent = spoken ? t('Next: choose the voice') : update ? t`Update ${languageName(to)}` : t`Create ${languageName(to)}`;
             const system = 'speechSynthesis' in window ? pickVoice(window.speechSynthesis.getVoices(), '', to) : null;
-            const voices = [...naturalVoices(to.toLowerCase().split('-')[0]), [`device:${system ? system.voiceURI : ''}`, `Device voice${system ? `: ${system.name}` : ''}`], ['none', 'Nobody yet (subtitles only)']];
+            const voices = [...naturalVoices(to.toLowerCase().split('-')[0]), [`device:${system ? system.voiceURI : ''}`, system ? t`Device voice: ${system.name}` : t('Device voice')], ['none', t('Nobody yet (subtitles only)')]];
             // An updated clip keeps speaking with the voice it had.
             const L = update && variantOf(to), had = L && ((L.audioTracks || []).find(t => t.clip && items.some(i => i.target === t.clip)) || (L.audioTracks || []).find(t => t.clip));
             const same = had ? (had.type === 'tts' ? `device:${had.voiceURI || ''}` : had.natural ? `natural:${had.natural}` : 'none') : voices[0][0];
-            if (same.startsWith('device:') && !voices.some(([v]) => v === same)) voices.push([same, 'Device voice used so far']);
+            if (same.startsWith('device:') && !voices.some(([v]) => v === same)) voices.push([same, t('Device voice used so far')]);
             flowPart('tr-voice').innerHTML = optionList(voices, same);
-            flowPart('flow-voice-lead').textContent = `Who reads the ${languageName(to)} text? ${naturalVoices(to.toLowerCase().split('-')[0]).length ? 'A natural voice takes a few seconds per part to make.' : ''}`;
-            flowPart('tr-create').textContent = update ? `Update ${languageName(to)}` : `Create ${languageName(to)}`;
+            flowPart('flow-voice-lead').textContent = `${t('Who reads the {0} text?', languageName(to))} ${naturalVoices(to.toLowerCase().split('-')[0]).length ? t('A natural voice takes a few seconds per part to make.') : ''}`;
+            flowPart('tr-create').textContent = update ? t`Update ${languageName(to)}` : t`Create ${languageName(to)}`;
         }
         flowPart('flow-to-voice').onclick = (e) => {
             const empty = [...trRows.querySelectorAll('.tr-text')].filter(t => !t.value.trim());
             empty.forEach(t => t.classList.add('missing'));
-            if (empty.length) { setStudioStatus(`${count(empty.length, 'text')} still to translate.`); return empty[0].focus(); }
+            if (empty.length) { setStudioStatus(t`${count(empty.length, 'text')} still to translate.`); return empty[0].focus(); }
             setStudioStatus('');
             if (flow.items.some(i => i.kind === 'clip' && i.change !== 'removed')) showStep(3);
             else finishFlow('none');
@@ -2956,7 +2975,7 @@
         flowPart('flow-back-1').onclick = () => { setStudioStatus(''); showStep(1); };
         flowPart('flow-back-2').onclick = () => showStep(2);
         flowPart('flow-close').onclick = () => {
-            if (flow.texts && !confirm('Discard this translation?')) return;
+            if (flow.texts && !confirm(t('Discard this translation?'))) return;
             closeFlow(); setStudioStatus('');
             el('lang-add')?.focus();
         };
@@ -2982,13 +3001,13 @@
             showStep(4);
             const voices = voice !== 'none' && toVoice.length > 0;
             next.classList.add('hidden');
-            flowPart('flow-ready').textContent = `Making the ${name} voice…`;
+            flowPart('flow-ready').textContent = t`Making the ${name} voice…`;
             const ok = voice === 'none' && !update ? true : toVoice.length ? await voiceClips(toVoice, voice, true) : true;
             if (flow !== mine) return;
             next.classList.remove('hidden');
             flowPart('flow-listen').classList.toggle('hidden', !clips.some(c => voiceOf(c) !== 'none'));
-            flowPart('flow-ready').innerHTML = ok === false ? `The ${esc(name)} text is in place, but its voice could not be made. Try again by choosing who reads it once more.`
-                : `<b>${esc(name)} is ${update ? 'up to date' : 'ready'}.</b> ${voices ? 'Listen to it once: if a sentence sounds wrong, correct its text and its voice is made again.' : 'You are now editing this version.'}`;
+            flowPart('flow-ready').innerHTML = ok === false ? t`The ${esc(name)} text is in place, but its voice could not be made. Try again by choosing who reads it once more.`
+                : `<b>${update ? t('{0} is up to date.', esc(name)) : t('{0} is ready.', esc(name))}</b> ${voices ? t('Listen to it once: if a sentence sounds wrong, correct its text and its voice is made again.') : t('You are now editing this version.')}`;
         }
 
         // Clips keep the times of the original, so that they go with the same pictures and effects.
@@ -3070,7 +3089,7 @@
         }
         function removeLanguage() {
             const code = activeLang;
-            if (!confirm(`Remove ${languageName(code)} from this guide?`)) return;
+            if (!confirm(t`Remove ${languageName(code)} from this guide?`)) return;
             openLanguage(projectLanguages[code].from in projectLanguages ? projectLanguages[code].from : Object.keys(projectLanguages).find(c => c !== code));
             sharedItems().forEach(item => { if (item.home?.lang === code) delete item.home; }); // keeps its times here
             delete projectLanguages[code];
@@ -3115,7 +3134,7 @@
         // Put the text of a box on the timeline, one clip per paragraph, with its voice and subtitles.
         function addClips(box, atEnd, voice, rate = 1) {
             const parts = box.value.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean);
-            if (parts.length === 0) return alert('Write some narration first.');
+            if (parts.length === 0) return alert(t('Write some narration first.'));
             let at = player.currentTime || 0;
             if (atEnd) at = clips.length ? Math.max(...clips.map(c => c.end)) + 0.5 : 0;
             else { const under = clips.find(c => at >= c.start && at < c.end); if (under) at = under.end + 0.3; }
@@ -3139,9 +3158,9 @@
         document.getElementById('script-add-end').onclick = () => addClips(document.getElementById('script-text'), true, scriptVoice.value);
         document.getElementById('script-insert').onclick = () => addClips(document.getElementById('script-text'), false, scriptVoice.value);
         document.getElementById('script-split').onclick = () => {
-            const t = player.currentTime || 0, clip = clips.find(c => t > c.start && t < c.end), tr = clip && trackOf(clip);
-            const cut = clip && splitClip(clip, t);
-            if (!cut) return alert('Move the playhead between two words of a clip first.');
+            const now = player.currentTime || 0, clip = clips.find(c => now > c.start && now < c.end), tr = clip && trackOf(clip);
+            const cut = clip && splitClip(clip, now);
+            if (!cut) return alert(t('Move the playhead between two words of a clip first.'));
             shareVoice(clip, cut, tr);
             selectedClip = cut.second;
             renderAudioTracks(); renderClips();
@@ -3216,42 +3235,42 @@
             player.setSource(src);
         }
 
-        const deviceVoices = () => [...ttsVoiceSel.options].map(o => [`device:${o.value}`, o.value ? o.textContent : 'Device voice']);
+        const deviceVoices = () => [...ttsVoiceSel.options].map(o => [`device:${o.value}`, o.value ? o.textContent : t('Device voice')]);
         const optionList = (list, value) => list.map(([v, label]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(label)}</option>`).join('');
         function renderClips() {
             clips.sort((a, b) => a.start - b.start);
             if (!clips.includes(selectedClip)) selectedClip = null;
-            scriptVoice.innerHTML = optionList([...naturalVoices(), ...(ttsVoiceSel.options.length ? deviceVoices() : [['device:', 'Device voice']]), ['none', 'Nobody yet (subtitles only)']], scriptVoice.value);
+            scriptVoice.innerHTML = optionList([...naturalVoices(), ...(ttsVoiceSel.options.length ? deviceVoices() : [['device:', t('Device voice')]]), ['none', t('Nobody yet (subtitles only)')]], scriptVoice.value);
             const words = clips.reduce((n, c) => n + c.words.length, 0);
             document.getElementById('captions-status').textContent = clips.length === 0
-                ? 'No narration text yet. Write some above, or import the subtitles of a recording.'
-                : `${clips.length} clip${clips.length === 1 ? "" : "s"}, ${words} words. ${isSilence(mainSrc()) ? 'Drag them along the timeline to rearrange the narration.' : 'They follow the main recording; moving one cuts the recording into clips.'}${clips.some(c => ['main', 'recording'].includes(voiceOf(c)) || (trackOf(c)?.natural && !canMakeVoice(voiceOf(c)))) ? ' Editing the text of a recorded clip changes its subtitles, not the voice.' : ''}`;
+                ? t('No narration text yet. Write some above, or import the subtitles of a recording.')
+                : `${tn(clips.length, '{0} clip, {1} words.', '{0} clips, {1} words.', words)} ${isSilence(mainSrc()) ? t('Drag them along the timeline to rearrange the narration.') : t('They follow the main recording; moving one cuts the recording into clips.')}${clips.some(c => ['main', 'recording'].includes(voiceOf(c)) || (trackOf(c)?.natural && !canMakeVoice(voiceOf(c)))) ? ` ${t('Editing the text of a recorded clip changes its subtitles, not the voice.')}` : ''}`;
             scriptList.innerHTML = '';
             clips.forEach((clip, i) => {
                 const voice = voiceOf(clip);
-                const voices = [['none', 'Nobody yet (subtitles only)'], ...naturalVoices(), ...deviceVoices()];
-                if (voice === 'main') voices.unshift(['main', 'Main recording']);
-                if (voice === 'recording') voices.unshift(['recording', 'Its own recording']);
-                if (!voices.some(v => v[0] === voice)) voices.push([voice, voice.startsWith('natural:') ? 'Natural voice (already made)' : 'Device voice (not on this device)']);
+                const voices = [['none', t('Nobody yet (subtitles only)')], ...naturalVoices(), ...deviceVoices()];
+                if (voice === 'main') voices.unshift(['main', t('Main recording')]);
+                if (voice === 'recording') voices.unshift(['recording', t('Its own recording')]);
+                if (!voices.some(v => v[0] === voice)) voices.push([voice, voice.startsWith('natural:') ? t('Natural voice (already made)') : t('Device voice (not on this device)')]);
                 const card = document.createElement('div');
                 card.className = `cue-card ${clip === selectedClip ? 'selected' : ''}`;
                 card.innerHTML = `
                     <div class="cue-card-head">
-                        <span>Clip ${i + 1}</span>
+                        <span>${t`Clip ${i + 1}`}</span>
                         <div style="display:flex;gap:4px;">
-                            <button type="button" class="sc-jump" aria-label="Go to clip ${i + 1}" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">Go to</button>
-                            <button type="button" class="sc-rec" aria-label="Record clip ${i + 1}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">Record</button>
-                            <button type="button" class="sc-del" aria-label="Delete clip ${i + 1}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
+                            <button type="button" class="sc-jump" aria-label="${t`Go to clip ${i + 1}`}" style="padding:4px 8px;min-height:28px;font-size:0.7rem;">${t('Go to')}</button>
+                            <button type="button" class="sc-rec" aria-label="${t`Record clip ${i + 1}`}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">${t('Record')}</button>
+                            <button type="button" class="sc-del" aria-label="${t`Delete clip ${i + 1}`}" style="background:#b91c1c; border-color:#b91c1c; color:#fff;padding:4px 8px;min-height:28px;font-size:0.7rem;">×</button>
                         </div>
                     </div>
-                    <textarea rows="2" class="sc-text" aria-label="Text of clip ${i + 1}">${esc(clipText(clip))}</textarea>
+                    <textarea rows="2" class="sc-text" aria-label="${t`Text of clip ${i + 1}`}">${esc(clipText(clip))}</textarea>
                     <p class="sc-old old-voice" role="status"></p>
                     <div class="cue-grid">
-                        <div><label>Start (s)</label><input type="number" step="0.1" min="0" class="sc-start" value="${clip.start}"></div>
-                        <div><label>Spoken by</label><select class="sc-voice">${optionList(voices, voice)}</select></div>
+                        <div><label>${t('Start (s)')}</label><input type="number" step="0.1" min="0" class="sc-start" value="${clip.start}"></div>
+                        <div><label>${t('Spoken by')}</label><select class="sc-voice">${optionList(voices, voice)}</select></div>
                     </div>
                 `;
-                const showOld = () => { card.querySelector('.sc-old').textContent = saysOldText(clip) ? `${OLD_VOICE} Record this clip, or choose another voice.` : ''; };
+                const showOld = () => { card.querySelector('.sc-old').textContent = saysOldText(clip) ? t('The voice still says the old text. Record this clip, or choose another voice.') : ''; };
                 showOld();
                 card.querySelector('.sc-text').oninput = e => {
                     setClipText(clip, e.target.value);
@@ -3270,12 +3289,12 @@
                     dropVoice(clip);
                     clips = clips.filter(c => c !== clip);
                     renderAudioTracks(); renderClips();
-                    sayDeleted(`Clip ${i + 1}`);
+                    sayDeleted(t`Clip ${i + 1} deleted.`);
                     (scriptList.children[Math.min(i, clips.length - 1)]?.querySelector('.sc-del') || document.getElementById('script-text')).focus();
                 };
                 const recBtn = card.querySelector('.sc-rec');
                 recBtn.onclick = () => recordClip(clip, on => {
-                    recBtn.textContent = on ? 'Stop' : 'Record';
+                    recBtn.textContent = on ? t('Stop') : t('Record');
                     recBtn.style.background = on ? '#111827' : '#b91c1c';
                 });
                 linkLabels(card);
@@ -3288,13 +3307,13 @@
 
         document.getElementById('tts-preview').onclick = () => {
             const txt = document.getElementById('tts-text').value.trim();
-            if (!txt) return alert('Enter text to synthesize!');
+            if (!txt) return alert(t('Enter text to synthesize!'));
             speakTts(txt, ttsVoiceSel.value, parseFloat(document.getElementById('tts-rate').value) || 1);
         };
 
         document.getElementById('tts-add').onclick = () => {
             const txt = document.getElementById('tts-text').value.trim();
-            if (!txt) return alert('Enter text to synthesize!');
+            if (!txt) return alert(t('Enter text to synthesize!'));
             addClips(document.getElementById('tts-text'), false, `device:${ttsVoiceSel.value}`, parseFloat(document.getElementById('tts-rate').value) || 1);
         };
 
@@ -3328,16 +3347,16 @@
             const txt = await file.text();
             try {
                 const timing = file.name.endsWith('.vtt') ? parseVttToTiming(txt) : JSON.parse(txt);
-                if (!Array.isArray(timing.words)) throw new Error('it has no timed words');
+                if (!Array.isArray(timing.words)) throw new Error(t('it has no timed words'));
                 const voiced = clips.filter(trackOf).length;
-                if (!voiced || confirm(`Replace the narration clips? ${voiced} of them have their own voice, which will be removed.`)) {
+                if (!voiced || confirm(t`Replace the narration clips? ${voiced} of them have their own voice, which will be removed.`)) {
                     clips.forEach(dropVoice);
                     clips = clipsFromTiming(timing);
                     renderAudioTracks(); renderClips();
                     saveSnapshot();
                 }
             } catch (err) {
-                alert('Could not parse captions file: ' + err.message);
+                alert(t('Could not parse captions file: {0}', err.message));
             }
             capPicker.value = '';
         };
@@ -3394,7 +3413,7 @@
         function softNote() {
             const { naturalWidth: w, naturalHeight: h } = bg, drawing = /\.svg($|\?)|^data:image\/svg/i.test(bg.src);
             return aim && activeMediaType === 'image' && w && !drawing && Math.max(w, h) / viewAt(aimed(), stage, viewport).zoom < 270
-                ? `This picture is only ${w} × ${h} pixels, so it looks blurred this close. Move “How close” back, or use a larger copy of the picture.` : '';
+                ? t`This picture is only ${w} × ${h} pixels, so it looks blurred this close. Move “How close” back, or use a larger copy of the picture.` : '';
         }
         // The first spot, with the second one if there is any.
         function aimed() {
@@ -3444,7 +3463,7 @@
             settleKeys();
             const many = ownKeys(clip), before = focusOf(clip);
             if (pointing !== clip && (many.length > 3 || many.some(k => (k.type === 'polygon' && !isBox(k)) || k.type === 'pointer'))
-                && !confirm('This part has effects made in the advanced view. Pointing at something else replaces them. Continue?')) return;
+                && !confirm(t('This part has effects made in the advanced view. Pointing at something else replaces them. Continue?'))) return;
             player.pause();
             playUntil = null;
             pointing = selectedClip = clip;
@@ -3455,7 +3474,7 @@
             document.body.classList.add('pointing');
             viewport.tabIndex = 0;
             viewport.setAttribute('role', 'application');
-            viewport.setAttribute('aria-label', 'Picture. Arrow keys move the circle or box, plus and minus change its size, Enter when done, Escape to stop.');
+            viewport.setAttribute('aria-label', t('Picture. Arrow keys move the circle or box, plus and minus change its size, Enter when done, Escape to stop.'));
             player.seek(arriveAt(clip));
             renderAtPlayhead(arriveAt(clip), true);
             renderSimple();
@@ -3528,7 +3547,7 @@
             keysTimer = setTimeout(() => {
                 if (pointing !== clip) return;
                 settleKeys();
-                el('point-said').textContent = `${other ? `${spot ? 'Second' : 'First'} spot: ` : ''}${Math.round(aim.x)}% from the left, ${Math.round(aim.y)}% from the top, ${aim.type === 'box' ? `${Math.round(aim.w)}% wide, ${Math.round(aim.h)}% high` : `size ${Math.round(aim.radius)}`}`;
+                el('point-said').textContent = `${other ? `${spot ? t('Second spot') : t('First spot')}: ` : ''}${t('{0}% from the left, {1}% from the top', Math.round(aim.x), Math.round(aim.y))}, ${aim.type === 'box' ? t('{0}% wide, {1}% high', Math.round(aim.w), Math.round(aim.h)) : t('size {0}', Math.round(aim.radius))}`;
             }, 350);
         });
         // However it was started, by key or by click, the arrow keys go to the picture from here on.
@@ -3568,18 +3587,18 @@
         function makePartCard(clip) {
             const card = document.createElement('div');
             card.className = 'part';
-            card.innerHTML = `<div class="part-head"><b class="p-name"></b><span class="p-tools"><button type="button" class="p-split">Split here</button><button type="button" class="p-up">↑</button><button type="button" class="p-down">↓</button><button type="button" class="p-del">×</button></span></div>
+            card.innerHTML = `<div class="part-head"><b class="p-name"></b><span class="p-tools"><button type="button" class="p-split">${t('Split here')}</button><button type="button" class="p-up">↑</button><button type="button" class="p-down">↓</button><button type="button" class="p-del">×</button></span></div>
                 <textarea class="p-text"></textarea><p class="p-old old-voice" role="status"></p><p class="p-note hidden" role="status"></p>
-                <div class="part-actions"><button type="button" class="p-point"></button><button type="button" class="p-play">Play</button><button type="button" class="p-rec">Record</button></div><p class="p-shows"></p>
+                <div class="part-actions"><button type="button" class="p-point"></button><button type="button" class="p-play">${t('Play')}</button><button type="button" class="p-rec">${t('Record')}</button></div><p class="p-shows"></p>
                 <div class="p-aim hidden"><p class="p-aim-hint"></p>
-                    <div class="p-spots" role="group" aria-label="Which spot to change"><button type="button" class="p-spot0">First spot</button><button type="button" class="p-spot1">Second spot</button><button type="button" class="p-drop">Remove this spot</button></div>
-                    <div class="p-aim-set"><label>Show<select class="p-look"><option value="circle none">A circle around it</option><option value="circle blur">A circle, the rest blurred</option><option value="circle grayscale">A circle, the rest in grey</option><option value="box none">A box around it</option><option value="box blur">A box, the rest blurred</option><option value="box grayscale">A box, the rest in grey</option><option value="none none">Only move closer</option></select></label>
-                    <label class="p-size-row">Circle size<input type="range" class="p-size" min="2" max="50" step="1"></label>
-                    <label class="p-box-row">Box width<input type="range" class="p-w" min="2" max="100" step="1"></label>
-                    <label class="p-box-row">Box height<input type="range" class="p-h" min="2" max="100" step="1"></label>
-                    <label class="p-zoom-row">How close<input type="range" class="p-zoom" min="1" max="5" step="0.1"></label></div><p class="p-soft old-voice" role="status"></p>
+                    <div class="p-spots" role="group" aria-label="${t('Which spot to change')}"><button type="button" class="p-spot0">${t('First spot')}</button><button type="button" class="p-spot1">${t('Second spot')}</button><button type="button" class="p-drop">${t('Remove this spot')}</button></div>
+                    <div class="p-aim-set"><label>${t('Show')}<select class="p-look"><option value="circle none">${t('A circle around it')}</option><option value="circle blur">${t('A circle, the rest blurred')}</option><option value="circle grayscale">${t('A circle, the rest in grey')}</option><option value="box none">${t('A box around it')}</option><option value="box blur">${t('A box, the rest blurred')}</option><option value="box grayscale">${t('A box, the rest in grey')}</option><option value="none none">${t('Only move closer')}</option></select></label>
+                    <label class="p-size-row">${t('Circle size')}<input type="range" class="p-size" min="2" max="50" step="1"></label>
+                    <label class="p-box-row">${t('Box width')}<input type="range" class="p-w" min="2" max="100" step="1"></label>
+                    <label class="p-box-row">${t('Box height')}<input type="range" class="p-h" min="2" max="100" step="1"></label>
+                    <label class="p-zoom-row">${t('How close')}<input type="range" class="p-zoom" min="1" max="5" step="0.1"></label></div><p class="p-soft old-voice" role="status"></p>
                     <button type="button" class="p-more"></button>
-                    <div class="btn-row"><button type="button" class="p-clear">Show the whole picture</button><button type="button" class="p-done" style="background:#000; color:#fff">Done</button></div></div>`;
+                    <div class="btn-row"><button type="button" class="p-clear">${t('Show the whole picture')}</button><button type="button" class="p-done" style="background:#000; color:#fff">${t('Done')}</button></div></div>`;
             const q = (c) => card.querySelector(c), text = q('.p-text');
             card.addEventListener('focusin', () => { if (selectedClip === clip) return; selectedClip = clip; if (player.paused) player.seek(arriveAt(clip)); renderSimple(); });
             text.oninput = () => {
@@ -3589,14 +3608,14 @@
                 card.showOld();
                 syncSubtitles(player.currentTime || 0);
             };
-            card.showOld = () => { q('.p-old').textContent = saysOldText(clip) ? `${OLD_VOICE} Record this part, or choose another voice for the guide.` : ''; };
+            card.showOld = () => { q('.p-old').textContent = saysOldText(clip) ? t('The voice still says the old text. Record this part, or choose another voice for the guide.') : ''; };
             text.onchange = () => finishText(clip);
             const note = (words) => { q('.p-note').textContent = words; q('.p-note').classList.toggle('hidden', !words); };
             q('.p-split').onmousedown = (e) => e.preventDefault(); // keeps the cursor in the text
             q('.p-split').onclick = async () => {
                 const at = text.selectionStart, inWord = /\S/.test(text.value[at - 1] || '') && /\S/.test(text.value[at] || '');
                 const k = wordsOf(text.value.slice(0, at)).length - (inWord ? 1 : 0); // a word is never cut: it goes with the second part
-                if (k < 1 || k >= clip.words.length) { text.focus(); return note('Click in the text where the next part should begin, then press “Split here”.'); }
+                if (k < 1 || k >= clip.words.length) { text.focus(); return note(t('Click in the text where the next part should begin, then press “Split here”.')); }
                 note('');
                 stopPointing();
                 await splitPart(clip, k);
@@ -3616,7 +3635,7 @@
                     renderAudioTracks(); renderClips();
                 });
                 renderSimple();
-                sayDeleted(`Part ${at + 1}`);
+                sayDeleted(t`Part ${at + 1} deleted.`);
                 const next = inOrder()[Math.min(at, clips.length - 1)]; // the focus goes on to the part that took its place
                 (next ? partCards.get(next.id).querySelector('.p-del') : el('simple-text')).focus();
             };
@@ -3624,7 +3643,7 @@
             q('.p-point').onkeydown = (e) => { if (e.repeat) e.preventDefault(); else lateEnter = false; }; // a key held down does not switch it on and off
             q('.p-point').onkeypress = (e) => { if (lateEnter) e.preventDefault(); lateEnter = false; };
             q('.p-play').onclick = () => { if (selectedClip === clip && !player.paused) player.pause(); else playPart(clip); };
-            q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? 'Stop' : 'Record'; q('.p-rec').classList.toggle('rec', on); }); };
+            q('.p-rec').onclick = () => { stopPointing(); recordClip(clip, on => { q('.p-rec').textContent = on ? t('Stop') : t('Record'); q('.p-rec').classList.toggle('rec', on); }); };
             q('.p-look').onchange = (e) => { setLook(...e.target.value.split(' ')); renderSimple(); };
             q('.p-zoom').oninput = (e) => { aim.zoom = parseFloat(e.target.value); q('.p-soft').textContent = softNote(); };
             q('.p-zoom').onchange = commitAim;
@@ -3649,7 +3668,7 @@
             const region = (v) => String(v.lang).split(/[-_]/).slice(1).find(p => /^([a-z]{2}|\d{3})$/i.test(p))?.toUpperCase() || '';
             const label = (v) => {
                 let place = region(v);
-                try { if (place) place = new Intl.DisplayNames(['en'], { type: 'region' }).of(place); } catch { /* the code will do */ }
+                try { if (place) place = new Intl.DisplayNames([uiLanguage], { type: 'region' }).of(place); } catch { /* the code will do */ }
                 return [`device:${v.voiceURI}`, place && !v.name.includes('(') ? `${v.name} (${place})` : v.name];
             };
             let shown = all;
@@ -3667,19 +3686,19 @@
             const now = trying;
             trying = null;
             now?.stop?.();
-            el('voice-try').textContent = 'Try it';
+            el('voice-try').textContent = t('Try it');
         }
         async function tryVoice() {
             if (trying) return stopTrying();
             const voice = el('simple-voice').value, part = clips.includes(selectedClip) ? selectedClip : inOrder()[0];
             const words = (part && clipText(part)) || el('simple-text').value.trim() || el('simple-title').value.trim();
-            if (!words) return alert('Write something first, then try the voice on it.');
+            if (!words) return alert(t('Write something first, then try the voice on it.'));
             const text = (/^[\s\S]{12,}?[.!?…](?=\s|$)/.exec(words) || [words])[0].slice(0, 200);
             player.pause();
             const me = trying = {}, done = () => { if (trying === me) stopTrying(); };
-            el('voice-try').textContent = 'Stop';
+            el('voice-try').textContent = t('Stop');
             if (voice.startsWith('device:')) {
-                if (!('speechSynthesis' in window)) { done(); return alert('This browser has no voice of its own.'); }
+                if (!('speechSynthesis' in window)) { done(); return alert(t('This browser has no voice of its own.')); }
                 me.stop = () => window.speechSynthesis.cancel();
                 return speakText(text, { lang: guideLang(), voiceURI: voice.slice(7), onutterance: (u) => trying === me, onend: done });
             }
@@ -3690,33 +3709,33 @@
                 me.stop = () => { sound.pause(); URL.revokeObjectURL(url); };
                 sound.onended = sound.onerror = done;
                 await sound.play();
-            } catch (err) { if (trying === me) { done(); setStudioStatus(`The voice could not be tried: ${err.message}.`); } }
+            } catch (err) { if (trying === me) { done(); setStudioStatus(t`The voice could not be tried: ${err.message}.`); } }
         }
 
         const STEPS = [
-            ['Picture', 'Start with a picture of the artwork.', () => el('part-picture').scrollIntoView()],
-            ['Write', 'Now write what you would say in front of it. Each paragraph becomes one part.', () => { el('simple-text').scrollIntoView({ block: 'center' }); el('simple-text').focus({ preventScroll: true }); }],
-            ['Point', 'Press “Point at it” on a part, then tap what it is about on the picture.', () => { const c = inOrder().find(x => !focusOf(x)) || inOrder()[0]; if (!c) return; startPointing(c); partCards.get(c.id)?.scrollIntoView({ block: 'center' }); }],
-            ['Listen', 'Listen to it from the start, and correct what does not sound right.', () => listen()],
-            ['Publish', 'Ready to publish. You can also add a language first, at the top.', () => openPublish()]
+            [t('Picture'), t('Start with a picture of the artwork.'), () => el('part-picture').scrollIntoView()],
+            [t('Write'), t('Now write what you would say in front of it. Each paragraph becomes one part.'), () => { el('simple-text').scrollIntoView({ block: 'center' }); el('simple-text').focus({ preventScroll: true }); }],
+            [t('Point'), t('Press “Point at it” on a part, then tap what it is about on the picture.'), () => { const c = inOrder().find(x => !focusOf(x)) || inOrder()[0]; if (!c) return; startPointing(c); partCards.get(c.id)?.scrollIntoView({ block: 'center' }); }],
+            [t('Listen'), t('Listen to it from the start, and correct what does not sound right.'), () => listen()],
+            [t('Publish'), t('Ready to publish. You can also add a language first, at the top.'), () => openPublish()]
         ];
-        const SECOND = () => (look.type === 'box' ? 'Drag from corner to corner around the second spot. Both stay in view.' : `${onTouch() ? 'Tap' : 'Click'} the second spot. Both stay in view.`);
+        const SECOND = () => (look.type === 'box' ? t('Drag from corner to corner around the second spot. Both stay in view.') : onTouch() ? t('Tap the second spot. Both stay in view.') : t('Click the second spot. Both stay in view.'));
         function renderSimple() {
             if (!simple) return;
             const order = inOrder();
             const done = [mediaCues.some(c => c.src), order.length > 0, order.some(c => focusOf(c)), seen.listen, seen.publish];
             const now = done.indexOf(false);
-            setHtml(el('path'), STEPS.map(([name], i) => `<li class="${done[i] ? 'done' : ''} ${i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}><button type="button" id="path-${i}" aria-label="Step ${i + 1}: ${name}${done[i] ? ', done' : ''}">${done[i] ? '✓ ' : ''}${name}</button></li>`).join(''));
-            el('path-hint').textContent = now === -1 ? 'Published. If you change something, publish it again.' : STEPS[now][1];
+            setHtml(el('path'), STEPS.map(([name], i) => `<li class="${done[i] ? 'done' : ''} ${i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}><button type="button" id="path-${i}" aria-label="${done[i] ? t('Step {0}: {1}, done', i + 1, name) : t('Step {0}: {1}', i + 1, name)}">${done[i] ? '✓ ' : ''}${name}</button></li>`).join(''));
+            el('path-hint').textContent = now === -1 ? t('Published. If you change something, publish it again.') : STEPS[now][1];
             el('examples').classList.toggle('hidden', done[0] || done[1]);
 
             // Pictures
             const from = (cue) => order.find(c => Math.abs(c.start - (cue.start || 0)) < 0.05)?.id || '';
             setHtml(el('picture-list'), mediaCues.map((cue, i) => `<div class="picture-row">${cue.type === 'image' && cue.src ? `<img src="${esc(normalizeMediaUrl(cue.src))}" alt="">` : `<span class="thumb">${esc(cue.type === 'image' ? 'empty' : cue.type)}</span>`}
-                <div>${mediaCues.length > 1 ? `<label for="pic-from-${i}">Shown from</label><select id="pic-from-${i}" data-from="${i}">${!cue.start ? '<option value="" selected>the beginning</option>' : ''}${order.filter(c => !(c.start === 0 && !cue.start)).map(c => `<option value="${esc(c.id)}" ${cue.start && c.id === from(cue) ? 'selected' : ''}>part ${order.indexOf(c) + 1}</option>`).join('')}${cue.start && !from(cue) ? `<option value="-" selected>${cue.start} seconds</option>` : ''}</select>` : `<span>${esc(cue.label || 'Picture')}</span><br>`}
-                <button type="button" id="pic-change-${i}" data-change="${i}" style="min-height:32px; padding:4px 10px">Change</button> ${cue.type === 'image' && cue.src ? `<button type="button" id="pic-crop-${i}" data-crop="${i}" style="min-height:32px; padding:4px 10px">Crop</button>` : ''} ${mediaCues.length > 1 ? `<button type="button" id="pic-del-${i}" data-del="${i}" style="min-height:32px; padding:4px 10px">Remove</button>` : ''}
-                <label for="pic-credit-${i}" style="margin-top:8px">Credit, shown to visitors</label><input id="pic-credit-${i}" data-credit="${i}" type="text" style="margin:0" value="${esc(cue.credit)}" placeholder="Photographer, licence"></div></div>`).join(''));
-            el('picture-file-btn').textContent = mediaCues.length ? 'Add another picture' : 'Choose a picture';
+                <div>${mediaCues.length > 1 ? `<label for="pic-from-${i}">${t('Shown from')}</label><select id="pic-from-${i}" data-from="${i}">${!cue.start ? `<option value="" selected>${t('the beginning')}</option>` : ''}${order.filter(c => !(c.start === 0 && !cue.start)).map(c => `<option value="${esc(c.id)}" ${cue.start && c.id === from(cue) ? 'selected' : ''}>${t`part ${order.indexOf(c) + 1}`}</option>`).join('')}${cue.start && !from(cue) ? `<option value="-" selected>${t`${cue.start} seconds`}</option>` : ''}</select>` : `<span>${esc(cue.label || t('Picture'))}</span><br>`}
+                <button type="button" id="pic-change-${i}" data-change="${i}" style="min-height:32px; padding:4px 10px">${t('Change')}</button> ${cue.type === 'image' && cue.src ? `<button type="button" id="pic-crop-${i}" data-crop="${i}" style="min-height:32px; padding:4px 10px">${t('Crop')}</button>` : ''} ${mediaCues.length > 1 ? `<button type="button" id="pic-del-${i}" data-del="${i}" style="min-height:32px; padding:4px 10px">${t('Remove')}</button>` : ''}
+                <label for="pic-credit-${i}" style="margin-top:8px">${t('Credit, shown to visitors')}</label><input id="pic-credit-${i}" data-credit="${i}" type="text" style="margin:0" value="${esc(cue.credit)}" placeholder="${t('Photographer, licence')}"></div></div>`).join(''));
+            el('picture-file-btn').textContent = mediaCues.length ? t('Add another picture') : t('Choose a picture');
             el('picture-more').classList.toggle('hidden', mediaCues.length !== 1);
             [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist'], ['simple-desc', 'meta-desc']].forEach(([mine, real]) => { if (document.activeElement !== el(mine)) el(mine).value = el(real).value; });
             el('simple-lang-wrap').classList.toggle('hidden', !!projectLanguages);
@@ -3726,8 +3745,8 @@
             const lang = guideLang(), spoken = new Set(order.map(voiceOf));
             let voice = spoken.size === 1 ? [...spoken][0] : spoken.size ? 'mixed' : scriptVoice.value;
             const own = voicesFor(lang, voice);
-            const voices = [...naturalVoices(), ['device:', 'Voice of the visitor’s device'], ...own.shown, ['none', 'Nobody yet (subtitles only)'], ...(own.more ? [['more', `More voices (${own.more})…`]] : [])];
-            if (!voices.some(([v]) => v === voice)) voices.unshift([voice, { main: 'The recording', recording: 'Your recordings', mixed: 'Different voices' }[voice] || (voice.startsWith('natural:') ? 'Natural voice (already made)' : 'A device voice')]);
+            const voices = [...naturalVoices(), ['device:', t('Voice of the visitor’s device')], ...own.shown, ['none', t('Nobody yet (subtitles only)')], ...(own.more ? [['more', t`More voices (${own.more})…`]] : [])];
+            if (!voices.some(([v]) => v === voice)) voices.unshift([voice, { main: t('The recording'), recording: t('Your recordings'), mixed: t('Different voices') }[voice] || (voice.startsWith('natural:') ? t('Natural voice (already made)') : t('A device voice'))]);
             setHtml(el('simple-voice'), optionList(voices, voice));
             el('simple-voice').value = voice;
             el('simple-voice').disabled = langBusy;
@@ -3742,15 +3761,15 @@
                 if (list.children[i] !== card) list.insertBefore(card, list.children[i] || null);
                 const q = (c) => card.querySelector(c), n = i + 1, view = focusOf(clip), aiming = pointing === clip, own = voiceOf(clip);
                 card.classList.toggle('current', clip === selectedClip);
-                q('.p-name').textContent = `Part ${n}${own === 'none' ? ', no voice yet' : own === 'recording' ? ', your recording' : ''}`;
+                q('.p-name').textContent = own === 'none' ? t('Part {0}, no voice yet', n) : own === 'recording' ? t('Part {0}, your recording', n) : t('Part {0}', n);
                 const text = q('.p-text');
                 if (document.activeElement !== text && text.value !== clipText(clip)) text.value = clipText(clip);
                 text.rows = Math.min(8, Math.max(2, Math.ceil(text.value.length / 46)));
-                text.setAttribute('aria-label', `Text of part ${n}`);
+                text.setAttribute('aria-label', t`Text of part ${n}`);
                 card.showOld();
-                [['.p-split', 'Split part at the cursor', langBusy || clip.words.length < 2], ['.p-up', 'Move part up', i === 0], ['.p-down', 'Move part down', i === order.length - 1], ['.p-del', 'Delete part', false]].forEach(([c, label, off]) => { q(c).setAttribute('aria-label', `${label} (${n})`); q(c).title = label; q(c).disabled = off; });
-                q('.p-point').textContent = aiming ? 'Stop pointing' : view ? (view.also ? '✓ Points at two spots' : '✓ Points at it') : 'Point at it';
-                q('.p-shows').textContent = !aiming && !view && order.some(c => focusOf(c)) ? 'Shows the whole picture. To show something closer, press Point at it.' : '';
+                [['.p-split', t('Split part at the cursor'), langBusy || clip.words.length < 2], ['.p-up', t('Move part up'), i === 0], ['.p-down', t('Move part down'), i === order.length - 1], ['.p-del', t('Delete part'), false]].forEach(([c, label, off]) => { q(c).setAttribute('aria-label', `${label} (${n})`); q(c).title = label; q(c).disabled = off; });
+                q('.p-point').textContent = aiming ? t('Stop pointing') : view ? (view.also ? t('✓ Points at two spots') : t('✓ Points at it')) : t('Point at it');
+                q('.p-shows').textContent = !aiming && !view && order.some(c => focusOf(c)) ? t('Shows the whole picture. To show something closer, press Point at it.') : '';
                 q('.p-point').classList.toggle('on', !!view || aiming);
                 q('.p-play').disabled = langBusy;
                 q('.p-aim').classList.toggle('hidden', !aiming);
@@ -3760,20 +3779,20 @@
                     q('.p-spots').classList.toggle('hidden', !other);
                     [0, 1].forEach(n => q(`.p-spot${n}`).setAttribute('aria-pressed', String(spot === n)));
                     q('.p-more').classList.toggle('hidden', !aim || !!other || aim.type === 'none');
-                    q('.p-more').textContent = wanting ? 'No second spot' : 'Point at a second spot too';
-                    q('.p-aim-hint').textContent = wanting ? SECOND() : aim ? `Tap somewhere else to move it, or drag ${aim.type === 'box' ? 'from corner to corner to draw it again' : 'outwards to change its size'}.${onTouch() ? '' : ' With the picture selected, the arrow keys move it and + and − change its size.'}` : look.type === 'box' ? 'Drag from corner to corner around what this part is about.' : 'Tap what this part is about on the picture. For something long, such as an inscription, choose a box first.';
-                    q('.p-done').textContent = aim ? 'Done, try it' : 'Cancel';
+                    q('.p-more').textContent = wanting ? t('No second spot') : t('Point at a second spot too');
+                    q('.p-aim-hint').textContent = wanting ? SECOND() : aim ? `${aim.type === 'box' ? t('Tap somewhere else to move it, or drag from corner to corner to draw it again.') : t('Tap somewhere else to move it, or drag outwards to change its size.')}${onTouch() ? '' : ` ${t('With the picture selected, the arrow keys move it and + and − change its size.')}`}` : look.type === 'box' ? t('Drag from corner to corner around what this part is about.') : t('Tap what this part is about on the picture. For something long, such as an inscription, choose a box first.');
+                    q('.p-done').textContent = aim ? t('Done, try it') : t('Cancel');
                     q('.p-look').value = look.type === 'none' ? 'none none' : `${look.type} ${look.effect}`;
                     [['.p-size-row', aim?.type === 'circle'], ['.p-box-row', aim?.type === 'box'], ['.p-zoom-row', aim]].forEach(([c, on]) => card.querySelectorAll(c).forEach(row => row.classList.toggle('hidden', !on)));
                     if (aim) { q('.p-zoom').value = aim.zoom; q('.p-size').value = aim.radius; }
                     if (aim?.type === 'box') { q('.p-w').value = aim.w; q('.p-h').value = aim.h; }
                 }
             });
-            el('simple-text-label').textContent = order.length ? 'And then?' : 'What would you say in front of it?';
+            el('simple-text-label').textContent = order.length ? t('And then?') : t('What would you say in front of it?');
             el('simple-listen').disabled = !order.length;
             const banner = el('point-banner');
             banner.classList.toggle('hidden', !pointing || (!!aim && !wanting));
-            banner.textContent = wanting ? SECOND() : look.type === 'box' ? 'Drag from corner to corner around it' : onTouch() ? 'Tap what this part is about' : 'Click what this part is about, or use the arrow keys';
+            banner.textContent = wanting ? SECOND() : look.type === 'box' ? t('Drag from corner to corner around it') : onTouch() ? t('Tap what this part is about') : t('Click what this part is about, or use the arrow keys');
         }
         el('path').onclick = (e) => { const b = e.target.closest('button'); if (b) { STEPS[+b.id.slice(5)][2](); if (b.id === 'path-2') keysToPicture(); } };
         function listen() {
@@ -3787,7 +3806,7 @@
             renderSimple();
         }
         el('simple-listen').onclick = listen;
-        ['play', 'pause'].forEach(ev => player.on(ev, () => { if (ev === 'play' && pointing) stopPointing(); el('simple-listen').textContent = player.paused ? 'Listen from the start' : 'Pause'; partCards.forEach(card => { card.querySelector('.p-play').textContent = !player.paused && card.clip === selectedClip && playUntil !== null ? 'Pause' : 'Play'; }); }));
+        ['play', 'pause'].forEach(ev => player.on(ev, () => { if (ev === 'play' && pointing) stopPointing(); el('simple-listen').textContent = player.paused ? t('Listen from the start') : t('Pause'); partCards.forEach(card => { card.querySelector('.p-play').textContent = !player.paused && card.clip === selectedClip && playUntil !== null ? t('Pause') : t('Play'); }); }));
         [['simple-title', 'meta-title'], ['simple-artist', 'meta-artist'], ['simple-desc', 'meta-desc']].forEach(([mine, real]) => { el(mine).oninput = () => { el(real).value = el(mine).value; syncPlayerMetadata(); }; });
         el('simple-lang').onchange = (e) => { el('meta-lang').value = e.target.value; el('meta-lang').dispatchEvent(new Event('change')); };
         el('voice-try').onclick = tryVoice;
@@ -3805,7 +3824,7 @@
             if ([...scriptVoice.options].some(o => o.value === value)) scriptVoice.value = value;
             shareStyle({ voice: value });
             if (!clips.length) return;
-            if (recorded && !confirm('This also replaces the voice you recorded. Continue?')) { el('simple-voice').dataset.html = ''; return renderSimple(); }
+            if (recorded && !confirm(t('This also replaces the voice you recorded. Continue?'))) { el('simple-voice').dataset.html = ''; return renderSimple(); }
             voiceClips(inOrder(), value);
         };
         el('simple-add').onclick = () => {
@@ -3832,7 +3851,7 @@
             cue.end = after.length ? Math.min(...after) : Math.max(start + 15, ...clips.map(c => c.end));
         }
         function setPicture(src, name, mime) {
-            const label = decodeURIComponent(name.split(/[\\/:]/).pop() || '').replace(/\.\w+$/, '').replace(/_/g, ' ') || 'Picture';
+            const label = decodeURIComponent(name.split(/[\\/:]/).pop() || '').replace(/\.\w+$/, '').replace(/_/g, ' ') || t('Picture');
             let changed = mediaCues[changingPicture];
             if (changed) { Object.assign(changed, { src, label, type: kindOf(name, mime) }); otherPicture(changed); }
             else {
@@ -3851,7 +3870,7 @@
         async function cropPicture(cue, button) {
             stopPointing();
             player.pause();
-            const { askCrop, cutPicture, moveIntoCrop } = await import('./crop.js?v=8f89f344'), src = cue.src;
+            const { askCrop, cutPicture, moveIntoCrop } = await import('./crop.js?v=8f48ae2c'), src = cue.src;
             const crop = await askCrop(el('crop-dialog'), normalizeMediaUrl(src));
             el(button)?.focus({ preventScroll: true });
             if (!crop) return;
@@ -3859,8 +3878,8 @@
             try {
                 const url = /^https?:/i.test(src) ? await import('./media.js?v=87a39177').then(m => m.fetchMedia(normalizeMediaUrl(src), true)) : src;
                 if (url) file = await cutPicture(await (await fetch(url)).blob(), crop);
-            } catch (err) { console.log('Not cropped:', err); }
-            if (!file) return alert('This picture could not be cropped. If it is on another website, save it on this device and add it as a file.');
+            } catch (err) { console.log(t('Not cropped:'), err); }
+            if (!file) return alert(t('This picture could not be cropped. If it is on another website, save it on this device and add it as a file.'));
             if (!mediaCues.includes(cue) || cue.src !== src) return; // changed meanwhile
             const lost = new Set();
             annotationTracks.forEach(layer => layer.keyframes.forEach(k => {
@@ -3873,7 +3892,7 @@
             render();
             renderSimple();
             el(button)?.focus({ preventScroll: true });
-            sayWithUndo(`Picture cropped.${lost.size ? ` Part ${[...lost].join(', ')} pointed at something that was cut off: point again.` : ''}`);
+            sayWithUndo(`${t('Picture cropped.')}${lost.size ? ` ${t('Part {0} pointed at something that was cut off: point again.', [...lost].join(', '))}` : ''}`);
         }
         el('picture-file-btn').onclick = () => { changingPicture = -1; el('picture-file').click(); };
         el('picture-file').onchange = (e) => { const f = e.target.files[0]; if (f) setPicture(registerFile(f), f.name, f.type); e.target.value = ''; };
@@ -3888,7 +3907,7 @@
             const { change, crop, del } = e.target.dataset;
             if (crop) cropPicture(mediaCues[+crop], e.target.id);
             if (change) { changingPicture = +change; el('picture-file').click(); }
-            if (del) { mediaCues.splice(+del, 1); activeCueKey = ''; renderMediaCues(); renderSimple(); sayDeleted('Picture'); el('picture-file-btn').focus({ preventScroll: true }); }
+            if (del) { mediaCues.splice(+del, 1); activeCueKey = ''; renderMediaCues(); renderSimple(); sayDeleted(t('Picture deleted.')); el('picture-file-btn').focus({ preventScroll: true }); }
         };
         el('picture-list').onchange = (e) => {
             if (e.target.dataset.credit) return setCredit(mediaCues[+e.target.dataset.credit], e.target.value);
@@ -3915,24 +3934,24 @@
             }).filter(([, n]) => n);
             const unnamed = () => mediaCues.filter(c => /^https?:/i.test(c.src) && !c.credit).length;
             const writeNotes = (unnamed) => el('publish-notes').innerHTML = [
-                unnamed > 0 && `${count(unnamed, 'picture')} from another website without a credit. Its licence may ask you to name who made it: write it under Picture.`,
-                !mediaCues.some(c => c.src) && 'There is no picture yet.',
-                !el('meta-title').value.trim() && 'The guide has no title yet.',
-                silent && `${count(silent, 'part')} without a voice: visitors only read ${silent === 1 ? 'it' : 'them'}.`,
-                ...oldVoices.map(([c, n]) => `${projectLanguages ? `${languageName(c)}: ` : ''}${count(n, 'part')} where the voice still says the old text.`),
-                device && 'It is read by the voice of each visitor’s device, which differs from one to another.',
-                ...old.map(c => `${languageName(c)} is not up to date with the original.`)
+                unnamed > 0 && tn(unnamed, '{0} picture from another website without a credit. Its licence may ask you to name who made it: write it under Picture.', '{0} pictures from another website without a credit. Their licence may ask you to name who made them: write it under Picture.'),
+                !mediaCues.some(c => c.src) && t('There is no picture yet.'),
+                !el('meta-title').value.trim() && t('The guide has no title yet.'),
+                silent && tn(silent, '{0} part without a voice: visitors only read it.', '{0} parts without a voice: visitors only read them.'),
+                ...oldVoices.map(([c, n]) => `${projectLanguages ? `${languageName(c)}: ` : ''}${tn(n, '{0} part where the voice still says the old text.', '{0} parts where the voice still says the old text.')}`),
+                device && t('It is read by the voice of each visitor’s device, which differs from one to another.'),
+                ...old.map(c => t`${languageName(c)} is not up to date with the original.`)
             ].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
             writeNotes(0);
             const linked = mediaCues.filter(c => /^https?:/i.test(c.src)).length;
-            el('publish-offline').textContent = linked ? `${linked === 1 ? 'The picture' : `The ${linked} pictures`} from another website ${linked === 1 ? 'is' : 'are'} copied into the file, so that it works without a connection. You are told if a website does not allow it.` : '';
+            el('publish-offline').textContent = linked ? tn(linked, 'The picture from another website is copied into the file, so that it works without a connection. You are told if a website does not allow it.', 'The {0} pictures from another website are copied into the file, so that it works without a connection. You are told if a website does not allow it.') : '';
             el('publish-offline').classList.toggle('hidden', !linked);
             el('publish-auto').checked = automatic;
             if (unnamed()) findCredits().then(() => writeNotes(unnamed()));
             el('publish-link').disabled = uploads > 0;
-            el('publish-link-note').textContent = uploads ? 'Not possible for this guide: a link has no room for uploaded files, recordings or natural voices.' : 'The guide travels inside the link itself. Nothing to download or upload.';
+            el('publish-link-note').textContent = uploads ? t('Not possible for this guide: a link has no room for uploaded files, recordings or natural voices.') : t('The guide travels inside the link itself. Nothing to download or upload.');
             if (!uploads) guideLink(publishedProject()).then(({ length }) => {
-                if (length > 2000) el('publish-link-note').textContent += ` That makes it long, ${length.toLocaleString('en')} characters: some messaging apps cut it, and it does not fit in a QR code. For those, make a tour, even of one guide.`;
+                if (length > 2000) el('publish-link-note').textContent += ` ${t('That makes it long, {0} characters: some messaging apps cut it, and it does not fit in a QR code. For those, make a tour, even of one guide.', length.toLocaleString(uiLanguage))}`;
             });
             pane.classList.add('in-publish');
             el('publish-panel').classList.remove('hidden');
@@ -3947,7 +3966,7 @@
         const recChoice = new Map(); // clip id -> index in `recordings`
         function hush() {
             recHeard?.sound.pause();
-            if (recHeard) recHeard.button.textContent = 'Listen';
+            if (recHeard) recHeard.button.textContent = t('Listen');
             recHeard = null;
         }
         const partsIn = () => {
@@ -3955,7 +3974,7 @@
             return Object.entries(languages).map(([code, L]) => ({ code, name: languageName(code), clips: clipsFromTiming(L.timing).sort((a, b) => a.start - b.start) })).filter(l => l.clips.length);
         };
         function openRecordings() {
-            if (!clips.length) return alert('Write the text first. Then you can download it as a script for the recording.');
+            if (!clips.length) return alert(t('Write the text first. Then you can download it as a script for the recording.'));
             stopPointing();
             player.pause();
             recordings = []; recChoice.clear();
@@ -3972,7 +3991,7 @@
             const languages = partsIn();
             scriptNumbers = Object.fromEntries(languages.map(l => [l.code, l.clips.map(c => [c.id, clipText(c)])]));
             saveSnapshot();
-            const title = el('meta-title').value.trim() || 'Audioguide';
+            const title = el('meta-title').value.trim() || t('Audioguide');
             const page = scriptPage(title, languages.map(l => ({ code: l.code, name: l.name, parts: l.clips.map(c => ({ text: clipText(c), seconds: speechSeconds(clipText(c)) })) })));
             downloadBlob(new Blob([page], { type: 'text/html' }), `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'audioguide'}-recording-script.html`);
         };
@@ -3983,11 +4002,11 @@
         async function readRecording({ path, file }) {
             try {
                 const { mono, rate } = await readSound(file), speech = speechIn(mono, rate);
-                if (!speech) return { path, problem: 'there is only silence in it' };
+                if (!speech) return { path, problem: t('there is only silence in it') };
                 const seconds = parseFloat((speech.end - speech.start).toFixed(2));
                 if (playsEverywhere(file.name, file.size, mono.length / rate)) return { path, blob: file, trimStart: parseFloat(speech.start.toFixed(2)), seconds };
                 return { path, blob: await toMp3({ mono: mono.subarray(Math.round(speech.start * rate), Math.round(speech.end * rate)), rate }), trimStart: 0, seconds };
-            } catch (_) { return { path, problem: 'it could not be read. Ask for WAV or MP3' }; }
+            } catch (_) { return { path, problem: t('it could not be read. Ask for WAV or MP3') }; }
         }
         let recReading = false;
         async function addRecordings(files) {
@@ -3997,7 +4016,7 @@
             hush();
             const read = [];
             for (const [i, f] of files.entries()) {
-                el('rec-status').textContent = `Reading ${i + 1} of ${files.length}…`;
+                el('rec-status').textContent = t`Reading ${i + 1} of ${files.length}…`;
                 read.push(await readRecording(f));
             }
             // A file added again replaces the one with the same name.
@@ -4018,9 +4037,9 @@
             const options = recordings.map((r, i) => (r.problem ? null : [String(i), r.path.split('/').slice(-2).join('/')])).filter(Boolean);
             const used = new Set(recChoice.values()), broken = recordings.filter(r => r.problem), spare = recordings.filter((r, i) => !r.problem && !used.has(i));
             el('rec-status').textContent = [
-                `${used.size} of ${count(recordings.length, 'file')} matched.`,
+                t`${used.size} of ${count(recordings.length, 'file')} matched.`,
                 ...broken.map(r => `${r.path}: ${r.problem}.`),
-                spare.length && `Not used: ${spare.map(r => r.path).join(', ')}.`
+                spare.length && t`Not used: ${spare.map(r => r.path).join(', ')}.`
             ].filter(Boolean).join(' ');
             hush();
             rows.innerHTML = '';
@@ -4029,12 +4048,12 @@
                 if (several) rows.insertAdjacentHTML('beforeend', `<h3 style="margin:12px 0 4px">${esc(l.name)}</h3>`);
                 order.forEach(({ clip, at }, i) => {
                     const text = clipText(clip), was = numbers[at]?.text, row = document.createElement('div'), chosen = recChoice.get(clip.id);
-                    const name = `Part ${i + 1}${several ? `, ${l.name}` : ''}`;
+                    const name = t`Part ${i + 1}${several ? `, ${l.name}` : ''}`;
                     row.className = 'rec-row';
-                    row.innerHTML = `<p><b>Part ${i + 1}</b>${at >= 0 && at !== i ? ` (${recordingName(at + 1, l.code, several)} in the script)` : ''} ${esc(text.length > 70 ? `${text.slice(0, 67)}…` : text)}</p>
-                        <div><select aria-label="Recording for ${esc(name)}">${optionList([['', 'No recording: stays as it is'], ...options], chosen === undefined ? '' : String(chosen))}</select><button type="button" aria-label="Listen to the recording for ${esc(name)}">Listen</button></div><p class="rec-warn"></p>`;
+                    row.innerHTML = `<p><b>${t`Part ${i + 1}`}</b>${at >= 0 && at !== i ? ` ${t`(${recordingName(at + 1, l.code, several)} in the script)`}` : ''} ${esc(text.length > 70 ? `${text.slice(0, 67)}…` : text)}</p>
+                        <div><select aria-label="${t`Recording for ${esc(name)}`}">${optionList([['', t('No recording: stays as it is')], ...options], chosen === undefined ? '' : String(chosen))}</select><button type="button" aria-label="${t`Listen to the recording for ${esc(name)}`}">${t('Listen')}</button></div><p class="rec-warn"></p>`;
                     const pick = row.querySelector('select'), listen = row.querySelector('button'), file = recordings[chosen];
-                    pick.onchange = () => { if (pick.value === '') recChoice.delete(clip.id); else recChoice.set(clip.id, +pick.value); const at = pane.scrollTop; renderRecordings(); pane.scrollTop = at; rows.querySelector(`[aria-label="Recording for ${name}"]`)?.focus({ preventScroll: true }); };
+                    pick.onchange = () => { if (pick.value === '') recChoice.delete(clip.id); else recChoice.set(clip.id, +pick.value); const at = pane.scrollTop; renderRecordings(); pane.scrollTop = at; [...rows.querySelectorAll('select')].find(s => s.getAttribute('aria-label') === t`Recording for ${name}`)?.focus({ preventScroll: true }); };
                     listen.disabled = !file;
                     listen.onclick = () => {
                         const same = recHeard?.button === listen;
@@ -4044,23 +4063,23 @@
                         sound.onended = hush;
                         sound.currentTime = file.trimStart;
                         recHeard = { sound, button: listen };
-                        listen.textContent = 'Stop';
+                        listen.textContent = t('Stop');
                         sound.play().catch(hush);
                     };
                     if (file) {
                         const usual = speechSeconds(text), twice = [...recChoice.values()].filter(v => v === chosen).length > 1;
                         row.querySelector('.rec-warn').textContent = [
-                            twice && 'This file is used for more than one part.',
-                            file.seconds < usual * 0.45 && `Only ${Math.round(file.seconds)} s for a text of about ${Math.round(usual)} s: is it the right file?`,
-                            file.seconds > usual * 2.2 + 1 && `${Math.round(file.seconds)} s for a text of about ${Math.round(usual)} s: is it the right file?`,
-                            was && was !== text && 'You changed this text after downloading the script: check that it matches.'
+                            twice && t('This file is used for more than one part.'),
+                            file.seconds < usual * 0.45 && t`Only ${Math.round(file.seconds)} s for a text of about ${Math.round(usual)} s: is it the right file?`,
+                            file.seconds > usual * 2.2 + 1 && t`${Math.round(file.seconds)} s for a text of about ${Math.round(usual)} s: is it the right file?`,
+                            was && was !== text && t('You changed this text after downloading the script: check that it matches.')
                         ].filter(Boolean).join(' ');
                     }
                     rows.appendChild(row);
                 });
             });
             el('rec-check').classList.toggle('hidden', !options.length);
-            el('rec-apply').textContent = `Add ${count(recChoice.size, 'recording')} to the guide`;
+            el('rec-apply').textContent = t`Add ${count(recChoice.size, 'recording')} to the guide`;
             el('rec-apply').disabled = !recChoice.size;
         }
         el('rec-apply').onclick = () => {
@@ -4089,7 +4108,7 @@
             const silent = partsIn().flatMap(l => l.clips.filter(c => !recChoice.has(c.id))).length;
             recordings = []; recChoice.clear();
             el('rec-check').classList.add('hidden');
-            el('rec-status').textContent = `${count(added, 'recording')} added. The subtitles and what each part points at follow the new voice.${silent ? ` ${count(silent, 'part')} kept the voice ${silent === 1 ? 'it' : 'they'} had.` : ''}${refused ? ' Some were left out, because the long recording was not cut.' : ''} Press “Back” and listen to it from the start.`;
+            el('rec-status').textContent = [t`${count(added, 'recording')} added. The subtitles and what each part points at follow the new voice.`, silent && tn(silent, '{0} part kept the voice it had.', '{0} parts kept the voice they had.'), refused && t('Some were left out, because the long recording was not cut.'), t('Press “Back” and listen to it from the start.')].filter(Boolean).join(' ');
             el('rec-status').scrollIntoView({ block: 'center' });
         };
         const isSound = (f) => /^audio\//.test(f.type) || /\.(wav|mp3|m4a|aac|flac|ogg|opus|aiff?)$/i.test(f.name);
@@ -4116,11 +4135,18 @@
                 }
             };
             if (entries.length) for (const entry of entries) await walk(entry); else plain.filter(isSound).forEach(file => files.push({ path: file.name, file }));
-            if (!files.length) { el('rec-status').textContent = 'There are no sound files in it.'; return; }
+            if (!files.length) { el('rec-status').textContent = t('There are no sound files in it.'); return; }
             await addRecordings(files);
         };
         el('series-prev').onclick = () => goToWork(-1);
         el('series-next').onclick = () => goToWork(1);
+        setUpSettings(el('settings'), async () => {
+            saveSnapshot();
+            await shelved;
+            const problem = Object.values(saveProblems).find(Boolean);
+            if (problem) alert(problem);
+            return !problem;
+        });
         el('my-guides').onclick = async () => {
             if (flow) { el('flow-close').click(); if (flow) return; }
             closePublish();
@@ -4146,7 +4172,7 @@
         async function renderGuides() {
             let guides = [];
             try { guides = (await shelfRun('readonly', store => store.getAll())).sort((a, b) => b.savedAt - a.savedAt); } catch (_) { /* nothing can be kept here */ }
-            el('guide-list').innerHTML = guides.map(g => `<li data-id="${esc(g.id)}"><img class="thumb" alt=""><div class="what"><b>${esc(g.title || 'Untitled')}</b><small>${esc(g.langs.map(c => LANGUAGE_NAMES[c] || c).join(', '))} · ${esc(new Date(g.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }))}</small></div>${g.id === guideId ? '<b>Open now</b>' : `<button type="button" class="g-open" aria-label="Open ${esc(g.title || 'Untitled')}">Open</button>`}<button type="button" class="g-delete" aria-label="Delete ${esc(g.title || 'Untitled')}">Delete</button></li>`).join('');
+            el('guide-list').innerHTML = guides.map(g => `<li data-id="${esc(g.id)}"><img class="thumb" alt=""><div class="what"><b>${esc(g.title || t('Untitled'))}</b><small>${esc(g.langs.map(c => LANGUAGE_NAMES[c] || c).join(', '))} · ${esc(new Date(g.savedAt).toLocaleDateString(uiLanguage, { day: 'numeric', month: 'short', year: 'numeric' }))}</small></div>${g.id === guideId ? `<b>${t('Open now')}</b>` : `<button type="button" class="g-open" aria-label="${t`Open ${esc(g.title || t('Untitled'))}`}">${t('Open')}</button>`}<button type="button" class="g-delete" aria-label="${t`Delete ${esc(g.title || t('Untitled'))}`}">${t('Delete')}</button></li>`).join('');
             guides.forEach(async (g, i) => {
                 const src = JSON.parse(g.snap).mediaCues?.find(m => m.type === 'image' && m.src)?.src, img = el('guide-list').children[i].querySelector('img');
                 if (!src) return;
@@ -4159,7 +4185,7 @@
             if (!button) return;
             if (button.classList.contains('g-open')) { if (await openGuide(id)) { closeGuides(); renderSeries(); } return; }
             const title = button.closest('li').querySelector('b').textContent;
-            if (!confirm(`Delete “${title}” with its recordings and languages? This cannot be undone. Guides you have downloaded or put in a tour stay as they are.`)) return;
+            if (!confirm(t`Delete “${title}” with its recordings and languages? This cannot be undone. Guides you have downloaded or put in a tour stay as they are.`)) return;
             if (id === guideId) { startBlank(); historyStack = []; historyIdx = -1; saveSnapshot(); }
             await shelved;
             await shelfRun('readwrite', store => store.delete(id));
@@ -4175,8 +4201,8 @@
             stopPointing();
             simple = toSimple;
             document.body.classList.toggle('simple', simple);
-            el('view-toggle').textContent = simple ? 'Advanced' : 'Simple view';
-            el('view-toggle').title = simple ? 'Show the timeline and all the controls' : 'Show only what is needed to make a guide';
+            el('view-toggle').textContent = simple ? t('Advanced') : t('Simple view');
+            el('view-toggle').title = simple ? t('Show the timeline and all the controls') : t('Show only what is needed to make a guide');
             el('project-tools').open = !simple;
             playUntil = null;
             renderSimple();
@@ -4310,7 +4336,7 @@
                     siblings.forEach(s => s.classList.remove('drag-over'));
                     if (targetIdx !== index && targetIdx >= 0 && targetIdx < listArr.length) {
                         const newFirst = targetIdx === 0 ? listArr[index] : (index === 0 ? listArr[1] : listArr[0]);
-                        if (kind === 'audio' && !newFirst.src) return alert('Track 1 is the main narration, so it must be an audio file.');
+                        if (kind === 'audio' && !newFirst.src) return alert(t('Track 1 is the main narration, so it must be an audio file.'));
                         const first = listArr[0];
                         const [movedItem] = listArr.splice(index, 1);
                         listArr.splice(targetIdx, 0, movedItem);
@@ -4341,9 +4367,9 @@
         function createTrackRow(kind, index, text, color, listArr) {
             const lbl = document.createElement('div');
             lbl.className = 'tl-label';
-            lbl.innerHTML = `<span class="tl-grip">⋮⋮</span><span style="color:${color};overflow:hidden;text-overflow:ellipsis;">${text}</span>`;
+            lbl.innerHTML = `<span class="tl-grip">⋮⋮</span><span style="color:${color};overflow:hidden;text-overflow:ellipsis; white-space:nowrap;" title="${esc(text)}">${esc(text)}</span>`;
             if (listArr) {
-                lbl.title = 'Drag up/down to reorder layer';
+                lbl.title = t('Drag up/down to reorder layer');
                 attachTrackReorder(lbl, kind, index, listArr);
             } else {
                 lbl.style.cursor = 'default';
@@ -4377,13 +4403,13 @@
 
             // Narration (all clips on one row, as they never overlap)
             if (clips.length > 0) {
-                const lane = createTrackRow('voice', 0, 'Script', '#f9a8d4', null);
+                const lane = createTrackRow('voice', 0, t('Script'), '#f9a8d4', null);
                 clips.forEach(clip => {
                     const el = document.createElement('div');
                     el.className = `tl-clip type-voice ${clip === selectedClip ? 'selected' : ''}`;
                     el.style.left = `${clip.start * pxPerSec}px`;
                     el.style.width = `${Math.max(8, (clip.end - clip.start) * pxPerSec)}px`;
-                    el.textContent = el.title = clipText(clip) || '(empty)';
+                    el.textContent = el.title = clipText(clip) || t('(empty)');
                     const voice = voiceOf(clip);
                     let rz = null;
                     if (voice === 'none' || voice.startsWith('device')) { // recordings keep their own pace
@@ -4421,7 +4447,7 @@
 
             // FX / Annotation Layers (1 row per annotation layer, on top so they stay in view)
             annotationTracks.forEach((tr, tIdx) => {
-                const lane = createTrackRow('fx', tIdx, `FX${tIdx + 1}`, tIdx === activeAnnoIdx ? '#ffd700' : '#a1a1aa', annotationTracks);
+                const lane = createTrackRow('fx', tIdx, PLAIN_LAYER.test(tr.name || '') ? `FX${tIdx + 1}` : tr.name, tIdx === activeAnnoIdx ? '#ffd700' : '#a1a1aa', annotationTracks);
                 const keys = tr.keyframes;
                 for (let i = 0; i < keys.length - 1; i++) {
                     const k1 = keys[i], k2 = keys[i + 1];
@@ -4435,7 +4461,7 @@
                     const marker = document.createElement('div');
                     marker.className = `tl-kf ${tIdx === activeAnnoIdx && i === selectedIdx ? 'selected' : ''}`;
                     marker.style.left = `${kf.time * pxPerSec}px`;
-                    marker.title = `${tr.name}: ${kf.type} (${kf.effect}) @ ${kf.time}s (Alt+drag to duplicate)`;
+                    marker.title = `${tr.name}: ${kf.type} (${kf.effect}) @ ${kf.time}s (${t('Alt+drag to duplicate')})`;
                     marker.onpointerdown = (e) => {
                         const isAlt = e.altKey;
                         const origTime = kf.time;
@@ -4528,7 +4554,7 @@
                 el.className = 'tl-clip type-audio';
                 el.style.left = `${st * pxPerSec}px`;
                 el.style.width = `${Math.max(16, trDur * pxPerSec)}px`;
-                el.textContent = i === 0 && isSilence(tr.src) ? 'No main recording' : tr.name || `Track ${i + 1}`;
+                el.textContent = i === 0 && isSilence(tr.src) ? t('No main recording') : tr.name || t`Track ${i + 1}`;
                 el.onpointerdown = (e) => {
                     const origStart = st;
                     let moved = false;
@@ -4554,7 +4580,7 @@
                     const marker = document.createElement('div');
                     marker.className = `tl-kf sound ${kf === selectedSoundKf ? 'selected' : ''}`;
                     marker.style.left = `${kf.time * pxPerSec}px`;
-                    marker.title = `${toDb(kf.gain ?? 1)} dB${tr.spatial ? `, ${kf.x ?? 0} m right, ${kf.y ?? 1} m in front` : ''} @ ${kf.time}s`;
+                    marker.title = `${toDb(kf.gain ?? 1)} dB${tr.spatial ? `, ${t('{0} m right, {1} m in front', kf.x ?? 0, kf.y ?? 1)}` : ''} @ ${kf.time}s`;
                     marker.onpointerdown = (e) => {
                         const from = kf.time;
                         let moved = false;
@@ -4584,7 +4610,7 @@
                 el.className = 'tl-clip type-text';
                 el.style.left = `${st * pxPerSec}px`;
                 el.style.width = `${Math.max(16, (en - st) * pxPerSec)}px`;
-                el.textContent = tc.text || 'Text';
+                el.textContent = tc.text || t('Text');
                 const rz = document.createElement('div');
                 rz.className = 'tl-clip-resize';
                 rz.onpointerdown = (e) => {
@@ -4618,7 +4644,7 @@
 
         document.getElementById('tl-toggle').onclick = (e) => {
             const open = document.body.classList.toggle('timeline-open');
-            e.target.textContent = open ? 'Hide timeline' : 'Show timeline';
+            e.target.textContent = open ? t('Hide timeline') : t('Show timeline');
             e.target.setAttribute('aria-expanded', open);
             renderTimeline();
         };

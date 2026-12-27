@@ -50,6 +50,7 @@ Write what you would say in front of the artwork, point at what you mean, and pu
 - **Point at it:** press it on a part, then tap the picture. Drag outwards for a larger circle. For something long, such as an inscription, choose a box and drag from corner to corner. To compare two details, press `Point at a second spot too` and tap the other one: the view then never goes closer than shows both on the visitor's screen. Then choose how close to go, and whether the rest is blurred or grey. It stays with that part when parts are moved, rewritten or translated. With the keyboard, the arrow keys move the circle, `+` and `-` change its size, and `Enter` finishes.
 - **Publish:** downloads the guide as one file, copies a link to it, or adds it to a tour.
 - **Languages** and **examples** work the same way in both views, and a guide can go back and forth between them. The view is remembered.
+- **Settings** (the button with two sliders at the top; `Settings` on the welcome and tour pages) choose the language of the menus: English, Italian, French, German or Spanish. It starts as the language of the browser, and has nothing to do with the languages of a guide.
 
 #### Advanced view
 
@@ -58,11 +59,12 @@ Write what you would say in front of the artwork, point at what you mean, and pu
 ![The advanced view: a timeline with rows for the script, effects, pictures and sounds](docs/images/advanced.jpg)
 
 - **Multitrack Timeline:**
-  - Individual rows for **Media** (`M1`, `M2`, …), **Audio** (`A1`, `A2`, …), **Text** (`T1`, `T2`, …), and **FX / Annotations** (`FX1`, `FX2`, …).
+  - Individual rows for **Media** (`M1`, `M2`, …), **Audio** (`A1`, `A2`, …), **Text** (`T1`, `T2`, …), and **FX / Annotations** (`FX1`, `FX2`, …, or their names).
   - The narration (`Script`) and FX rows come first, so they stay in view above the other tracks.
   - Drag `⋮⋮` track handles up or down to change layering order (top track has highest priority). The first audio track is the main narration: it always starts at 0 and must be an audio file.
   - Drag clips to move, drag right edges to resize, scrub the ruler to preview at any timestamp, and snap to the playhead or adjacent edges (hold `Shift` to bypass snapping).
 - **Annotate Tab:**
+  - `Name of this layer` gives a layer a name of its own, shown in the list and on the timeline.
   - Create multiple simultaneous annotation layers (`+ Layer`).
   - **Circle:** Click and drag on the artwork to set center and radius; drag the rim to resize.
   - **Polygon:** Click to add vertices, drag handles directly to reposition, double-click a handle to delete it.
@@ -176,6 +178,7 @@ The pages follow [e-muse.it](https://e-muse.it): black on white, thin lines, squ
 - `editor.html` — Multitrack Audioguide Studio editor
 - `player.js` — Accessible, zero-dependency audio player module
 - `tour.html` / `tour.js` / `qr.js` — Tours: several guides as one website, with QR labels
+- `i18n.js` / `ui/` — The language of the menus: one file per language, from English text to translation. To add one, copy a file in `ui/`, translate what is on the right, and add it to the two lists at the top of `i18n.js` and to `stamp.js`. The tests say what is missing
 - `shelf.js` — What the pages keep in the browser: the guides and their files
 - `series.js` — Reads a list of works, makes a draft guide of each and tells how far each one is
 - `crop.js` — Cuts a picture, and moves what was pointed at along
