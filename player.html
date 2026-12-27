@@ -85,6 +85,8 @@
         z-index: 30;
       }
 
+      #auto-bar { flex: 0 0 auto; padding: 8px 16px; background: #fff7e0; border-bottom: 1px solid #e6d9a8; color: #4a3c00; font-size: 0.85rem; display: flex; gap: 10px; align-items: center; }
+
       #subtitle-overlay {
         position: absolute;
         bottom: 40px;
@@ -196,7 +198,9 @@
         <button id="toggle-display" class="mode-toggle">Switch to Transcript</button>
       </div>
     </header>
-    <div id="info-drawer" role="region" aria-labelledby="toggle-info" class="hidden" style="background:#fafafa; border-bottom:1px solid #eee; padding:10px 16px; font-size:0.9rem; color:#444;"></div>
+    <div id="info-drawer" dir="auto" role="region" aria-labelledby="toggle-info" class="hidden" style="background:#fafafa; border-bottom:1px solid #eee; padding:10px 16px; font-size:0.9rem; color:#444;"></div>
+
+    <div id="auto-bar" class="hidden"><span id="auto-note" role="status"></span><button id="auto-offer" type="button" class="mode-toggle hidden"></button></div>
 
     <main id="main-content">
       <div class="image-container" id="image-container">
@@ -215,15 +219,15 @@
           <svg id="annotation-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
 
-        <div id="text-cue-overlay" class="pos-bottom hidden"></div>
+        <div id="text-cue-overlay" dir="auto" class="pos-bottom hidden"></div>
 
         <div id="subtitle-overlay">
-          <div id="subtitle-container" class="subtitle-text"></div>
+          <div id="subtitle-container" class="subtitle-text" dir="auto"></div>
         </div>
       </div>
 
       <div id="transcript" role="region" aria-label="Audio Transcript">
-        <div id="transcript-content">…</div>
+        <div id="transcript-content" dir="auto">…</div>
       </div>
     </main>
 
@@ -232,7 +236,7 @@
     </div>
 
     <script type="module">
-      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, markBetween, alsoBetween, marksOf, subtitlesOnTop, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=286737cf";
+      import { Player, TrackMixer, VideoLayers, normalizeMediaUrl, attachAudio, isSilence, cueAt, focusView, marksOf, stateAt, effectOf, edgeLines, captionLines, captionAt, automaticLanguage, automaticLanguages, nameOfLanguage, pickVoice, subtitlesOnTop, labelsFor, mapTime, sentencesOf, timesIn } from "./player.js?v=38fb92d3";
 
       document.addEventListener("DOMContentLoaded", async () => {
         const main = document.getElementById('main-content');
@@ -265,7 +269,7 @@
         let clipWords = new Map(); // narration clip id -> its words and end
         let isVideoMode = false;
         let lastActiveWord = null;
-        let lastSubIdx = -2;
+        let captions = [], shownLine; // the lines of the subtitles, and the one on screen
         let stageAspect = 1;
 
         function fitStage() {
@@ -348,35 +352,26 @@
           nameToggle();
         };
 
-        const lerp = (a, b, t) => a + (b - a) * t;
-        const ease = (t, type) => (type === 'ease-in') ? t*t : (type === 'ease-out') ? t*(2-t) : t;
-
         const updateUI = (currentTime) => {
           if (isNaN(currentTime)) return;
 
           // 1. Sync Subtitles / Transcript
           if (timingData) {
             const textTime = mixer.voiceTime(currentTime, id => clipWords.get(id));
-            const activeIdx = timingData.words.findIndex(w => textTime >= w.start && textTime <= w.end);
-            
             if (displayMode === 'subtitles') {
-              if (activeIdx === -1 && !timingData.words.some(w => textTime > w.end && textTime - w.end < 1.5)) {
-                // A longer silence, not just a breath between words.
-                if (lastSubIdx !== -2) { lastSubIdx = -2; subContainer.textContent = ''; }
-              } else if (activeIdx !== -1 && activeIdx !== lastSubIdx) {
-                lastSubIdx = activeIdx;
-                const start = Math.max(0, activeIdx - 3);
-                const end = Math.min(timingData.words.length, activeIdx + 4);
-                subContainer.innerHTML = '';
-                timingData.words.slice(start, end).forEach(w => {
+              const { line, word } = captionAt(captions, textTime) || {};
+              if (line !== shownLine) {
+                shownLine = line;
+                subContainer.replaceChildren(...(line || []).map(w => {
                   const span = document.createElement('span');
-                  span.textContent = w.word + (w.word.endsWith("'") || w.word.endsWith("’") ? '' : ' ');
-                  if (textTime >= w.start && textTime <= w.end) span.className = 'active';
-                  subContainer.appendChild(span);
-                });
+                  span.textContent = w.word + (/['’]$/.test(w.word) ? '' : ' ');
+                  return span;
+                }));
               }
+              if (line) [...subContainer.children].forEach((span, i) => { span.className = line[i] === word ? 'active' : ''; });
             } else {
               // Transcript mode
+              const activeIdx = timingData.words.findIndex(w => textTime >= w.start && textTime <= w.end);
               const words = transcriptContent.querySelectorAll('.word');
               if (activeIdx !== -1 && words[activeIdx]) {
                 const activeWord = words[activeIdx];
@@ -446,24 +441,7 @@
             const last = keys[keys.length - 1].time;
             
             if (currentTime >= first && currentTime <= last) {
-              let k1 = keys[0], k2 = keys[0];
-              for (let i = 0; i < keys.length - 1; i++) {
-                if (currentTime >= keys[i].time && currentTime <= keys[i+1].time) { k1 = keys[i]; k2 = keys[i+1]; break; }
-              }
-              const duration = k2.time - k1.time;
-              const share = duration > 0 ? ease((currentTime - k1.time) / duration, k1.easing) : 1;
-              const alpha = calm.matches ? Math.round(share) : share;
-              const st = {
-                type: k1.type, color: k1.color, alpha: k1.alpha, thickness: k1.thickness, effect: k1.effect,
-                x: lerp(k1.x, k2.x, alpha), y: lerp(k1.y, k2.y, alpha), zoom: lerp(k1.zoom, k2.zoom, alpha),
-                radius: lerp(k1.radius ?? 5, k2.radius ?? 5, alpha), mark: markBetween(k1, k2), also: alsoBetween(k1, k2, alpha), ends: k1.also || k2.also ? [k1, k2, alpha] : undefined,
-                cameraOrbit: alpha < 0.5 ? k1.cameraOrbit : (k2.cameraOrbit || k1.cameraOrbit),
-                cameraTarget: alpha < 0.5 ? k1.cameraTarget : (k2.cameraTarget || k1.cameraTarget)
-              };
-              if (k1.type === 'polygon' && k1.points && k2.points && k1.points.length === k2.points.length) {
-                st.points = k1.points.map((p1, idx) => ({ x: lerp(p1.x, k2.points[idx].x, alpha), y: lerp(p1.y, k2.points[idx].y, alpha) }));
-              }
-              activeStates.push(st);
+              activeStates.push(stateAt(keys, currentTime, calm.matches));
             }
           }
           renderFrame(activeStates);
@@ -504,8 +482,7 @@
           }
           const trans = focusView(primary, artworkStage, imageContainer);
           bgLayer.style.transform = fgLayer.style.transform = annotationLayer.style.transform = trans;
-          const effState = states.find(st => st.effect && st.effect !== 'none') || primary;
-          bgLayer.style.filter = effState.effect === 'blur' ? 'blur(8px) brightness(0.8)' : effState.effect === 'grayscale' ? 'grayscale(1) opacity(0.7)' : 'none';
+          bgLayer.style.filter = effectOf(states);
 
           const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
           const clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
@@ -557,6 +534,7 @@
             }
           });
 
+          edgeLines(annotationLayer);
           if (hasClip) {
             defs.appendChild(clip);
             annotationLayer.insertBefore(defs, annotationLayer.firstChild);
@@ -573,7 +551,8 @@
           clipWords = new Map();
           let at = 0;
           ((timingData && timingData.clips) || []).forEach(c => clipWords.set(c.id, { end: c.end, words: timingData.words.slice(at, (at += c.count)) }));
-          lastSubIdx = -2;
+          captions = captionLines(timingData || {});
+          shownLine = undefined;
           lastActiveWord = null;
           subContainer.textContent = '';
           transcriptContent.textContent = timingData ? '' : labels.noTranscript;
@@ -714,7 +693,13 @@
                 if (m.language) setPageLanguage(m.language);
                 writeInfo(m.description, projectData.mediaCues);
               }
-              if (projectData.languages && typeof projectData.languages === 'object') {
+              // Even with one language the visitor may have it translated into another.
+              const several = projectData.languages && typeof projectData.languages === 'object' && Object.keys(projectData.languages).length > 0;
+              if (!several) {
+                const code = projectData.metadata?.language || document.documentElement.lang, { title, artist, description } = projectData.metadata || {};
+                projectData.languages = { [code]: { label: nameOfLanguage(code), title, artist, description, textCues: projectData.textCues, audioTracks: projectData.audioTracks, timing: projectData.timing } };
+              }
+              {
                 const langSel = document.getElementById('lang-select');
                 const codes = Object.keys(projectData.languages);
                 if (codes.length > 0) {
@@ -726,12 +711,63 @@
                     if (code === (projectData.metadata?.language || codes[0])) opt.selected = true;
                     langSel.appendChild(opt);
                   });
-                  langSel.classList.remove('hidden');
+                  langSel.classList.toggle('hidden', !several);
                   const mainLang = projectData.metadata?.language || codes[0];
-                  let shownLang = mainLang;
+                  let shownLang = mainLang, asked = 0;
+                  const autoBar = document.getElementById('auto-bar'), autoNote = document.getElementById('auto-note'), autoOffer = document.getElementById('auto-offer');
+                  const sayAuto = (words) => { autoOffer.classList.add('hidden'); autoNote.textContent = words; autoBar.classList.toggle('hidden', !words); };
+                  const baseOf = (code) => code.toLowerCase().split('-')[0];
+                  // On this device, by its browser. Null if that did not work.
+                  async function translateInto(code, wanted) {
+                    const words = labelsFor(code), from = projectData.languages[mainLang];
+                    sayAuto(words.translating);
+                    try {
+                      const engine = await Translator.create({ sourceLanguage: baseOf(mainLang), targetLanguage: code, monitor: (m) => m.addEventListener('downloadprogress', (e) => { if (wanted()) sayAuto(`${words.translating} ${Math.round(e.loaded * 100)}%`); }) });
+                      const main = { ...from, title: from.title || projectData.metadata?.title, artist: from.artist || projectData.metadata?.artist, description: from.description || projectData.metadata?.description,
+                        textCues: from.textCues || projectData.textCues, audioTracks: from.audioTracks?.length ? from.audioTracks : projectData.audioTracks, timing: from.timing || projectData.timing || (timingData && shownLang === mainLang ? timingData : null) };
+                      const voice = 'speechSynthesis' in window && !!pickVoice(speechSynthesis.getVoices(), '', code);
+                      const made = await automaticLanguage(main, mainLang, code, voice, async (texts) => {
+                        const out = [];
+                        for (const text of texts) {
+                          if (!wanted()) throw new Error('not wanted any more');
+                          out.push(text.trim() ? await engine.translate(text) : '');
+                          sayAuto(`${words.translating} ${out.length}/${texts.length}`);
+                        }
+                        return out;
+                      });
+                      engine.destroy?.();
+                      projectData.languages[mainLang] = made.main;
+                      return projectData.languages[code] = made.L;
+                    } catch (err) {
+                      console.log('No translation:', err);
+                      if (wanted()) sayAuto(words.notTranslated);
+                      return null;
+                    }
+                  }
+                  if (projectData.automatic !== false) automaticLanguages(mainLang, codes).then((more) => {
+                    if (!more.length) return;
+                    const group = document.createElement('optgroup');
+                    group.label = labels.automatic;
+                    more.forEach((code) => { const o = new Option(nameOfLanguage(code), code); o.lang = code; o.dataset.automatic = ''; group.append(o); });
+                    langSel.append(group);
+                    langSel.classList.remove('hidden');
+                    // Offered by name to those who read none of the guide's languages.
+                    const mine = (navigator.languages || []).map(baseOf), theirs = more.find((c) => baseOf(c) === mine[0]);
+                    if (theirs && !mine.some((l) => codes.some((c) => baseOf(c) === l)) && shownLang === mainLang && !asked) {
+                      autoOffer.textContent = `${nameOfLanguage(theirs)}: ${labelsFor(theirs).automatic}`;
+                      autoOffer.lang = theirs;
+                      autoOffer.onclick = () => { langSel.value = theirs; langSel.dispatchEvent(new Event('change')); langSel.focus(); };
+                      autoOffer.classList.remove('hidden');
+                      autoBar.classList.remove('hidden');
+                    }
+                    langSel.dispatchEvent(new Event('automatic')); // a tour goes on in the language that was chosen before
+                  }).catch(() => {});
                   langSel.onchange = async () => {
-                    const L = projectData.languages[langSel.value];
-                    if (!L) return;
+                    const turn = ++asked, code = langSel.value;
+                    const L = projectData.languages[code] || await translateInto(code, () => turn === asked);
+                    if (turn !== asked) return;
+                    if (!L) { langSel.value = shownLang; return; }
+                    sayAuto(L.automatic ? labelsFor(code).mayBeWrong : '');
                     // Pictures and effects go with the sentences, which come at other times in this language.
                     const inThisLanguage = (item) => ({ ...item, ...timesIn(item, langSel.value, mainLang, projectData.languages) });
                     if (Array.isArray(projectData.mediaCues)) mediaCues = projectData.mediaCues.map(inThisLanguage);

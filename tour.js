@@ -1,5 +1,5 @@
 // A tour: several finished guides as one website, each at a short address of its own.
-import { normalizeMediaUrl } from "./player.js?v=286737cf";
+import { normalizeMediaUrl } from "./player.js?v=38fb92d3";
 
 export const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const toJs = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
@@ -166,15 +166,22 @@ function tourPage(tour, at) {
   // The guide fills its list of languages once it has started.
   const select = document.getElementById("lang-select");
   if (!select) return;
+  // A language made by the visitor's browser comes later, and only if it was chosen before.
+  const goOn = () => {
+    const made = [...select.querySelectorAll("[data-automatic]")].find((o) => o.value === chosen);
+    if (made && select.value !== chosen) { select.value = chosen; select.dispatchEvent(new Event("change")); }
+  };
   let tries = 0;
   const wait = setInterval(() => {
     if (++tries > 100) return clearInterval(wait);
     if (!select.onchange) return;
     clearInterval(wait);
-    const code = best([...select.options].map((o) => o.value));
+    const code = best([...select.options].filter((o) => !("automatic" in o.dataset)).map((o) => o.value));
     if (code && code !== select.value) { select.value = code; select.dispatchEvent(new Event("change")); }
     name(select.value);
+    const wish = chosen;
     select.addEventListener("change", () => { choose(select.value); name(select.value); });
+    if (wish) { select.addEventListener("automatic", goOn); goOn(); }
   }, 50);
 }
 const script = (tour, at) => `<script>(${tourPage})(${toJs(tour)}, ${at});</` + "script>";

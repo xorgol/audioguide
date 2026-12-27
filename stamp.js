@@ -2,7 +2,7 @@
 // its scripts with a stamp of their content: `./player.js?v=1a2b3c4d`. Run `npm run stamp` after changing a script.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
-const SCRIPTS = ['shelf.js', 'player.js', 'qr.js', 'narration.js', 'recordings.js', 'sound.js', 'media.js', 'page.js', 'translate.js', 'series.js', 'tour.js', 'sheet.js']; // each after the ones it asks for itself
+const SCRIPTS = ['shelf.js', 'player.js', 'qr.js', 'narration.js', 'recordings.js', 'sound.js', 'media.js', 'crop.js', 'page.js', 'translate.js', 'series.js', 'tour.js', 'sheet.js']; // each after the ones it asks for itself
 const PAGES = ['player.html', 'editor.html', 'tour.html'];
 
 // The files whose stamps are out of date, with their right content.

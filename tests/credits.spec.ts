@@ -147,12 +147,12 @@ test('parts say when they show the whole picture, and the circle has a size cont
   await first.locator('.p-look').selectOption('none none');
   await expect(first.locator('.p-size')).toBeHidden();
   await first.locator('.p-done').click();
-  await expect(second.locator('.p-shows')).toHaveText('Shows the whole picture');
+  await expect(second.locator('.p-shows')).toContainText('Shows the whole picture');
   await expect(first.locator('.p-shows')).toBeHidden();
   await saved(page);
   await second.locator('.p-del').click();
   await page.click('#toast button');
-  await expect(second.locator('.p-shows')).toHaveText('Shows the whole picture'); // also right after an undo
+  await expect(second.locator('.p-shows')).toContainText('Shows the whole picture'); // also right after an undo
   await first.locator('.p-point').click();
   await first.locator('.p-clear').click();
   await expect(first.locator('.p-point')).toHaveText('Point at it');

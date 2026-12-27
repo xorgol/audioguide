@@ -1,6 +1,6 @@
 // The languages of a guide: which texts there are, what changed since they were translated, and adding translations made elsewhere.
 import { clipText, clipsFromTiming, makeClip, pushes, setClipEnd, setClipText, shiftClip, speechSeconds, timingFromClips } from "./narration.js?v=e651e604";
-import { TIME_KEYS, isSilence, mapTime, sentencesOf, timesIn } from "./player.js?v=286737cf";
+import { TIME_KEYS, isSilence, mapTime, sentencesOf, timesIn } from "./player.js?v=38fb92d3";
 import { LANGUAGE_NAMES } from "./shelf.js?v=49e34119";
 
 const copy = (v) => JSON.parse(JSON.stringify(v));

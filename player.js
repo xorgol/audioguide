@@ -66,6 +66,42 @@ export function timesIn(item, code, current, languages) {
   return Object.fromEntries(TIME_KEYS.filter((k) => typeof home[k] === "number").map((k) => [k, from ? mapTime(home[k], from, to) : home[k]]));
 }
 
+// The lines that subtitles show one at a time: a sentence, or a piece of a long one, and never the start of the next.
+// `timing`: { words, clips } as it is saved; without clips the sentences are told by their punctuation.
+export function captionLines(timing) {
+  const lines = [];
+  for (const sentence of sentencesIn(timing)) {
+    const size = sentence.length / Math.ceil(sentence.length / 8);
+    for (let a = 0; a < sentence.length;) {
+      let b = Math.min(sentence.length, Math.round(a + size));
+      if (b < sentence.length) b = [b, b - 1, b + 1, b - 2, b + 2].find((n) => n > a + 1 && n < sentence.length - 1 && /[,;:–—，、；：]$/.test(sentence[n - 1].word)) || b;
+      if (sentence.length - b === 1) b++;
+      lines.push(sentence.slice(a, b));
+      a = b;
+    }
+  }
+  return lines.sort((p, q) => p[0].start - q[0].start);
+}
+function sentencesIn({ words = [], clips } = {}) {
+  const ends = new Set(), out = [];
+  let at = 0, from = 0;
+  (clips || []).forEach((c) => ends.add((at += c.count) - 1));
+  words.forEach(({ word, end }, i) => {
+    const next = words[i + 1];
+    // "St." and "J." do not end a sentence.
+    const stops = /[.!?…。！？]["'”’»)\]\u00a0]*$/.test(word) && !/^(\p{Lu}\p{L}{0,2}|\p{L})\.$/u.test(word);
+    if (next && !ends.has(i) && !stops && next.start - end <= 1) return;
+    out.push(words.slice(from, i + 1));
+    from = i + 1;
+  });
+  return out;
+}
+// The line to show at a time, a little longer than it is said, and the last word said: { line, word }. Null in a silence.
+export function captionAt(lines, time) {
+  const line = lines.findLast((l) => l[0].start <= time);
+  return line && time - line[line.length - 1].end < 1.5 ? { line, word: line.findLast((w) => w.start <= time) } : null;
+}
+
 // Give each track its audio element. Narration clips cut from one recording share a single element.
 export function attachAudio(tracks, toUrl = (src) => src) {
   tracks.forEach((tr) => {
@@ -737,6 +773,41 @@ export function focusView(state, stage, box) {
   return `scale(${zoom}) translate(${shift(x, stage.clientWidth, box.clientWidth)}%, ${shift(y, stage.clientHeight, box.clientHeight)}%)`;
 }
 
+// How a list of keyframes looks at a time from its first to its last one. `jump`: go to the next one at once, halfway.
+export function stateAt(keys, time, jump) {
+  const i = Math.max(0, keys.findLastIndex((k) => k.time <= time)), k1 = keys[i], k2 = keys[i + 1] || k1;
+  const mix = (a, b) => a + (b - a) * share, t = k2.time > k1.time ? (time - k1.time) / (k2.time - k1.time) : 0;
+  const eased = k1.easing === "ease-in" ? t * t : k1.easing === "ease-out" ? t * (2 - t) : t, share = jump ? Math.round(eased) : eased;
+  const { type, color, alpha, thickness, effect, vSize } = k1, plain = (k) => !k.effect || k.effect === "none";
+  // What is marked goes out of view on the way to a part that marks nothing: its effect fades first, or all there is to see is blurred.
+  const fades = !plain(k1) && (plain(k2) || (k2.type === "none" && type !== "none"));
+  return {
+    type, color, alpha, thickness, effect, vSize, strength: fades ? Math.max(0, 1 - 2 * share) : 1,
+    x: mix(k1.x, k2.x), y: mix(k1.y, k2.y), zoom: mix(k1.zoom, k2.zoom), radius: mix(k1.radius ?? 5, k2.radius ?? 5),
+    mark: markBetween(k1, k2), also: alsoBetween(k1, k2, share), ends: k1.also || k2.also ? [k1, k2, share] : undefined,
+    cameraOrbit: share < 0.5 ? k1.cameraOrbit : k2.cameraOrbit || k1.cameraOrbit, cameraTarget: share < 0.5 ? k1.cameraTarget : k2.cameraTarget || k1.cameraTarget,
+    points: type === "polygon" && k1.points && k2.points && k1.points.length === k2.points.length ? k1.points.map((p, n) => ({ x: mix(p.x, k2.points[n].x), y: mix(p.y, k2.points[n].y) })) : k1.points,
+  };
+}
+// The CSS filter for the picture around what is highlighted.
+export function effectOf(states) {
+  const { effect, strength: s = 1 } = states.find((st) => st.effect && st.effect !== "none") || {};
+  if (!(s > 0)) return "none";
+  return effect === "blur" ? `blur(${8 * s}px) brightness(${1 - 0.2 * s})` : effect === "grayscale" ? `grayscale(${s}) opacity(${1 - 0.3 * s})` : "none";
+}
+// A thin edge under each line of a drawing, dark under a light colour, so that it shows on any picture.
+export function edgeLines(svg) {
+  const edges = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  edges.setAttribute("class", "edges");
+  for (const line of svg.querySelectorAll(":scope > [vector-effect]")) {
+    const [r, g, b, a = 1] = (line.getAttribute("stroke").match(/[\d.]+/g) || []).map(Number), under = line.cloneNode();
+    under.setAttribute("stroke", `rgba(${0.3 * r + 0.59 * g + 0.11 * b > 90 ? "0,0,0" : "255,255,255"},${0.6 * a})`);
+    under.setAttribute("stroke-width", (parseFloat(line.getAttribute("stroke-width")) || 2) + 3);
+    edges.append(under);
+  }
+  if (edges.firstChild) svg.prepend(edges);
+}
+
 // Whether subtitles at the bottom of the view would cover what is highlighted, while the top is free. `height`: what they take up there.
 export function subtitlesOnTop(states, stage, box, height) {
   const { y, zoom } = states[0] ? viewAt(states[0], stage, box) : {}, tall = stage.clientHeight * zoom, room = box.clientHeight, aspect = stage.clientWidth / stage.clientHeight;
@@ -751,6 +822,66 @@ export function subtitlesOnTop(states, stage, box, height) {
   if (!ends.length) return false;
   const low = Math.min(room, Math.max(...ends)) - (room - height), high = height - Math.max(0, Math.min(...ends));
   return low > 0 && low > high + 8;
+}
+
+// A guide in a language it does not have, translated on the visitor's device. `main`: the guide in its own language, `from`;
+// `translate(texts)` gives the texts in the language `code`. With a `voice` for it the device reads the translation, one part
+// after the other; else the visitor hears the original, with translated subtitles.
+// Gives { main, L }: the original with its sentences marked, and the new language.
+export async function automaticLanguage(main, from, code, voice, translate) {
+  const words = main.timing?.words || [], tracks = main.audioTracks || [], cues = main.textCues || [], round = (v) => Math.round(v * 100) / 100;
+  let clips = main.timing?.clips;
+  if (!clips?.length) clips = sentencesIn({ words }).map((s, i) => ({ id: `s${i}`, start: s[0].start, end: s[s.length - 1].end, count: s.length }));
+  const parts = []; // a clip cut in two is still one sentence
+  let at = 0;
+  for (const c of clips) {
+    const key = c.part || c.id, text = words.slice(at, (at += c.count)).map((w) => w.word).join(" "), same = parts.find((p) => p.key === key);
+    if (same) Object.assign(same, { end: Math.max(same.end, c.end), text: `${same.text} ${text}` }); else parts.push({ key, start: c.start, end: c.end, text });
+  }
+  parts.sort((a, b) => a.start - b.start);
+  const spoken = voice && ((tracks[0]?.src && !isSilence(tracks[0].src)) || tracks.some((t) => t.clip)), reads = spoken ? tracks.filter((t, i) => i && t.type === "tts" && !t.clip) : [];
+  const texts = await translate([main.description || "", ...cues.map((c) => c.text || ""), ...reads.map((t) => t.ttsText || ""), ...parts.map((p) => p.text)]);
+  const description = texts.shift(), cueTexts = texts.splice(0, cues.length), readTexts = texts.splice(0, reads.length);
+
+  let end = 0, last = 0;
+  const here = parts.map((p, i) => {
+    const dense = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(texts[i]), start = spoken ? round(end + Math.max(0, p.start - last)) : p.start;
+    end = spoken ? round(start + Math.max(1.2, texts[i].length / (dense ? 5 : 16) + 0.5)) : p.end;
+    last = p.end;
+    const tokens = texts[i].replace(/([，。、；：！？])(?=.)/g, "$1 ").split(/\s+/).filter(Boolean), size = (w) => w.length + 2, total = tokens.reduce((n, w) => n + size(w), 0) || 1;
+    let done = 0;
+    return { key: p.key, id: `${p.key}-${code}`, text: texts[i], start, end, words: tokens.map((word) => ({ word, start: round(start + ((end - start) * done) / total), end: round(start + ((end - start) * (done += size(word))) / total) })) };
+  });
+  const moved = (time) => round(mapTime(time ?? 0, parts, here)), speech = (id, text, start, more) => ({ id, type: "tts", ttsText: text, voiceURI: "", lang: code, rate: 1, volume: 1, src: "", start, trimStart: 0, ...more });
+  const textCues = cues.map((c, i) => ({ ...c, text: cueTexts[i], start: moved(c.start), end: moved(c.end) }));
+  const audioTracks = !spoken ? tracks.map((t) => (t.type === "tts" ? { ...t, lang: t.lang || from } : t)) : [
+    { ...tracks[0], src: "" },
+    ...tracks.slice(1).filter((t) => !t.clip && t.type !== "tts").map((t) => ({ ...t, start: moved(t.start) })),
+    ...reads.map((t, i) => ({ ...t, lang: code, voiceURI: "", ttsText: readTexts[i], start: moved(t.start) })),
+    ...here.map((p) => speech(`voice-${p.id}`, p.text, p.start, { clip: p.id, duration: round(p.end - p.start) })),
+  ];
+  if (spoken) audioTracks[0].src = `silence:${Math.max(10, Math.ceil(Math.max(end, ...textCues.map((c) => c.end), ...audioTracks.slice(1).map((t) => (t.start || 0) + (t.duration || 0))) + 1))}`;
+  return {
+    main: parts.length ? { ...main, timing: { ...main.timing, clips } } : main,
+    L: {
+      label: nameOfLanguage(code), from, automatic: true, title: main.title, artist: main.artist, description, textCues, audioTracks,
+      source: here.map((p) => ({ kind: "clip", of: p.key, id: p.id })),
+      timing: here.length ? { words: here.flatMap((p) => p.words), clips: here.map(({ id, start, end, words }) => ({ id, start, end, count: words.length })) } : undefined,
+    },
+  };
+}
+export function nameOfLanguage(code) { // as its speakers call it
+  try { const name = new Intl.DisplayNames([code], { type: "language" }).of(code); return name.charAt(0).toLocaleUpperCase(code) + name.slice(1); } catch { return code.toUpperCase(); }
+}
+// The languages that the translator of the visitor's browser can make from `from`, those of the visitor first.
+const MORE_LANGUAGES = "en es fr de it pt zh ja ko ru ar hi bn tr vi th id nl pl uk ro cs el sv da fi hu no he bg hr sk sl lt ta te mr kn".split(" ");
+export async function automaticLanguages(from, have) {
+  if (!("Translator" in self)) return [];
+  const base = (l) => l.toLowerCase().split("-")[0], seen = new Set([from, ...have].map(base)), wanted = [];
+  for (const l of [...(navigator.languages || []), ...MORE_LANGUAGES]) if (!seen.has(base(l))) { seen.add(base(l)); wanted.push(/^zh-(hant|tw|hk)/i.test(l) ? "zh-Hant" : base(l)); }
+  const able = (code) => Promise.race([Translator.availability({ sourceLanguage: base(from), targetLanguage: code }), new Promise((done) => setTimeout(done, 4000, "unavailable"))]).catch(() => "unavailable");
+  const states = await Promise.all(wanted.map(able));
+  return wanted.filter((c, i) => states[i] !== "unavailable");
 }
 
 // Turn GitHub, Dropbox and Wikipedia page links into direct file links.
@@ -799,8 +930,34 @@ const LABELS = {
   hu: ["Nyelv", "Információ", "Átirat megjelenítése", "Feliratok megjelenítése", "Pozíció a hanganyagban", "Lejátszási sebesség", "Vissza 10 másodpercet", "Előre 10 másodpercet", "Lejátszás vagy szünet", "A hanganyag átirata", "Nincs elérhető átirat.", "A műalkotás 3D-modellje"],
   tr: ["Dil", "Bilgi", "Metni göster", "Altyazıları göster", "Ses konumu", "Oynatma hızı", "10 saniye geri", "10 saniye ileri", "Oynat veya duraklat", "Sesin metni", "Metin mevcut değil.", "Eserin 3B modeli"],
 };
+// About translating on the visitor's device: what it is called, while it works, once it is there, and when it fails.
+const AUTO_KEYS = ["automatic", "translating", "mayBeWrong", "notTranslated"];
+const AUTO_LABELS = {
+  en: ["Automatic translation", "Translating…", "Automatic translation: it may contain mistakes.", "The translation did not work."],
+  it: ["Traduzione automatica", "Traduzione in corso…", "Traduzione automatica: può contenere errori.", "La traduzione non è riuscita."],
+  fr: ["Traduction automatique", "Traduction en cours…", "Traduction automatique : elle peut contenir des erreurs.", "La traduction a échoué."],
+  de: ["Automatische Übersetzung", "Wird übersetzt…", "Automatische Übersetzung: Sie kann Fehler enthalten.", "Die Übersetzung hat nicht geklappt."],
+  es: ["Traducción automática", "Traduciendo…", "Traducción automática: puede contener errores.", "La traducción ha fallado."],
+  pt: ["Tradução automática", "Traduzindo…", "Tradução automática: pode conter erros.", "A tradução falhou."],
+  ru: ["Автоматический перевод", "Перевод…", "Автоматический перевод: возможны ошибки.", "Не удалось перевести."],
+  zh: ["自动翻译", "正在翻译…", "自动翻译：可能有错误。", "翻译失败。"],
+  ja: ["自動翻訳", "翻訳中…", "自動翻訳：誤りを含むことがあります。", "翻訳できませんでした。"],
+  ko: ["자동 번역", "번역 중…", "자동 번역: 오류가 있을 수 있습니다.", "번역하지 못했습니다."],
+  nl: ["Automatische vertaling", "Bezig met vertalen…", "Automatische vertaling: kan fouten bevatten.", "De vertaling is niet gelukt."],
+  pl: ["Tłumaczenie automatyczne", "Tłumaczenie…", "Tłumaczenie automatyczne: może zawierać błędy.", "Tłumaczenie nie powiodło się."],
+  uk: ["Автоматичний переклад", "Переклад…", "Автоматичний переклад: можливі помилки.", "Не вдалося перекласти."],
+  ro: ["Traducere automată", "Se traduce…", "Traducere automată: poate conține greșeli.", "Traducerea nu a reușit."],
+  cs: ["Automatický překlad", "Překládá se…", "Automatický překlad: může obsahovat chyby.", "Překlad se nezdařil."],
+  el: ["Αυτόματη μετάφραση", "Μετάφραση…", "Αυτόματη μετάφραση: μπορεί να περιέχει λάθη.", "Η μετάφραση απέτυχε."],
+  sv: ["Automatisk översättning", "Översätter…", "Automatisk översättning: den kan innehålla fel.", "Översättningen misslyckades."],
+  da: ["Automatisk oversættelse", "Oversætter…", "Automatisk oversættelse: den kan indeholde fejl.", "Oversættelsen mislykkedes."],
+  fi: ["Automaattinen käännös", "Käännetään…", "Automaattinen käännös: siinä voi olla virheitä.", "Kääntäminen ei onnistunut."],
+  hu: ["Automatikus fordítás", "Fordítás…", "Automatikus fordítás: hibákat tartalmazhat.", "A fordítás nem sikerült."],
+  tr: ["Otomatik çeviri", "Çevriliyor…", "Otomatik çeviri: hatalar içerebilir.", "Çeviri başarısız oldu."],
+};
 export function labelsFor(lang) {
   const base = String(lang || "").toLowerCase().split(/[-_]/)[0];
   const words = Object.hasOwn(LABELS, base) ? LABELS[base] : LABELS.en;
-  return Object.fromEntries(LABEL_KEYS.map((key, i) => [key, words[i]]));
+  const auto = AUTO_LABELS[Object.hasOwn(AUTO_LABELS, base) ? base : "en"];
+  return Object.fromEntries([...LABEL_KEYS.map((key, i) => [key, words[i]]), ...AUTO_KEYS.map((key, i) => [key, auto[i]])]);
 }

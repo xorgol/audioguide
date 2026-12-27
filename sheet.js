@@ -1,6 +1,6 @@
 // Spreadsheets (.xlsx), so that accents and columns survive Excel, Numbers, LibreOffice and Google Sheets.
-import { cellsOf } from "./series.js?v=b4f12e87";
-import { zip } from "./tour.js?v=4f677a74";
+import { cellsOf } from "./series.js?v=cc5df464";
+import { zip } from "./tour.js?v=b0675d09";
 
 const xml = (s) => String(s ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const columnName = (i) => (i > 25 ? columnName(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));

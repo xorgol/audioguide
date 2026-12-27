@@ -226,7 +226,7 @@ test('subtitles follow the words of the voice', async ({ page }) => {
   await expect(highlighted(page)).toHaveText('tre ');
   await fire(page, 'onend');
   await page.waitForTimeout(300);
-  await expect(highlighted(page)).toHaveText('tre '); // no going back to earlier words
+  await expect(highlighted(page)).toHaveText('quattro '); // all of it was said: no going back to earlier words, and not on to the next clip
   await expect.poll(() => spoken(page), { timeout: 8000 }).toEqual(['uno due tre quattro', 'cinque sei']);
 });
 

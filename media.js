@@ -1,5 +1,5 @@
 // Pictures and other files that a guide links to on other websites: copying them, and who made them.
-import { normalizeMediaUrl } from "./player.js?v=286737cf";
+import { normalizeMediaUrl } from "./player.js?v=38fb92d3";
 
 // The wiki and name of a file on Wikipedia or Wikimedia Commons, from any of its addresses. Null for anything else.
 export function wikiFile(src) {
@@ -39,7 +39,7 @@ export async function fetchMedia(src, isPicture) {
   return asDataUrl(blob);
 }
 
-// What Wikipedia says about one of its pictures: whom to name for it, the page that says so with the licence, a description, and
+// What Wikipedia says about one of its pictures: whom to name for it, the artist if it is a work of art, the page that says so with the licence, a description, and
 // the address of a small copy. Null when it is not known.
 export async function aboutPicture(src, language = "en") {
   const file = wikiFile(src);
@@ -49,11 +49,9 @@ export async function aboutPicture(src, language = "en") {
   const licence = plain("LicenseShortName"), free = /^(public domain|cc0|pd)/i.test(licence);
   const who = plain("Attribution") || (free ? "" : plain("Artist")); // for old works the "artist" is not the photographer
   const names = [...new Set([who, licence, "Wikimedia Commons"])].filter((t, i, all) => t && !all.slice(0, i).some((before) => before.includes(t)));
-  return { credit: who || licence ? names.join(", ") : "", creditUrl: info.descriptionurl || "", description: plain("ImageDescription", 600), small: info.thumburl || "" };
-}
-export async function photoCredit(src) {
-  const about = await aboutPicture(src);
-  return about?.credit ? { credit: about.credit, creditUrl: about.creditUrl } : null;
+  // Of a work of art it links to the artist; of a photo to the user who took it.
+  const html = String(about.Artist?.value ?? ""), artist = /(wikipedia|wikidata)\.org\/wiki\//.test(html) && !/User:/i.test(html) ? plain("Artist") : "";
+  return { artist, credit: who || licence ? names.join(", ") : "", creditUrl: info.descriptionurl || "", description: plain("ImageDescription", 600), small: info.thumburl || "" };
 }
 
 // The pictures of a category on Wikimedia Commons, as links to their pages. Null if the link is not one of a category.

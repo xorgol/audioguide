@@ -1,6 +1,6 @@
 // A series of works: reading a list of them, making a draft guide of each, and seeing how far each one is.
 import { LANGUAGE_NAMES, newGuideId } from "./shelf.js?v=49e34119";
-import { versionsOf } from "./translate.js?v=961ced1b";
+import { versionsOf } from "./translate.js?v=40f3edae";
 
 const COLUMNS = {
   title: /^(title|name|work|artwork|titolo|opera|titre|titel|título)$/, artist: /^(artist|author|maker|artista|autore|artiste|künstler|autor)$/,
@@ -105,11 +105,12 @@ export const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.rou
 const inOrder = (v) => (Array.isArray(v) ? v.map(inOrder) : v && typeof v === "object"
   ? Object.keys(v).sort().filter((k) => v[k] !== "" && v[k] != null && !(Array.isArray(v[k]) && !v[k].length)).map((k) => [k, inOrder(v[k])]) : v);
 // A short stamp of what a guide says and shows, whichever of its languages is open in the editor.
-export function stampOf({ metadata, audioTracks, mediaCues, textCues, timing, languages, annotations }) {
+export function stampOf({ metadata, audioTracks, mediaCues, textCues, timing, languages, annotations, automatic }) {
   const still = ({ time, start, end, home, ...rest }) => rest;
   const what = languages
     ? [languages, (mediaCues || []).map(still), (annotations || []).map((a) => (a.keyframes || []).map(still))]
     : [metadata, audioTracks, mediaCues, textCues, timing, annotations];
+  if (automatic === false) what.push(false);
   let a = 5381, b = 52711;
   for (const c of JSON.stringify(inOrder(what))) { const n = c.codePointAt(0); a = (a * 33) ^ n; b = (b * 33) ^ (n * 7); }
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);

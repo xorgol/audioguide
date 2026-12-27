@@ -87,7 +87,7 @@
         <div id="intake" class="hidden">
             <label for="works">One work on each line</label>
             <textarea id="works" rows="6" aria-describedby="works-note" placeholder="https://en.wikipedia.org/wiki/…&#10;Bust of a young man"></textarea>
-            <p class="note" id="works-note">Paste links to pictures, titles, or rows from a spreadsheet whose first row names the columns: Title, Artist, Date, Material, Room, Picture, Credit, About. A link to a Wikimedia Commons category brings all its pictures.</p>
+            <p class="note" id="works-note">Paste links to pictures, titles, or rows from a spreadsheet whose first row names the columns: Title, Artist, Date, Material, Room, Picture, Credit, About. A link to a Wikimedia Commons category brings all its pictures. If you write as many titles as you choose pictures, they go together in order: name the pictures 1, 2, 3 in the order of the titles.</p>
             <div class="row" style="margin-bottom:12px"><button id="works-choose" type="button" class="plain">Choose pictures or a CSV file</button><span class="note" id="works-files" role="status"></span></div>
             <input id="works-input" type="file" accept="image/*,.csv,.tsv,.txt,text/csv,text/plain" multiple hidden aria-label="Pictures or a CSV file">
             <label for="works-lang">The guides are written in</label><select id="works-lang"></select>
@@ -142,15 +142,15 @@
 </main>
 
 <script type="module">
-import { normalizeMediaUrl } from './player.js?v=286737cf';
+import { normalizeMediaUrl } from './player.js?v=38fb92d3';
 import { qrSvg } from './qr.js?v=0e3a0eab';
 import { LANGUAGE_NAMES, STORED_PREFIX, browserLanguage, fileDbRun, newFileId, shelfRun } from './shelf.js?v=49e34119';
 import { guidePage } from './page.js?v=28084ea1';
-import { readSheet, writeSheet } from './sheet.js?v=f4d9a9bc';
-import { addTranslations, inOriginal, matchOriginals, readTranslations, translationTable, versionsOf } from './translate.js?v=961ced1b';
-import { clock, draftOf, parseWorks, progressOf, stampOf, titleFrom } from './series.js?v=b4f12e87';
-import { aboutPicture, categoryPictures, fetchMedia } from './media.js?v=43579353';
-import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=4f677a74';
+import { readSheet, writeSheet } from './sheet.js?v=b3465951';
+import { addTranslations, inOriginal, matchOriginals, readTranslations, translationTable, versionsOf } from './translate.js?v=40f3edae';
+import { clock, draftOf, parseWorks, progressOf, stampOf, titleFrom } from './series.js?v=cc5df464';
+import { aboutPicture, categoryPictures, fetchMedia } from './media.js?v=8e6815fc';
+import { TOUR_WORKER, copyLinksIn, escapeHtml as esc, findSame, readGuide, siteAddress, slugFor, stopPage, stored, welcomePage, zip } from './tour.js?v=b0675d09';
 
 const el = (id) => document.getElementById(id);
 let tour = { title: '', about: '', address: '', scan: 'Scan to listen', stops: [] };
@@ -448,13 +448,22 @@ async function makeDrafts() {
     for (const work of list) {
         if (!work.picture || /^https?:/i.test(work.picture)) continue;
         const i = files.findIndex((f) => sameName(work.picture, f.name));
-        if (i < 0) { notes.push(`The picture “${work.picture}” is missing: add it in the editor.`); work.title ||= titleFrom(work.picture); work.picture = ''; }
+        if (i < 0) { notes.push(`The picture “${work.picture}” is missing: add it in the editor.`); work.title ||= titleFrom(work.picture); work.picture = ''; work.missing = true; }
         else [work.file] = files.splice(i, 1);
     }
-    list.push(...files.map((file) => ({ file, picture: file.name })));
+    // As many titles without a picture as pictures without a title: they go together, in order.
+    const untold = list.filter((w) => !w.file && !w.picture && !w.missing);
+    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (files.length && files.length === untold.length) {
+        untold.forEach((work, i) => { work.file = files[i]; work.paired = true; });
+        notes.push(`The pictures were put with the titles in the order of their names (${untold.slice(0, 3).map((w) => `“${w.title}”: ${w.file.name}`).join(', ')}${untold.length > 3 ? '…' : ''}): check them.`);
+    } else {
+        if (files.length && untold.length && !confirm(`There are ${untold.length} ${untold.length === 1 ? 'title' : 'titles'} without a picture and ${files.length} ${files.length === 1 ? 'picture' : 'pictures'} without a title, so it is not clear which go together.\n\nOK: make a separate draft of each.\nCancel: go back and even them out, or write a table with the columns Title and Picture (the name of the file).`)) return say('Nothing was made. With as many titles as pictures, they go together in order.', true);
+        list.push(...files.map((file) => ({ file, picture: file.name })));
+    }
     const known = new Set(tour.stops.map((s) => s.source).filter(Boolean)), fresh = [];
     for (const work of list) {
-        work.source = work.file ? `${work.file.name} ${work.file.size}` : normalizeMediaUrl(work.picture) || work.title;
+        work.source = work.file ? `${work.paired ? `${work.title} ` : ''}${work.file.name} ${work.file.size}` : normalizeMediaUrl(work.picture) || work.title;
         if (known.has(work.source)) continue;
         known.add(work.source);
         fresh.push(work);
@@ -467,7 +476,7 @@ async function makeDrafts() {
     await Promise.all([1, 2, 3, 4].map(async () => {
         for (let work; (work = waiting.shift());) {
             const about = !work.file && await aboutPicture(work.picture, language).catch(() => null);
-            if (about) { if (!work.credit) Object.assign(work, { credit: about.credit, creditUrl: about.creditUrl }); work.described = !work.about && !!about.description; work.about ||= about.description; }
+            if (about) { if (!work.credit) Object.assign(work, { credit: about.credit, creditUrl: about.creditUrl }); work.described = !work.about && !!about.description; work.about ||= about.description; work.artist ||= about.artist; }
             const local = work.file && URL.createObjectURL(work.file);
             work.thumb = await thumbnail(local || about?.small || work.picture);
             if (local) URL.revokeObjectURL(local);
